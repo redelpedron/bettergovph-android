@@ -258,6 +258,31 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
         )
     }
 
+    // --- People's Budget API (budget.bettergov.ph/api/v1), CC BY 4.0 ---
+
+    suspend fun gaaNational(): List<Budget.GaaYearTotal> = budget("/gaa", Budget::parseGaaNational)
+
+    suspend fun gaaYear(year: Int): Budget.GaaYearSnapshot = budget("/gaa/years/$year", Budget::parseGaaYear)
+
+    suspend fun gaaDepartment(id: String): Budget.GaaDepartment = budget("/gaa/departments/${enc(id)}", Budget::parseGaaDepartment)
+
+    suspend fun gaaPrograms(id: String, year: Int, query: String, cursor: String?): Budget.ProgramPage {
+        val params = buildString {
+            append("?year=").append(year).append("&limit=50")
+            if (query.isNotBlank()) append("&q=").append(enc(query.trim()))
+            if (cursor != null) append("&cursor=").append(enc(cursor))
+        }
+        return budget("/gaa/departments/${enc(id)}/programs$params", Budget::parseGaaPrograms)
+    }
+
+    suspend fun gaaSearch(query: String, year: Int): List<Budget.GaaProgram> =
+        budget("/gaa/search?q=${enc(query.trim())}&year=$year&limit=50", Budget::parseGaaSearch)
+
+    private suspend fun <T> budget(path: String, decode: (String) -> T): T =
+        execute(Request.Builder().url(Budget.API + path).get().build(), decode)
+
+    private fun enc(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+
     /**
      * Every inserted and adjusted project in the FY2027 House bill, from the
      * People's Budget data host (a few MB). Kept on disk and refreshed at most

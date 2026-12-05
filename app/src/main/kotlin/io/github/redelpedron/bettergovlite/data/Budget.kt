@@ -290,6 +290,112 @@ object Budget {
         "Projects are listed by the DPWH office that carries them out; the documents do not say who asked for any project. " +
         "Matches are candidates, not findings."
 
+    // --- Enacted budgets (GAA) 2020–2026: /api/v1/gaa (src/worker/public-api.ts) ---
+
+    val GAA_YEARS = (2020..2026).toList()
+
+    /** Every API response: metadata, the data, and a cursor on paged lists. */
+    @Serializable
+    data class Envelope<T>(
+        val meta: kotlinx.serialization.json.JsonObject? = null,
+        val data: T,
+        @SerialName("next_cursor") val nextCursor: String? = null,
+    )
+
+    @Serializable
+    data class YearFig(val count: Long = 0, val amount: Long = 0)
+
+    /** A department or agency with figures for every year, keyed "2020"…"2026". */
+    @Serializable
+    data class GaaEntity(
+        val id: String,
+        val slug: String? = null,
+        val description: String = "",
+        val years: Map<String, YearFig> = emptyMap(),
+    ) {
+        fun amount(year: Int): Long = years[year.toString()]?.amount ?: 0
+    }
+
+    /** One node's figures for one year. */
+    @Serializable
+    data class GaaYearEntity(
+        val id: String? = null,
+        val description: String? = null,
+        val year: Int,
+        @SerialName("line_items") val lineItems: Long = 0,
+        val amount: Long = 0,
+        val share: Double? = null,
+    )
+
+    @Serializable
+    data class GaaYearSnapshot(val total: GaaYearEntity, val departments: List<GaaYearEntity> = emptyList())
+
+    @Serializable
+    data class GaaYearTotal(val year: Int, @SerialName("line_items") val lineItems: Long = 0, val amount: Long = 0)
+
+    @Serializable
+    data class GaaExpenseClass(
+        @SerialName("expense_code") val code: kotlinx.serialization.json.JsonPrimitive? = null,
+        val label: String? = null,
+        val years: Map<String, YearFig> = emptyMap(),
+    ) {
+        fun amount(year: Int): Long = years[year.toString()]?.amount ?: 0
+
+        /** The site's label, else the UACS class name for the code. */
+        val name: String get() = label ?: EXPENSE_CLASSES[code?.content] ?: (code?.content ?: "")
+    }
+
+    @Serializable
+    data class GaaDepartment(
+        val department: GaaEntity,
+        @SerialName("yearly_totals") val yearlyTotals: List<GaaYearTotal> = emptyList(),
+        val agencies: List<GaaEntity> = emptyList(),
+        @SerialName("expense_classes") val expenseClasses: List<GaaExpenseClass> = emptyList(),
+    )
+
+    /** A program/activity/project family. */
+    @Serializable
+    data class GaaProgram(
+        @SerialName("department_id") val departmentId: String? = null,
+        @SerialName("agency_id") val agencyId: String? = null,
+        @SerialName("fam_key") val key: String? = null,
+        val name: String = "",
+        val department: String? = null,
+        val years: Map<String, YearFig> = emptyMap(),
+    ) {
+        fun amount(year: Int): Long = years[year.toString()]?.amount ?: 0
+    }
+
+    /** A page of programs, with how many match in all and their total. */
+    data class ProgramPage(val items: List<GaaProgram>, val matched: Long?, val matchedAmount: Long?, val next: String?)
+
+    /** UACS expense classes (GAA_META's codes: 1=PS, 2=MOOE, 3=FinEx, 6=CO). */
+    val EXPENSE_CLASSES = mapOf(
+        "1" to "Personnel Services",
+        "2" to "Maintenance and Other Operating Expenses",
+        "3" to "Financial Expenses",
+        "6" to "Capital Outlays",
+    )
+
+    fun parseGaaNational(text: String): List<GaaYearTotal> = lenientJson.decodeFromString<Envelope<List<GaaYearTotal>>>(text).data
+
+    fun parseGaaYear(text: String): GaaYearSnapshot = lenientJson.decodeFromString<Envelope<GaaYearSnapshot>>(text).data
+
+    fun parseGaaDepartment(text: String): GaaDepartment = lenientJson.decodeFromString<Envelope<GaaDepartment>>(text).data
+
+    fun parseGaaPrograms(text: String): ProgramPage {
+        val e = lenientJson.decodeFromString<Envelope<List<GaaProgram>>>(text)
+        val meta = e.meta
+        return ProgramPage(
+            e.data,
+            meta?.scalar("matched")?.toDoubleOrNull()?.toLong(),
+            meta?.scalar("matched_amount")?.toDoubleOrNull()?.toLong(),
+            e.nextCursor,
+        )
+    }
+
+    fun parseGaaSearch(text: String): List<GaaProgram> = lenientJson.decodeFromString<Envelope<List<GaaProgram>>>(text).data
+
     private val pesoFormat = NumberFormat.getIntegerInstance(Locale.US)
 
     fun peso(n: Long): String = "₱" + pesoFormat.format(n)

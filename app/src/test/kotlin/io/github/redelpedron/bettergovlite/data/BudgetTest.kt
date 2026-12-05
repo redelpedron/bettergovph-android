@@ -112,4 +112,36 @@ class BudgetTest {
         assertEquals(Special.Status.Offline, Special.statusAfter(ApiError.Network))
         assertNull(Special.statusAfter(ApiError.Parse))
     }
+
+    @Test
+    fun parsesGaaResponses() {
+        val national = Budget.parseGaaNational(
+            """{"meta":{"dataset":"gaa","years":[2020],"currency":"PHP","scale":"pesos","departments":38},"data":[{"year":2025,"line_items":10,"amount":6326300000000},{"year":2026,"line_items":12,"amount":6793000000000}]}""",
+        )
+        assertEquals(6793000000000L, national[1].amount)
+
+        val year = Budget.parseGaaYear(
+            """{"meta":{"dataset":"gaa","year":2026},"data":{"total":{"year":2026,"line_items":12,"amount":900},"departments":[{"id":"07","slug":"deped","description":"Department of Education","year":2026,"line_items":5,"amount":600,"share":0.666667}]}}""",
+        )
+        assertEquals("07", year.departments[0].id)
+        assertEquals(0.666667, year.departments[0].share!!, 1e-9)
+
+        val dept = Budget.parseGaaDepartment(
+            """{"meta":{"department_id":"07"},"data":{"department":{"id":"07","slug":"deped","description":"Department of Education","amount_2026":null,"years":{"2026":{"count":5,"amount":600}}},
+               "yearly_totals":[{"year":2026,"line_items":5,"amount":600}],
+               "agencies":[{"id":"07001","description":"Office of the Secretary","department_id":"07","years":{"2026":{"count":5,"amount":600}}}],
+               "expense_classes":[{"expense_code":1,"label":null,"years":{"2026":{"count":3,"amount":400}}},{"expense_code":"6","label":"Capital Outlays","years":{}}]}}""",
+        )
+        assertEquals(600L, dept.department.amount(2026))
+        assertEquals(0L, dept.department.amount(2020))
+        assertEquals("Personnel Services", dept.expenseClasses[0].name)
+        assertEquals("Capital Outlays", dept.expenseClasses[1].name)
+
+        val page = Budget.parseGaaPrograms(
+            """{"meta":{"matched":120,"matched_amount":5000},"data":[{"department_id":"07","agency_id":"07001","fam_key":"k","name":"Basic Education","ids_count":3,"years":{"2026":{"count":1,"amount":5000}}}],"next_cursor":"abc"}""",
+        )
+        assertEquals(120L, page.matched)
+        assertEquals("abc", page.next)
+        assertEquals(5000L, page.items[0].amount(2026))
+    }
 }

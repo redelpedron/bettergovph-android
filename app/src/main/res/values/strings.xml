@@ -207,4 +207,23 @@
     <string name="travel_hero_subtitle">Visa rules for visiting the Philippines. Works offline.</string>
     <string name="forex_hero_subtitle">Peso exchange rates from %1$s, via BetterGov.ph.</string>
     <string name="weather_hero_subtitle">Current weather in major cities, via BetterGov.ph.</string>
+    <string name="budget_section_browse">Browse the budget</string>
+    <string name="budget_open_site">Open on budget.bettergov.ph</string>
+    <string name="gaa_title">Enacted budgets (GAA)</string>
+    <string name="gaa_blurb">FY2020–2026: the national total, every department, its agencies and programs.</string>
+    <string name="gaa_subtitle">The General Appropriations Act: what Congress passed and the President signed. Appropriations are the authority to spend, not what was spent.</string>
+    <string name="gaa_search_hint">Search programs in every department</string>
+    <string name="gaa_total">Budget, FY%1$d</string>
+    <string name="gaa_line_items">Line items</string>
+    <string name="gaa_vs_year">vs FY%1$d</string>
+    <string name="gaa_trend">By year</string>
+    <string name="gaa_departments">Departments, FY%1$d</string>
+    <string name="gaa_programs_matching">Programs, FY%1$d</string>
+    <string name="gaa_department_subtitle">Enacted budget, FY2020–2026</string>
+    <string name="gaa_expense_classes">By expense class, FY%1$d</string>
+    <string name="gaa_agencies">Agencies, FY%1$d</string>
+    <string name="gaa_programs">Programs, activities and projects, FY%1$d</string>
+    <string name="gaa_programs_hint">Filter programs</string>
+    <string name="gaa_programs_matched">%1$s programs · %2$s</string>
+    <string name="gaa_programs_none">No program matches.</string>
 </resources>

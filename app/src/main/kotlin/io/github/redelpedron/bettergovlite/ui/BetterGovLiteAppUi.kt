@@ -180,7 +180,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             Extra.Holidays -> HolidaysScreen(modifier)
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
-            Extra.Budget -> BudgetScreen(viewModel(key = "budget") { BudgetViewModel(api, offline) }, modifier)
+            Extra.Budget -> BudgetScreen(viewModel(key = "budget") { BudgetViewModel(api, offline) }, api, modifier)
             Extra.Transparency -> TransparencyScreen(modifier, onPeoplesBudget = { extra = Extra.Budget })
             Extra.About -> AboutScreen(updateVm, modifier)
             null -> when (tab) {

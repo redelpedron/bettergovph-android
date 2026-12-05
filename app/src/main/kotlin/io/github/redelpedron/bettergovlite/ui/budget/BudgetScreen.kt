@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewModelScope
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
@@ -48,6 +49,8 @@ import io.github.redelpedron.bettergovlite.data.apiCall
 import io.github.redelpedron.bettergovlite.ui.common.CampaignStrip
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
+import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
+import io.github.redelpedron.bettergovlite.ui.common.SectionCard
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.toUiState
@@ -102,21 +105,43 @@ class BudgetViewModel(private val api: BetterGovApi, private val offline: Offlin
     }
 }
 
-private enum class BudgetPage { Hub, Changes }
+private enum class BudgetPage { Hub, Changes, Gaa }
 
 @Composable
-fun BudgetScreen(vm: BudgetViewModel, modifier: Modifier = Modifier) {
+fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Modifier) {
     var page by rememberSaveable { mutableStateOf(BudgetPage.Hub) }
-    BackHandler(enabled = page != BudgetPage.Hub) { page = BudgetPage.Hub }
+    // A department opened from the enacted budgets, with the year it was opened at.
+    var gaaDept by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = page != BudgetPage.Hub) {
+        if (gaaDept != null) gaaDept = null else page = BudgetPage.Hub
+    }
     when (page) {
-        BudgetPage.Hub -> Hub(vm, modifier) {
-            vm.loadChanges()
-            page = BudgetPage.Changes
-        }
+        BudgetPage.Hub -> Hub(
+            vm,
+            modifier,
+            openChanges = {
+                vm.loadChanges()
+                page = BudgetPage.Changes
+            },
+            openGaa = { page = BudgetPage.Gaa },
+        )
         BudgetPage.Changes -> when (val s = vm.changes.collectAsState().value) {
             UiState.Idle, UiState.Loading -> LoadingBox(modifier)
             is UiState.Failure -> ErrorBox(s.error, { vm.loadChanges(force = true) }, modifier)
             is UiState.Success -> ChangesListScreen(s.data, modifier)
+        }
+        BudgetPage.Gaa -> {
+            val gaa = viewModel(key = "gaa") { GaaViewModel(api) }
+            val search = viewModel(key = "gaa-search") {
+                QueryViewModel<Int, Budget.GaaProgram>(Budget.GAA_YEARS.last(), 2) { q, year -> api.gaaSearch(q, year) }
+            }
+            val dept = gaaDept
+            if (dept == null) {
+                GaaScreen(gaa, search, openDepartment = { gaaDept = it }, modifier = modifier)
+            } else {
+                val year = gaa.year.collectAsState().value
+                GaaDepartmentScreen(viewModel(key = "gaa-dept-$dept") { GaaDepartmentViewModel(api, dept, year) }, dept, modifier)
+            }
         }
     }
 }
@@ -125,7 +150,6 @@ private data class Link(val title: String, val blurb: String, val path: String)
 
 /** The site's sections the app doesn't show natively yet; each opens on budget.bettergov.ph. */
 private val siteLinks = listOf(
-    Link("Enacted budgets (GAA)", "FY2020–2026 by department, program and year.", "/gaa"),
     Link("National Expenditure Program 2027", "The President's proposed budget.", "/2027"),
     Link("House bill 2027", "House Bill 10858 against the NEP, project by project and by district.", "/hgab/2027/overview"),
     Link("Senate 2027", "The Senate Finance Committee's report.", "/senate/2027"),
@@ -136,7 +160,7 @@ private val siteLinks = listOf(
 )
 
 @Composable
-private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit) {
+private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit, openGaa: () -> Unit) {
     val context = LocalContext.current
     val stages by vm.stages.collectAsState()
     val changesEntry by vm.changesEntry.collectAsState()
@@ -156,6 +180,11 @@ private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit
                 }
             }
         }
+        item(key = "native") {
+            SectionCard(stringResource(R.string.budget_section_browse)) {
+                LinkRow(stringResource(R.string.gaa_title), stringResource(R.string.gaa_blurb), native = true, onClick = openGaa)
+            }
+        }
         item(key = "site") {
             SectionCard(stringResource(R.string.budget_section_site)) {
                 siteLinks.forEachIndexed { i, l ->
@@ -171,21 +200,6 @@ private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
-    }
-}
-
-@Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
-    OutlinedCard(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-            content()
         }
     }
 }

@@ -8,6 +8,7 @@ the section as the GitHub release notes, and the app shows it once as
 
 - **One look everywhere**: every screen now opens with the blue band, with its search and filters on it, over white sections. Home drops its headline and keeps one search box.
 - **People's Budget**: a new screen (menu, Home and Transparency) for budget.bettergov.ph, with where the 2027 budget is now, and **We are not ignorant**: every inserted and adjusted project in the 2027 House budget bill in one list you can search and filter by kind and program. The list is kept for offline reading.
+- **Enacted budgets 2020–2026** in People's Budget: the national total by year, every department's share, and each department's agencies, expense classes and programs, with a search across all programs.
 - **New Home look**: a blue welcome band like bettergov.ph's, with the search box, quick searches and popular services, above white sections for hotlines, holidays, news and projects.
 - **Smoother and steadier**: large project searches and the built-in bettergov.ph data now load in the background, so screens no longer stall while they open, and an unexpected error shows a retry instead of closing the app.
 - Opening many contractors or news articles no longer builds up memory.
