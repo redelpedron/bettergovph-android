@@ -6,9 +6,11 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.redelpedron.bettergovlite.BuildConfig
+import io.github.redelpedron.bettergovlite.data.ApiError
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.Updates
 import io.github.redelpedron.bettergovlite.data.apiCall
+import io.github.redelpedron.bettergovlite.data.apiError
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +34,8 @@ class UpdateViewModel(app: Application, private val api: BetterGovApi) : Android
         data object UpToDate : Check
         data class Available(val release: Updates.Release) : Check
         data class Downloading(val release: Updates.Release, val fraction: Float?) : Check
-        data class Failed(val release: Updates.Release?) : Check
+        /** [error] says why a check (no [release]) failed. */
+        data class Failed(val release: Updates.Release?, val error: ApiError? = null) : Check
     }
 
     private val prefs = app.getSharedPreferences("updates", Context.MODE_PRIVATE)
@@ -69,7 +72,7 @@ class UpdateViewModel(app: Application, private val api: BetterGovApi) : Android
                 result.isSuccess -> Check.UpToDate
                 // A failed background check stays quiet.
                 fromLaunch -> Check.Idle
-                else -> Check.Failed(null)
+                else -> Check.Failed(null, result.exceptionOrNull()?.apiError)
             }
             if (offer != null && (!fromLaunch || prefs.getString(KEY_DISMISSED, null) != offer.version)) {
                 _prompt.value = true

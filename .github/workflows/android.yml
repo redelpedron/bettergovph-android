@@ -113,6 +113,7 @@ jobs:
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK"
           mkdir -p dist
+          # Keep this name: the app falls back to it (Updates.apkName) when GitHub's API is limited.
           cp "$APK" "dist/BetterGovPH-lite-${VERSION_NAME}.apk"
 
       - name: Remove keystore

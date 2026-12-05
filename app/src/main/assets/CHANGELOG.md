@@ -4,6 +4,10 @@ Each release's notes are its section below. The release workflow publishes
 the section as the GitHub release notes, and the app shows it once as
 "What's new" after updating.
 
+## 1.3.1
+
+- **Update check fixed**: when GitHub's API turns the check away (it allows 60 checks an hour per network address, which phones on the same mobile network share), the app now asks the release page instead, so updates are still found. When a check does fail, About says why: no connection, GitHub's limit, or an error.
+
 ## 1.3.0
 
 - The app is now called **BetterGov.PH Lite**, with the dot, after the site its data comes from.

@@ -11,6 +11,17 @@ import kotlinx.serialization.Serializable
 object Updates {
     const val REPO = "redelpedron/bettergovph-android"
     const val LATEST_URL = "https://api.github.com/repos/$REPO/releases/latest"
+
+    /**
+     * The same answer without the API: github.com redirects this page to the
+     * latest release's tag. It is not under the API's limit of 60 calls an
+     * hour per IP address, which phones behind a shared mobile address can
+     * run out of.
+     */
+    const val LATEST_PAGE = "https://github.com/$REPO/releases/latest"
+
+    /** Release APKs are named like this; see the release workflow. */
+    fun apkName(version: String) = "BetterGovPH-lite-$version.apk"
     const val CHANGELOG_ASSET = "CHANGELOG.md"
 
     /** Unauthenticated GitHub API calls are limited per hour, so check at most this often. */
@@ -45,6 +56,24 @@ object Updates {
     private val json = lenientJson
 
     fun parseRelease(text: String): Release = json.decodeFromString(text)
+
+    /** The tag in the latest page's redirect, such as ".../releases/tag/v1.3.1"; null for anything else. */
+    fun tagFromRedirect(location: String?): String? =
+        location?.let { Regex("""/releases/tag/(v?\d+(?:\.\d+){0,2}[^/?#]*)$""").find(it.trim())?.groupValues?.get(1) }
+
+    /**
+     * A release known only by its tag, from the latest page. Its size is
+     * unknown (0, so the download isn't size-checked) and it has no notes;
+     * the APK is the versioned one the release workflow uploads.
+     */
+    fun releaseFromTag(tag: String): Release {
+        val version = tag.removePrefix("v")
+        return Release(
+            tag = tag,
+            htmlUrl = "https://github.com/$REPO/releases/tag/$tag",
+            assets = listOf(Asset(apkName(version), "https://github.com/$REPO/releases/download/$tag/${apkName(version)}")),
+        )
+    }
 
     /** Major, minor, patch of "1.2.3", "v1.2" or "0.1.0-abc"; anything after the numbers is ignored. */
     fun parts(version: String): List<Int> =

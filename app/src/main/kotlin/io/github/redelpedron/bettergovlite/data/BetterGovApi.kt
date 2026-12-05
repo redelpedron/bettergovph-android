@@ -157,14 +157,40 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
     private fun JsonObject.totalHits(): Int =
         ((this["estimatedTotalHits"] ?: this["totalHits"]) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0
 
-    /** This app's latest GitHub release, for the update check. */
-    suspend fun latestRelease(): Updates.Release =
-        execute(
-            Request.Builder().url(Updates.LATEST_URL)
-                .header("X-GitHub-Api-Version", "2022-11-28")
-                .get().build(),
-            Updates::parseRelease,
-        )
+    /**
+     * This app's latest GitHub release, for the update check. When the API
+     * refuses (most often its hourly limit per IP address, shared by every
+     * phone behind one mobile network address), the release page's redirect
+     * still names the latest tag.
+     */
+    suspend fun latestRelease(): Updates.Release {
+        val api = apiCall {
+            execute(
+                Request.Builder().url(Updates.LATEST_URL)
+                    .header("X-GitHub-Api-Version", "2022-11-28")
+                    .get().build(),
+                Updates::parseRelease,
+            )
+        }
+        api.getOrNull()?.let { return it }
+        val fallback = apiCall { latestFromPage() }
+        return fallback.getOrNull() ?: throw api.exceptionOrNull()!!
+    }
+
+    private suspend fun latestFromPage(): Updates.Release = withContext(Dispatchers.IO) {
+        val call = client.newBuilder().cache(null).followRedirects(false).build()
+            .newCall(Request.Builder().url(Updates.LATEST_PAGE).head().build())
+        val response = try {
+            call.execute()
+        } catch (e: IOException) {
+            throw ApiException(ApiError.Network, e)
+        }
+        response.use {
+            if (it.code !in 300..399) throw ApiException(if (it.code == 429) ApiError.RateLimited else ApiError.Http(it.code))
+            val tag = Updates.tagFromRedirect(it.header("Location")) ?: throw ApiException(ApiError.Parse)
+            Updates.releaseFromTag(tag)
+        }
+    }
 
     /** Streams [url] into [dest], reporting bytes so far and the total (-1 when unknown). */
     suspend fun download(url: String, dest: File, progress: (Long, Long) -> Unit) = withContext(Dispatchers.IO) {
@@ -406,7 +432,9 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
         }
         val text = response.use {
             when {
-                it.code == 429 -> throw ApiException(ApiError.RateLimited)
+                // GitHub answers 403 with no calls left in the hour when its limit is reached.
+                it.code == 429 || (it.code == 403 && it.header("X-RateLimit-Remaining") == "0") ->
+                    throw ApiException(ApiError.RateLimited)
                 !it.isSuccessful -> throw ApiException(ApiError.Http(it.code))
                 else -> try {
                     it.body.string()

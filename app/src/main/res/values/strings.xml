@@ -318,6 +318,10 @@
     <string name="update_pill_downloading">Downloading…</string>
     <string name="update_pill_latest">Up to date</string>
     <string name="update_pill_retry">Retry update check</string>
+    <string name="update_why_network">Couldn\'t check for updates: GitHub couldn\'t be reached. Check your connection.</string>
+    <string name="update_why_limit">Couldn\'t check for updates: GitHub is limiting checks from your network. Try again in an hour.</string>
+    <string name="update_why_http">Couldn\'t check for updates: GitHub answered with error %1$d.</string>
+    <string name="update_why_other">Couldn\'t check for updates: GitHub\'s answer couldn\'t be read.</string>
     <string name="portrait_source">Source</string>
     <string name="portrait_commons_credit">Photo: %1$s. %2$s, via Wikimedia Commons.</string>
     <string name="portrait_unknown_author">author on Wikimedia Commons</string>

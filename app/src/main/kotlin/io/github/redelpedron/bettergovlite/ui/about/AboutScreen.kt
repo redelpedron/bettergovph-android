@@ -26,6 +26,7 @@ import io.github.redelpedron.bettergovlite.update.UpdateViewModel
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.data.ApiError
 import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.AppName
 import io.github.redelpedron.bettergovlite.ui.common.GlassCard
@@ -115,6 +116,7 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = HeroSubtitle,
             )
+            UpdateFailure(updates)
             GlassCard(Modifier.fillMaxWidth()) {
                 Image(
                     painter = painterResource(R.drawable.bettergov_emblem),
@@ -135,6 +137,21 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** Why the last update check failed, on the band under the version; nothing otherwise. */
+@Composable
+private fun UpdateFailure(vm: UpdateViewModel) {
+    val check by vm.check.collectAsStateWithLifecycle()
+    val failed = check as? UpdateViewModel.Check.Failed ?: return
+    if (failed.release != null) return
+    val text = when (val e = failed.error) {
+        ApiError.Network -> stringResource(R.string.update_why_network)
+        ApiError.RateLimited -> stringResource(R.string.update_why_limit)
+        is ApiError.Http -> stringResource(R.string.update_why_http, e.code)
+        else -> stringResource(R.string.update_why_other)
+    }
+    Text(text, style = MaterialTheme.typography.bodySmall, color = Color.White)
 }
 
 /** The update check as one pill on the band; its label shows where the check is. */
