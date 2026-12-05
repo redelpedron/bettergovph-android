@@ -38,6 +38,15 @@ private data class Credit(val title: String, val body: String, val url: String)
 // not be altered by translation.
 private val credits = listOf(
     Credit(
+        "AI disclosure",
+        "This app was built with help from AI: Claude, an AI model by Anthropic, wrote much of " +
+            "the code, documentation and design under the maintainer's direction. The maintainer " +
+            "decides what is built and reviews each change, and every change is built and tested " +
+            "automatically before it ships. The government data in the app is not written by AI: " +
+            "it comes from BetterGov.ph and the sources it names, shown as published.",
+        "https://github.com/redelpedron/bettergovph-android#ai-disclosure",
+    ),
+    Credit(
         "Source code and downloads",
         "This app is open source (MIT). Download the APK only from the project's " +
             "GitHub Releases page; copies from anywhere else may be altered. Official releases " +

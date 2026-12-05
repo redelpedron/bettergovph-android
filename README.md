@@ -62,6 +62,15 @@ Locally, with Android Studio or the Android SDK installed:
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
+## AI disclosure
+
+This app was built with help from AI: Claude, an AI model by Anthropic, wrote
+much of the code, documentation and design under the maintainer's direction.
+The maintainer decides what is built and reviews each change, and every change
+is built and tested by GitHub Actions before it ships. The government data in
+the app is not written by AI: it comes from BetterGov.ph and the sources it
+names, shown as published.
+
 ## License
 
 Code: MIT (see `LICENSE`). Third-party code, fonts and the rules for the
