@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Gov Info PH</string>
-    <string name="unofficial_tagline">Unofficial app for BetterGov.ph public data</string>
+    <string name="app_name">BetterGovPH lite</string>
+    <string name="unofficial_tagline">A lightweight community app for BetterGov.ph public data. Not an official BetterGov.ph app.</string>
+    <string name="lite_suffix">lite</string>
 
     <string name="tab_search">Search</string>
     <string name="tab_forex">Forex</string>

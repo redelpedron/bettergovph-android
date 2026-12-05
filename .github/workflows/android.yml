@@ -79,7 +79,7 @@ jobs:
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK"
           mkdir -p dist
-          cp "$APK" "dist/GovInfoPH-${VERSION_NAME}.apk"
+          cp "$APK" "dist/BetterGovPH-lite-${VERSION_NAME}.apk"
 
       - name: Remove keystore
         if: always()
@@ -88,7 +88,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: steps.signing.outputs.signed == 'true'
         with:
-          name: GovInfoPH-release-apk
+          name: BetterGovPH-lite-release-apk
           path: dist/*.apk
           if-no-files-found: error
 
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: steps.signing.outputs.signed != 'true'
         with:
-          name: GovInfoPH-debug-apk
+          name: BetterGovPH-lite-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -113,7 +113,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: GovInfoPH-release-apk
+          name: BetterGovPH-lite-release-apk
           path: dist
       - name: Create release
         env:

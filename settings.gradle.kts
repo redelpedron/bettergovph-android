@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "GovInfoPH"
+rootProject.name = "BetterGovPHLite"
 include(":app")

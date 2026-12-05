@@ -26,9 +26,21 @@ therefore:
 Exchange rates originate from Bangko Sentral ng Pilipinas and weather from
 OpenWeather, as credited in the app.
 
-## Not covered by any license here
+## BetterGov.ph name and logos
 
-The BetterGov.ph name and logos, and the Bagong Pilipinas and eGovPH logos, are
-not licensed by BetterGov.ph's MIT or CC licenses. This app does not use those
-logos, and calls itself an unofficial app. Using them needs written permission
-from BetterGov.ph.
+The app is named "BetterGovPH lite" and uses the BetterGov.ph emblem (launcher
+icon, About screen) and wordmark (top bar), taken unchanged from
+`public/logos/` in [bettergovph/bettergov](https://github.com/bettergovph/bettergov):
+
+| Asset | File |
+| --- | --- |
+| Emblem (converted from SVG to a vector drawable) | `res/drawable/ic_launcher_foreground.xml`, `res/drawable/bettergov_emblem.xml` |
+| Wordmark | `res/drawable-nodpi/bettergov_wordmark_white.png` |
+
+BetterGov.ph states that neither its MIT nor its CC BY-NC-ND license covers
+its name and logos. They remain BetterGov.ph's, and are used here to identify
+the source of the data, by decision of this app's maintainer. Written
+permission from BetterGov.ph is recommended. The app says on its About screen
+that it is a community app, not an official BetterGov.ph app.
+
+The Bagong Pilipinas and eGovPH logos are not used.

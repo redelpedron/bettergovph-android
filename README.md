@@ -1,11 +1,12 @@
-# Gov Info PH
+# BetterGovPH lite
 
-An unofficial, non-commercial Android app for the public data on
+A lightweight, non-commercial Android app for the public data on
 [BetterGov.ph](https://bettergov.ph): search government services, offices and
 officials, see today's BSP exchange rates, and check the weather in major
 Philippine cities.
 
-Not affiliated with or endorsed by BetterGov.ph.
+A community app, not an official BetterGov.ph app. The BetterGov.ph name and
+logos belong to BetterGov.ph; see [NOTICE.md](NOTICE.md).
 
 ## Stack
 

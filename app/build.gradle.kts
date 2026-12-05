@@ -11,7 +11,7 @@ val signingStoreFile: String? = System.getenv("SIGNING_STORE_FILE")
 val hasReleaseSigning = !signingStoreFile.isNullOrBlank() && file(signingStoreFile).exists()
 
 android {
-    namespace = "io.github.redelpedron.govinfo"
+    namespace = "io.github.redelpedron.bettergovlite"
 
     // Android 17. Compose BOM 2026.11 needs the 37.1 minor SDK to compile.
     compileSdk {
@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.redelpedron.govinfo"
+        applicationId = "io.github.redelpedron.bettergovlite"
         minSdk = 26
         targetSdk = 37
         // CI passes the run number so every APK it builds can update the last one.

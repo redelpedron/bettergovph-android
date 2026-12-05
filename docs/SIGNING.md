@@ -93,7 +93,7 @@ your backup.
 Push to `main`, or run the **Android** workflow from the Actions tab
 (**Run workflow**). The run decodes the keystore into the runner's temp folder,
 signs the APK, prints the certificate with `apksigner verify`, deletes the
-keystore and uploads `GovInfoPH-<version>.apk` as an artifact.
+keystore and uploads `BetterGovPH-lite-<version>.apk` as an artifact.
 
 To publish a release:
 
