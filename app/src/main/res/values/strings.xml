@@ -5,6 +5,7 @@
     <string name="lite_suffix">lite</string>
 
     <string name="tab_services">Services</string>
+    <string name="tab_hotlines">Hotlines</string>
     <string name="tab_government">Government</string>
     <string name="tab_projects">Projects</string>
     <string name="tab_search">Search</string>
@@ -26,6 +27,10 @@
     <string name="directory_websites">Websites</string>
     <string name="directory_website">Website</string>
     <string name="open_on_bettergov">Open on BetterGov.ph</string>
+
+    <string name="hotlines_hint">Search hotlines</string>
+    <string name="hotlines_all">All</string>
+    <string name="hotlines_offline_note">Works offline: a copy of bettergov.ph/philippines/hotlines (BetterGov.ph data %1$s) is built into the app. Updates arrive with app updates.</string>
 
     <string name="projects_hint">Search flood control projects, places, contractors</string>
     <string name="projects_contractor">Contractor: %1$s</string>

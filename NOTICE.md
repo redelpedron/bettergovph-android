@@ -23,6 +23,12 @@ therefore:
   ellipsis by the search service itself),
 - must stay **non-commercial**: no ads, no paid version, no in-app purchases.
 
+The hotlines list is bundled in the app so it works offline:
+`app/src/main/assets/bettergov/philippines_hotlines.json` is BetterGov.ph's
+`src/data/philippines_hotlines.json`, copied unchanged from
+bettergovph/bettergov at commit 6e32b76 (2026-12-01), CC BY-NC-ND 4.0.
+Refresh it only by copying the newer file unchanged.
+
 Exchange rates originate from Bangko Sentral ng Pilipinas and weather from
 OpenWeather, as credited in the app.
 

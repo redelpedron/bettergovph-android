@@ -40,6 +40,7 @@ import io.github.redelpedron.bettergovlite.ui.common.BottomItem
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.directory.DirectoryScreen
+import io.github.redelpedron.bettergovlite.ui.hotlines.HotlinesScreen
 import io.github.redelpedron.bettergovlite.ui.forex.ForexScreen
 import io.github.redelpedron.bettergovlite.ui.projects.ProjectsScreen
 import io.github.redelpedron.bettergovlite.ui.search.SearchScreen
@@ -49,6 +50,7 @@ import io.github.redelpedron.bettergovlite.ui.weather.WeatherScreen
 /** The main sections, as on bettergov.ph. */
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Services(R.string.tab_services, R.drawable.ic_services),
+    Hotlines(R.string.tab_hotlines, R.drawable.ic_hotlines),
     Government(R.string.tab_government, R.drawable.ic_government),
     Projects(R.string.tab_projects, R.drawable.ic_projects),
     Search(R.string.tab_search, R.drawable.ic_search),
@@ -138,6 +140,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             Extra.About -> AboutScreen(modifier)
             null -> when (tab) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
+                Tab.Hotlines -> HotlinesScreen(modifier)
                 Tab.Government -> DirectoryScreen(directoryVm, modifier)
                 Tab.Projects -> ProjectsScreen(projectsVm, modifier)
                 Tab.Search -> SearchScreen(searchVm, modifier)

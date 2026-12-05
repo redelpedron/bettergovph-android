@@ -29,8 +29,9 @@ private data class Credit(val title: String, val body: String, val url: String)
 private val credits = listOf(
     Credit(
         "BetterGov.ph",
-        "Services, the government directory, flood control projects, search, exchange " +
-            "rates and weather all come from BetterGov.ph. Its content is " +
+        "Services, hotlines, the government directory, flood control projects, search, exchange " +
+            "rates and weather all come from BetterGov.ph. The hotlines list is a copy built " +
+            "into the app so it works offline. BetterGov.ph content is " +
             "licensed CC BY-NC-ND 4.0 and is shown here unchanged, for non-commercial use. " +
             "The BetterGov.ph name and logo belong to BetterGov.ph. This is a community " +
             "app, not an official BetterGov.ph app.",
