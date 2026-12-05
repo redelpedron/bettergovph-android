@@ -10,6 +10,14 @@ the section as the GitHub release notes, and the app shows it once as
 - **More from BetterGov**: other BetterGov.ph sites in one list, from Home, the menu and Transparency. It has the visualizations (multi-purpose buildings, roads and bridges, farm-to-market roads, flood control, connectivity, PhilGEPS) and the dynasty tracker. Each opens on the site in an in-app browser tab.
 - Dark theme: search boxes on the blue band stand out with a lighter navy and a light edge, and the LITE badge is easier to read.
 - Home: long names like "Citizenship and ID" wrap instead of being cut off.
+- **Search works offline**: hotlines (with call buttons), offices and officials, guides and holidays show as you type, before the online results. Your last eight searches are kept as one-tap pills, with Clear recent.
+- **Saved**: star a hotline, or Save an office or guide; Home lists them under the emergency numbers, and a saved hotline calls in one tap.
+- **Shortcuts**: long-press the app icon for Call 911, your starred hotlines, Hotlines, Search and Holidays. A Hotlines tile can be added to Quick Settings.
+- **Works with a weak signal**: exchange rates, weather and the latest news keep their last copy and say when it was updated; pull down to refresh.
+- **Back goes back one step**: the header arrow and the phone's Back return to the page you came from, and lists keep their place when you come back.
+- Home opens with the emergency numbers on the first screen. Projects says how many of the total it is showing.
+- Dark theme: the holiday panel, status colors and small notes are easier to read.
+- One look everywhere: the same links, call and email chips, cards and loading rows on every page, and the menu button sits at the right edge on every page.
 
 ## 1.3.1
 
