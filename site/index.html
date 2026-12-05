@@ -41,6 +41,7 @@
   .card h3 { font-size: 17px; margin-bottom: 4px; }
   .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
   .tag { display: inline-block; font: 600 11px Inter, sans-serif; color: var(--navy); background: #E8EFFD; border-radius: 4px; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+  .notice { border-left: 3px solid var(--red); background: #FDF2F4; padding: 12px 14px; border-radius: 6px; margin: 16px 0; }
   ol.steps { padding-left: 20px; } ol.steps li { margin: 6px 0; }
   code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; word-break: break-all; }
   footer { padding: 28px 0 40px; color: var(--muted); font-size: 13.5px; }
@@ -59,7 +60,7 @@
     <nav>
       <a href="#features">Features</a>
       <a href="#install">Install</a>
-      <a href="https://github.com/redelpedron/bettergovph-android">Source</a>
+      <a href="https://github.com/redelpedron/bettergovph-android">GitHub</a>
     </nav>
   </div>
 </header>
@@ -103,6 +104,9 @@
         <li>Open the downloaded file. If Android asks, allow your browser to install apps.</li>
         <li>Tap <strong>Install</strong>. After that, the app tells you when a new version is out and updates itself, with your OK.</li>
       </ol>
+      <div class="notice"><strong>Download only from GitHub Releases.</strong> The official APK comes only from
+        <a href="https://github.com/redelpedron/bettergovph-android/releases">github.com/redelpedron/bettergovph-android/releases</a>
+        (the button above links there). Don't install copies from other sites or chats: they may be altered.</div>
       <p>Every release is signed with the same key. Its SHA-256 certificate fingerprint is<br>
         <code>C9:08:94:E9:72:33:44:78:ED:EF:38:48:9C:43:86:D6:65:88:56:FE:D5:25:5E:F9:6D:94:5E:80:0C:DF:74:6D</code></p>
     </div>
@@ -111,6 +115,7 @@
 
 <footer>
   <div class="wrap">
+    <p>Source code: <a href="https://github.com/redelpedron/bettergovph-android">github.com/redelpedron/bettergovph-android</a> · Downloads: <a href="https://github.com/redelpedron/bettergovph-android/releases">GitHub Releases</a></p>
     <p>BetterGovPH lite is a community app for BetterGov.ph public data. It is not an official BetterGov.ph app.</p>
     <p>App code: MIT. Data from <a href="https://bettergov.ph">BetterGov.ph</a>, shared under CC BY-NC-ND 4.0. The BetterGov.ph name and logos belong to BetterGov.ph; see <a href="https://github.com/redelpedron/bettergovph-android/blob/main/NOTICE.md">NOTICE</a>.</p>
   </div>

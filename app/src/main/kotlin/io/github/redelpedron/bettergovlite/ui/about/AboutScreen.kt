@@ -31,6 +31,19 @@ private data class Credit(val title: String, val body: String, val url: String)
 // not be altered by translation.
 private val credits = listOf(
     Credit(
+        "Source code and downloads",
+        "BetterGovPH lite is open source (MIT). Download the APK only from the project's " +
+            "GitHub Releases page; copies from anywhere else may be altered. Official releases " +
+            "are signed with the certificate whose SHA-256 fingerprint is " +
+            "C9:08:94:E9:72:33:44:78:ED:EF:38:48:9C:43:86:D6:65:88:56:FE:D5:25:5E:F9:6D:94:5E:80:0C:DF:74:6D.",
+        "https://github.com/redelpedron/bettergovph-android/releases",
+    ),
+    Credit(
+        "Project on GitHub",
+        "Code, issues and release notes for this app.",
+        "https://github.com/redelpedron/bettergovph-android",
+    ),
+    Credit(
         "BetterGov.ph",
         "Services, hotlines, the government directory, flood control projects, search, exchange " +
             "rates and weather all come from BetterGov.ph. The hotlines list is a copy built " +
