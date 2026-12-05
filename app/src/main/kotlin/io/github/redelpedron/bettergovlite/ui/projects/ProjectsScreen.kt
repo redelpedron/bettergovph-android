@@ -154,6 +154,12 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit)
                                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                             }
                         }
+                    } else if (s.data.pageFailed) {
+                        item {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                TextButton(onClick = { vm.loadMore(retry = true) }) { Text(stringResource(R.string.projects_more_failed)) }
+                            }
+                        }
                     }
                 }
             }
@@ -190,6 +196,13 @@ private fun StatsCard(state: UiState<Flood.Stats>, retry: () -> Unit, openContra
                         Stat(whole.format(st.totalProjects), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))
                         Stat(pesosShort(st.totalCost), stringResource(R.string.projects_stat_cost), Modifier.weight(1f))
                         Stat(whole.format(st.uniqueContractors), stringResource(R.string.projects_stat_contractors), Modifier.weight(1f))
+                    }
+                    if (st.partial) {
+                        Text(
+                            stringResource(R.string.projects_stats_partial, whole.format(st.counted)),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
                     }
                     Text(
                         stringResource(if (charts) R.string.projects_hide_charts else R.string.projects_show_charts),

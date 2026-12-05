@@ -67,7 +67,12 @@ object Flood {
         val byRegion: List<Count>,
         val byType: List<Count>,
         val topContractors: List<Count>,
-    )
+        /** How many projects the cost, contractors and charts were counted from. */
+        val counted: Int = totalProjects,
+    ) {
+        /** True when the search matched more projects than were read for the sums. */
+        val partial: Boolean get() = counted < totalProjects
+    }
 
     data class Lookups(val lists: Map<Field, List<Count>>, val contractors: List<Count>, val summary: Summary) {
         /** Provinces of the chosen region (matched by regCode), or all of them. */
@@ -134,6 +139,7 @@ object Flood {
             byRegion = counts("Region").sortedByDescending { it.count }.take(10),
             byType = counts("TypeofWork").sortedByDescending { it.count }.take(10),
             topContractors = counts("Contractor").sortedByDescending { it.count }.take(10),
+            counted = hits.size,
         )
     }
 

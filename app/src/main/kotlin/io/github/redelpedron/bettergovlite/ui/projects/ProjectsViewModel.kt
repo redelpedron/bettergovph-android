@@ -28,7 +28,13 @@ import kotlinx.coroutines.launch
  */
 class ProjectsViewModel(private val api: BetterGovApi, val lookups: Flood.Lookups) : ViewModel() {
 
-    data class ListState(val items: List<FloodProject>, val total: Int, val loadingMore: Boolean = false)
+    data class ListState(
+        val items: List<FloodProject>,
+        val total: Int,
+        val loadingMore: Boolean = false,
+        /** The last page failed to load; paging waits for a retry. */
+        val pageFailed: Boolean = false,
+    )
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -65,21 +71,24 @@ class ProjectsViewModel(private val api: BetterGovApi, val lookups: Flood.Lookup
         retries.value++
     }
 
-    fun loadMore() {
+    /** Loads the next page; after a failed page, only when [retry] is set. */
+    fun loadMore(retry: Boolean = false) {
         val current = (_list.value as? UiState.Success)?.data ?: return
         if (current.loadingMore || current.items.size >= current.total || moreJob?.isActive == true) return
-        _list.value = UiState.Success(current.copy(loadingMore = true))
+        if (current.pageFailed && !retry) return
+        _list.value = UiState.Success(current.copy(loadingMore = true, pageFailed = false))
         val q = _query.value.trim()
         val f = _filters.value
         moreJob = viewModelScope.launch {
             val next = apiCall { api.floodSearch(q, f, offset = current.items.size) }.getOrNull()
             val now = (_list.value as? UiState.Success)?.data ?: return@launch
             _list.value = UiState.Success(
-                if (next == null || next.items.isEmpty()) {
-                    // Stop paging on failure or an empty page; the list so far stays.
-                    now.copy(loadingMore = false, total = now.items.size)
-                } else {
-                    now.copy(items = (now.items + next.items).distinctBy { it.id }, loadingMore = false)
+                when {
+                    // A failed page keeps the list so far and offers a retry.
+                    next == null -> now.copy(loadingMore = false, pageFailed = true)
+                    // An empty page means the total was an estimate; stop paging there.
+                    next.items.isEmpty() -> now.copy(loadingMore = false, total = now.items.size)
+                    else -> now.copy(items = (now.items + next.items).distinctBy { it.id }, loadingMore = false)
                 },
             )
         }

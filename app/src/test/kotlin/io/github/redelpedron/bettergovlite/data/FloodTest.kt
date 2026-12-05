@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -56,6 +57,15 @@ class FloodTest {
         assertEquals(listOf("2023", "2024"), st.byYear.map { it.value })
         assertEquals(Flood.Count("A", 2), st.topContractors.first())
         assertEquals(300.5, Flood.contractorTotals(hits).first().second, 0.001)
+    }
+
+    @Test
+    fun `stats say when they were summed from only part of the matches`() {
+        val hits = Json.parseToJsonElement("""[{"ContractCost":1,"Contractor":"A"}]""").jsonArray.map { it.jsonObject }
+        assertFalse(Flood.aggregate(hits, totalHits = 1).partial)
+        val st = Flood.aggregate(hits, totalHits = 5000)
+        assertTrue(st.partial)
+        assertEquals(1, st.counted)
     }
 
     @Test
