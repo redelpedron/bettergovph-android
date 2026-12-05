@@ -34,6 +34,7 @@ import io.github.redelpedron.bettergovlite.data.Holidays
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.theme.EdInk4
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -127,19 +128,21 @@ private fun NextHoliday(h: Holiday, date: LocalDate, days: Long, label: String?)
 @Composable
 private fun HolidayRow(h: Holiday, typeLabel: String, past: Boolean) {
     val date = LocalDate.parse(h.date)
-    val alpha = if (past) 0.55f else 1f
+    // Past days in the quieter note color rather than faded, so they still pass AA.
+    val main = if (past) EdInk4 else MaterialTheme.colorScheme.onSurface
+    val accent = if (past) EdInk4 else MaterialTheme.colorScheme.primary
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.width(56.dp), horizontalAlignment = Alignment.Start) {
             Text(date.format(DateTimeFormatter.ofPattern("MMM", Locale.US)).uppercase(),
-                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary.copy(alpha = alpha))
+                style = MaterialTheme.typography.labelSmall, color = accent)
             Text("${date.dayOfMonth}", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+                color = main)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(h.name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+            Text(h.name, style = MaterialTheme.typography.titleSmall, color = main)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 val regular = h.type == "regular"
                 Surface(
@@ -155,7 +158,7 @@ private fun HolidayRow(h: Holiday, typeLabel: String, past: Boolean) {
             }
             h.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (h.basis.isNotEmpty()) {
-                Text(h.basis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                Text(h.basis, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

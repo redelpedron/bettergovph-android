@@ -35,6 +35,12 @@ class EdPalette(
     val redInk: Color,
     val redTint: Color,
     val gold: Color,
+    /** Text for a rise (budget increases, visa-free): green that passes AA on paper in both themes. */
+    val up: Color,
+    /** Text for a fall or a cut: red that passes AA on paper in both themes. */
+    val down: Color,
+    /** Text for a caution (special visa conditions): amber that passes AA on paper in both themes. */
+    val warn: Color,
     val bandTop: Color,
     val bandBottom: Color,
     val heroSubtitle: Color,
@@ -63,6 +69,9 @@ val LightEd = EdPalette(
     redInk = Color(0xFF8C0A20),
     redTint = Color(0xFFFDE7EA),
     gold = Color(0xFFB8893A),
+    up = Color(0xFF146C2E),
+    down = Color(0xFFB3121F),
+    warn = Color(0xFF8A5300),
     bandTop = Color(0xFF0B4FD9),
     bandBottom = Color(0xFF0A44BD),
     // Home hero, after bettergov.ph's: icon circles in primary-500. The subtitle is a
@@ -96,6 +105,9 @@ val DarkEd = EdPalette(
     redInk = Color(0xFFFFD9DE),
     redTint = Color(0xFF4A1020),
     gold = Color(0xFFD9AE62),
+    up = Color(0xFF5FD08A),
+    down = Color(0xFFFF8A94),
+    warn = Color(0xFFF2B84B),
     bandTop = Color(0xFF0B3FAE),
     bandBottom = Color(0xFF082E80),
     heroSubtitle = Color(0xFFBEDBFF),
@@ -116,5 +128,8 @@ val EdNavy: Color @Composable @ReadOnlyComposable get() = LocalEd.current.navy
 val EdNavy2: Color @Composable @ReadOnlyComposable get() = LocalEd.current.navy2
 val EdNavyTint: Color @Composable @ReadOnlyComposable get() = LocalEd.current.navyTint
 val EdRed: Color @Composable @ReadOnlyComposable get() = LocalEd.current.red
+val EdUp: Color @Composable @ReadOnlyComposable get() = LocalEd.current.up
+val EdDown: Color @Composable @ReadOnlyComposable get() = LocalEd.current.down
+val EdWarn: Color @Composable @ReadOnlyComposable get() = LocalEd.current.warn
 val HeroSubtitle: Color @Composable @ReadOnlyComposable get() = LocalEd.current.heroSubtitle
 val HeroIconCircle: Color @Composable @ReadOnlyComposable get() = LocalEd.current.heroIconCircle

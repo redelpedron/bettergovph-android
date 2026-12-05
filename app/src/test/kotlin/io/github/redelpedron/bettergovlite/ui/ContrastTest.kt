@@ -42,6 +42,19 @@ class ContrastTest {
             "selected pill on band" to (p.bandTop to Color.White),
             "red on paper" to (p.red to p.paper),
             "white on icon circles" to (Color.White to p.heroIconCircle),
+            // Status text (budget rises and cuts, visa badges on their 12% tint).
+            "up on paper" to (p.up to p.paper),
+            "up on paper2" to (p.up to p.paper2),
+            "down on paper" to (p.down to p.paper),
+            "down on paper2" to (p.down to p.paper2),
+            "warn on paper" to (p.warn to p.paper),
+            "up on its tint" to (p.up to p.up.copy(alpha = 0.12f).compositeOver(p.paper)),
+            "warn on its tint" to (p.warn to p.warn.copy(alpha = 0.12f).compositeOver(p.paper)),
+            "error on its tint" to (p.red to p.red.copy(alpha = 0.12f).compositeOver(p.paper)),
+            "past holidays (ink4) on paper" to (p.ink4 to p.paper),
+            // Home's calendar panel sits on the band's top blue.
+            "white on calendar panel" to (Color.White to p.bandTop),
+            "subtitle on calendar panel" to (p.heroSubtitle to p.bandTop),
         )
     }
 

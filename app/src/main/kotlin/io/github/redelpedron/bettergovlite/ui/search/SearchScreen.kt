@@ -108,7 +108,7 @@ private fun ResultRow(result: SearchResult, onClick: () -> Unit) {
         Text(
             result.url.removePrefix("https://"),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.outline,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

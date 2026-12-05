@@ -125,6 +125,10 @@ The shared pieces carry the accessibility rules, so screens get them for free:
   both themes; `ContrastTest` checks the palette. In Dark, `navy` is a light
   blue for text and links (with dark `onNavy` text on it), and section strips
   use the deeper `strip` blue under white text.
+  Rises, cuts and cautions use the palette's `up`, `down` and `warn`, never
+  fixed greens and reds; blue panels under white text use the band's blue,
+  never `colorScheme.primary` (a light link blue in Dark); `outline` is for
+  lines only, and past items use `ink4` rather than faded text.
 - **Headings**: band titles, section strips, page titles and the app name are
   headings, so TalkBack users can jump between sections.
 - **Touch targets**: anything tappable is at least 48dp

@@ -41,6 +41,7 @@ import io.github.redelpedron.bettergovlite.ui.theme.EdPaper2
 import io.github.redelpedron.bettergovlite.ui.theme.EdRed
 import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
 import io.github.redelpedron.bettergovlite.ui.theme.JetBrainsMono
+import io.github.redelpedron.bettergovlite.ui.theme.LocalEd
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -142,7 +143,9 @@ internal fun UpcomingHolidays(
     Surface(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primary,
+        // The band's blue, not colorScheme.primary: in Dark, primary is a light
+        // link blue that white text can't be read on.
+        color = LocalEd.current.bandTop,
         contentColor = Color.White,
     ) {
         Column(Modifier.padding(16.dp)) {

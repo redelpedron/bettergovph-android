@@ -36,10 +36,10 @@ import io.github.redelpedron.bettergovlite.ui.common.SectionCard
 import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.theme.EdDown
+import io.github.redelpedron.bettergovlite.ui.theme.EdUp
 import java.util.Locale
 
-private val Up = Color(0xFF1A7F37)
-private val Down = Color(0xFFB3121F)
 
 /** The FY2027 National Expenditure Program, set against the FY2026 enacted budget. */
 @Composable
@@ -156,9 +156,9 @@ private fun MoverRow(r: Budget.NepRow, onClick: (() -> Unit)?) {
             Text(
                 (if (r.delta < 0) "−" else "+") + Budget.shortPeso(kotlin.math.abs(r.delta)),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (r.delta < 0) Down else Up,
+                color = if (r.delta < 0) EdDown else EdUp,
             )
-            Text(Budget.pctText(r.pct), style = MaterialTheme.typography.labelSmall, color = if (r.delta < 0) Down else Up)
+            Text(Budget.pctText(r.pct), style = MaterialTheme.typography.labelSmall, color = if (r.delta < 0) EdDown else EdUp)
         }
     }
 }

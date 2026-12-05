@@ -39,6 +39,8 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
+import io.github.redelpedron.bettergovlite.ui.theme.EdUp
+import io.github.redelpedron.bettergovlite.ui.theme.EdWarn
 
 /** bettergov.ph/travel/visa and /travel/visa-types, from the copy bundled in the app. */
 @Composable
@@ -152,8 +154,8 @@ private fun ItemCard(item: DirItem, collapsed: Boolean = false) {
 @Composable
 private fun StatusBadge(c: Visa.Country) {
     val (label, color) = when (c.status) {
-        Visa.Status.VisaFree -> stringResource(R.string.travel_free) to Color(0xFF1B7F3B)
-        Visa.Status.Special -> stringResource(R.string.travel_special) to Color(0xFFB26A00)
+        Visa.Status.VisaFree -> stringResource(R.string.travel_free) to EdUp
+        Visa.Status.Special -> stringResource(R.string.travel_special) to EdWarn
         Visa.Status.VisaRequired -> stringResource(R.string.travel_required) to MaterialTheme.colorScheme.error
     }
     Surface(shape = MaterialTheme.shapes.extraSmall, color = color.copy(alpha = 0.12f)) {

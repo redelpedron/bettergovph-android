@@ -53,9 +53,11 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.util.Locale
+import io.github.redelpedron.bettergovlite.ui.theme.EdDown
+import io.github.redelpedron.bettergovlite.ui.theme.EdUp
 
-private val Red = Color(0xFFB3121F)
-private val Green = Color(0xFF1A7F37)
+/** Behind the white "House only" tag, the same in both themes (white on it is 7:1). */
+private val TagRed = Color(0xFFB3121F)
 
 /** Filters of the House bill project list: comparison group and sort. */
 data class HouseFilter(val group: String? = null, val sort: String = "house")
@@ -101,7 +103,7 @@ fun HouseScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(g.label, style = MaterialTheme.typography.bodyMedium, color = if (g.group == "house_only") Red else Color.Unspecified)
+                                        Text(g.label, style = MaterialTheme.typography.bodyMedium, color = if (g.group == "house_only") EdDown else Color.Unspecified)
                                         g.sub?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
@@ -239,7 +241,7 @@ private fun ProjectRow(p: Budget.HgabProject) {
             if (label.isNotEmpty()) {
                 Text(
                     label,
-                    Modifier.background(if (p.group == "house_only") Red else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    Modifier.background(if (p.group == "house_only") TagRed else MaterialTheme.colorScheme.surfaceContainerHigh)
                         .padding(horizontal = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (p.group == "house_only") Color.White else MaterialTheme.colorScheme.onSurface,
@@ -257,9 +259,9 @@ private fun ProjectRow(p: Budget.HgabProject) {
             style = MaterialTheme.typography.labelMedium,
             // As on the site: insertions in red, raised amounts green, cut amounts red.
             color = when {
-                p.group == "house_only" -> Red
-                (p.delta ?: 0.0) > 0 -> Green
-                (p.delta ?: 0.0) < 0 -> Red
+                p.group == "house_only" -> EdDown
+                (p.delta ?: 0.0) > 0 -> EdUp
+                (p.delta ?: 0.0) < 0 -> EdDown
                 else -> MaterialTheme.colorScheme.onSurface
             },
         )
@@ -335,7 +337,7 @@ private fun DistrictCard(d: Budget.HgabDistrict, onClick: () -> Unit) {
             Text(
                 stringResource(R.string.house_change_same_rows, (if (it < 0) "−" else "+") + Budget.pesoShort(kotlin.math.abs(it))),
                 style = MaterialTheme.typography.labelMedium,
-                color = if (it > 0) Green else if (it < 0) Red else MaterialTheme.colorScheme.onSurface,
+                color = if (it > 0) EdUp else if (it < 0) EdDown else MaterialTheme.colorScheme.onSurface,
             )
         }
         if (d.offices.isNotEmpty()) {
