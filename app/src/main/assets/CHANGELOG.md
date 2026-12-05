@@ -12,6 +12,7 @@ the section as the GitHub release notes, and the app shows it once as
 - **Government at a glance** and **Salary grades** in the Government tab, as on bettergov.ph: how the three branches, the constitutional commissions and local government fit together, with links into the directory; and the DBM salary schedule, each grade with example positions and its eight steps. Both work offline.
 - **Government websites**: the official sites and emails of over 700 agencies, bureaus, state universities and posts abroad, searchable and filtered by type, offline.
 - **Essential phrases** in Travel and visa: greetings, directions, food, shopping and emergencies in Tagalog and Bisaya, with Chinese, Korean, Japanese or Arabic alongside, by topic and offline.
+- News links the **Official Gazette** (laws, executive orders and proclamations), as bettergov.ph does beside the news.
 - **Closer to the BetterGov.PH design guide**: the blue band is one flat navy, labels and section strips are set in the guide's mono capitals, cards and fields have square corners, and search boxes show example searches like "Try: passport renewal, SSS, 911".
 
 ## 1.4.0

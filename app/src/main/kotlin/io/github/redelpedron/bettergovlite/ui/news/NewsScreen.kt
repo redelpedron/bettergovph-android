@@ -1,5 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.news
 
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
@@ -117,6 +119,7 @@ private fun NewsList(vm: NewsViewModel, modifier: Modifier, open: (Int) -> Unit)
                     SectionHeader(state.categoryId?.let { News.category(it).label } ?: stringResource(R.string.news_latest))
                 }
                 state.kept?.let { k -> item(key = "__kept__") { FreshnessNote(k.status, k.fetchedAt) } }
+                item(key = "__gazette__") { GazetteLink() }
                 items(state.items, key = { it.id }) { item ->
                     NewsRow(item) { open(item.id) }
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -241,6 +244,25 @@ private fun ArticleBlock(block: News.Block, text: AnnotatedString, lede: Boolean
         News.Block.Kind.Rule -> HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
+
+/**
+ * bettergov.ph lists the Official Gazette beside the Philippine News Agency
+ * under Resources; the app links it here, above the news it sits with.
+ */
+@Composable
+private fun GazetteLink() {
+    val context = LocalContext.current
+    Column(
+        Modifier.fillMaxWidth().clickable { context.openUrl(GAZETTE) }.padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        TextWithIcon(stringResource(R.string.news_gazette), LinkKind.External, MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.news_gazette_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+private const val GAZETTE = "https://www.officialgazette.gov.ph"
 
 /** News is e.gov.ph's content, not BetterGov.ph's, so it gets its own credit line. */
 @Composable
