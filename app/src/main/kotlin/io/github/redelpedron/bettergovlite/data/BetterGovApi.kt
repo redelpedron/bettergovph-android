@@ -302,6 +302,14 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
         Budget::parseHgabDistricts,
     )
 
+    suspend fun hearings(query: String, offset: Int, limit: Int = 50): List<Budget.Hearing> = budget(
+        "/hearings?limit=$limit&offset=$offset" + (if (query.isNotBlank()) "&q=" + enc(query.trim()) else ""),
+        Budget::parseHearings,
+    )
+
+    suspend fun hearingTopics(videoId: String): Budget.HearingRecord =
+        budget("/hearings/${enc(videoId)}/topics", Budget::parseHearingTopics)
+
     private suspend fun <T> budget(path: String, decode: (String) -> T): T =
         execute(Request.Builder().url(Budget.API + path).get().build(), decode)
 

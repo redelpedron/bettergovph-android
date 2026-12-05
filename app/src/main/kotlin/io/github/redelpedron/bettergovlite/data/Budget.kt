@@ -611,6 +611,66 @@ object Budget {
 
     fun pesoShort(v: Double?): String = if (v == null) "—" else shortPeso(kotlin.math.round(v).toLong())
 
+    // --- Budget hearings: /api/v1/hearings (src/worker/hearings-api.ts) ---
+
+    @Serializable
+    data class Hearing(
+        @SerialName("video_id") val videoId: String,
+        val title: String = "",
+        val agency: String? = null,
+        @SerialName("hearing_date") val date: String? = null,
+        @SerialName("length_text") val length: String? = null,
+        @SerialName("youtube_url") val youtubeUrl: String? = null,
+        @SerialName("page_url") val pageUrl: String? = null,
+        @SerialName("has_record") val hasRecord: Boolean = false,
+        @SerialName("topic_count") val topicCount: Int? = null,
+    )
+
+    @Serializable
+    data class Position(val who: String = "", val position: String = "")
+
+    @Serializable
+    data class Moment(
+        val seconds: Double? = null,
+        val timestamp: String? = null,
+        val speaker: String? = null,
+        val side: String? = null,
+        val said: String = "",
+        val url: String? = null,
+    )
+
+    @Serializable
+    data class Topic(
+        val index: Int = 0,
+        val topic: String = "",
+        val status: String? = null,
+        val summary: String? = null,
+        val question: String? = null,
+        @SerialName("agency_position") val agencyPosition: String? = null,
+        val outcome: String? = null,
+        val timestamp: String? = null,
+        val url: String? = null,
+        val positions: List<Position> = emptyList(),
+        val thread: List<Moment> = emptyList(),
+    )
+
+    /** A hearing's topics, with the hearing's title, agency and date from the response's meta. */
+    data class HearingRecord(val title: String?, val agency: String?, val date: String?, val topics: List<Topic>)
+
+    fun parseHearings(text: String): List<Hearing> = lenientJson.decodeFromString<Envelope<List<Hearing>>>(text).data
+
+    fun parseHearingTopics(text: String): HearingRecord {
+        val e = lenientJson.decodeFromString<Envelope<List<Topic>>>(text)
+        return HearingRecord(e.meta?.string("title"), e.meta?.string("agency"), e.meta?.string("hearing_date"), e.data)
+    }
+
+    /** "2026-08-12T…" → "Aug 12, 2026"; the text as given when it isn't a date. */
+    fun shortDate(iso: String?): String? = iso?.let {
+        runCatching {
+            java.time.LocalDate.parse(it.take(10)).format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
+        }.getOrDefault(it)
+    }
+
     private val pesoFormat = NumberFormat.getIntegerInstance(Locale.US)
 
     fun peso(n: Long): String = "₱" + pesoFormat.format(n)

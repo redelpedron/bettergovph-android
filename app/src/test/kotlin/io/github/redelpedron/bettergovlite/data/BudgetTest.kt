@@ -198,4 +198,19 @@ class BudgetTest {
         assertEquals("JB Bernos", ds.data.districts[0].representative!!.name)
         assertEquals(50, ds.data.nextOffset)
     }
+
+    @Test
+    fun parsesHearings() {
+        val list = Budget.parseHearings(
+            """{"meta":{},"data":[{"video_id":"abc123XYZ_0","title":"DOH budget hearing","agency":"DOH","fiscal_year":"2027","hearing_date":"2026-08-20T02:00:00Z","duration_seconds":3600,"length_text":"1:00:00","youtube_url":"https://www.youtube.com/watch?v=abc123XYZ_0","has_transcript":true,"has_record":true,"topic_count":4,"status":"ok","links":{}}]}""",
+        )
+        assertEquals("DOH", list[0].agency)
+        assertEquals("Aug 20, 2026", Budget.shortDate(list[0].date))
+        val r = Budget.parseHearingTopics(
+            """{"meta":{"video_id":"abc123XYZ_0","title":"DOH budget hearing","agency":"DOH","hearing_date":"2026-08-20"},"data":[{"video_id":"abc123XYZ_0","index":0,"topic":"Vaccines","status":"resolved","summary":"s","question":"q","agency_position":"a","outcome":"o","first_seconds":12,"timestamp":"0:12","url":"https://youtu.be/abc?t=12","timeline_sections":[1],"positions":[{"who":"Rep. X","position":"for"}],"figures":[{"text":"P1B","seconds":30}],"actions":[],"moment_count":1,"thread":[{"seconds":12,"timestamp":"0:12","speaker":"Rep. X","side":"member","kind":"question","said":"Why?","url":"https://youtu.be/abc?t=12"}]}]}""",
+        )
+        assertEquals("DOH budget hearing", r.title)
+        assertEquals("Why?", r.topics[0].thread[0].said)
+        assertEquals("Rep. X", r.topics[0].positions[0].who)
+    }
 }

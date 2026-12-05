@@ -270,4 +270,17 @@
     <string name="house_pdf_house">House bill page</string>
     <string name="house_record">Record</string>
     <string name="house_change_same_rows">House vs NEP on the same projects: %1$s</string>
+    <string name="hearings_title">Budget hearings</string>
+    <string name="hearings_blurb">House appropriations hearings, with a record of each topic: the question, the positions and where it landed.</string>
+    <string name="hearings_subtitle">House Committee on Appropriations hearings, newest first. Each record is built from the hearing\'s transcript.</string>
+    <string name="hearings_hint">Search title or agency</string>
+    <string name="hearings_topics">%1$d topics</string>
+    <string name="hearings_watch">Watch on YouTube</string>
+    <string name="hearings_no_record">No topic record for this hearing yet. You can still watch it.</string>
+    <string name="hearings_note">Figures are as spoken in the hearing. Check them against the budget documents before citing.</string>
+    <string name="hearings_question">Question</string>
+    <string name="hearings_agency_position">Agency\'s position</string>
+    <string name="hearings_outcome">Where it landed</string>
+    <string name="hearings_thread">Who said what (%1$d)</string>
+    <string name="hearings_hide_thread">Hide who said what</string>
 </resources>

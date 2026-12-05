@@ -107,7 +107,7 @@ class BudgetViewModel(private val api: BetterGovApi, private val offline: Offlin
     }
 }
 
-private enum class BudgetPage { Hub, Changes, Gaa, Nep, House }
+private enum class BudgetPage { Hub, Changes, Gaa, Nep, House, Hearings }
 
 @Composable
 fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Modifier) {
@@ -117,11 +117,13 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
     var nepDept by rememberSaveable { mutableStateOf<String?>(null) }
     // Within the House bill: "districts", or a program key with an optional "|group".
     var houseView by rememberSaveable { mutableStateOf<String?>(null) }
+    var hearingId by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = page != BudgetPage.Hub) {
         when {
             page == BudgetPage.Gaa && gaaDept != null -> gaaDept = null
             page == BudgetPage.Nep && nepDept != null -> nepDept = null
             page == BudgetPage.House && houseView != null -> houseView = null
+            page == BudgetPage.Hearings && hearingId != null -> hearingId = null
             else -> page = BudgetPage.Hub
         }
     }
@@ -136,6 +138,7 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
             openGaa = { page = BudgetPage.Gaa },
             openNep = { page = BudgetPage.Nep },
             openHouse = { page = BudgetPage.House },
+            openHearings = { page = BudgetPage.Hearings },
         )
         BudgetPage.Changes -> when (val s = vm.changes.collectAsState().value) {
             UiState.Idle, UiState.Loading -> LoadingBox(modifier)
@@ -198,6 +201,21 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
                 }
             }
         }
+        BudgetPage.Hearings -> {
+            val list = viewModel(key = "hearings") {
+                HearingsVm(Unit) { q, _, offset ->
+                    val rows = api.hearings(q, offset)
+                    Page(rows, null, if (rows.size == 50) offset + rows.size else null, Unit)
+                }
+            }
+            val id = hearingId
+            if (id == null) {
+                HearingsScreen(list, open = { hearingId = it.videoId }, modifier = modifier)
+            } else {
+                val hearing = list.state.collectAsState().value.items.firstOrNull { it.videoId == id }
+                HearingScreen(viewModel(key = "hearing-$id") { LoaderViewModel { api.hearingTopics(id) } }, hearing, id, modifier)
+            }
+        }
     }
 }
 
@@ -206,7 +224,6 @@ private data class Link(val title: String, val blurb: String, val path: String)
 /** The site's sections the app doesn't show natively yet; each opens on budget.bettergov.ph. */
 private val siteLinks = listOf(
     Link("Senate 2027", "The Senate Finance Committee's report.", "/senate/2027"),
-    Link("Budget hearings", "House hearings, by agency, with transcripts.", "/hearings"),
     Link("Citizen reports", "Reports from citizens on projects.", "/citizen-reports"),
     Link("Learn", "How the national budget works.", "/learn"),
     Link("Glossary", "Budget terms, explained.", "/glossary"),
@@ -220,6 +237,7 @@ private fun Hub(
     openGaa: () -> Unit,
     openNep: () -> Unit,
     openHouse: () -> Unit,
+    openHearings: () -> Unit,
 ) {
     val context = LocalContext.current
     val stages by vm.stages.collectAsState()
@@ -247,6 +265,8 @@ private fun Hub(
                 LinkRow(stringResource(R.string.nep_title), stringResource(R.string.nep_blurb), native = true, onClick = openNep)
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 LinkRow(stringResource(R.string.gaa_title), stringResource(R.string.gaa_blurb), native = true, onClick = openGaa)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                LinkRow(stringResource(R.string.hearings_title), stringResource(R.string.hearings_blurb), native = true, onClick = openHearings)
             }
         }
         item(key = "site") {
