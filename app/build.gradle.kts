@@ -116,9 +116,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
-// App code compiles without warnings: a new deprecation fails the build here
-// instead of piling up in the log. Test code is left out (test libraries
-// deprecate faster than they can be followed).
+// App and test code compile without warnings: a new deprecation fails the
+// build here instead of piling up in the log.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    if (!name.contains("UnitTest")) compilerOptions.allWarningsAsErrors.set(true)
+    compilerOptions.allWarningsAsErrors.set(true)
 }
