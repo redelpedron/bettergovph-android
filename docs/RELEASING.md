@@ -10,6 +10,10 @@
        git tag v1.2.3
        git push origin v1.2.3
 
+   Or on GitHub: Releases, then "Draft a new release", type the new tag
+   `v1.2.3` with target `main`, and publish. Leave the notes empty: the
+   workflow attaches the APK and fills in the notes a few minutes later.
+
 The workflow builds the signed APK with versionName `1.2.3` and versionCode
 `10203` (major × 10000 + minor × 100 + patch), then publishes a GitHub Release
 with two copies of the APK: `BetterGovPH-lite-1.2.3.apk` and
