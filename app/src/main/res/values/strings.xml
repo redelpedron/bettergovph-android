@@ -226,4 +226,24 @@
     <string name="gaa_programs_hint">Filter programs</string>
     <string name="gaa_programs_matched">%1$s programs · %2$s</string>
     <string name="gaa_programs_none">No program matches.</string>
+    <string name="nep_title">National Expenditure Program 2027</string>
+    <string name="nep_blurb">The President\'s proposed budget for 2027, against this year\'s enacted budget.</string>
+    <string name="nep_subtitle">Also known as the President\'s Budget: the proposal Congress amends before it becomes the GAA. Compared with the FY2026 enacted budget.</string>
+    <string name="nep_department_subtitle">FY2027 proposal against the FY2026 enacted budget</string>
+    <string name="nep_proposed">Proposed, FY2027</string>
+    <string name="nep_vs_2026">vs %1$s in FY2026</string>
+    <string name="nep_movers_up">Biggest increases</string>
+    <string name="nep_movers_down">Biggest cuts</string>
+    <string name="nep_programs_up">Programs with the biggest increases</string>
+    <string name="nep_programs_down">Programs with the biggest cuts</string>
+    <string name="nep_departments">Departments</string>
+    <string name="nep_agencies">Agencies</string>
+    <string name="nep_programs">Programs</string>
+    <string name="nep_expense_classes">By expense class</string>
+    <string name="nep_regions">By region</string>
+    <string name="nep_funds">Funds</string>
+    <string name="nep_top_funds">Largest funds</string>
+    <string name="nep_top_programs">Largest programs</string>
+    <string name="nep_objects">Largest line items</string>
+    <string name="nep_show_all">Show all %1$d</string>
 </resources>

@@ -278,6 +278,10 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
     suspend fun gaaSearch(query: String, year: Int): List<Budget.GaaProgram> =
         budget("/gaa/search?q=${enc(query.trim())}&year=$year&limit=50", Budget::parseGaaSearch)
 
+    suspend fun nepOverview(): Budget.NepOverview = budget("/nep/2027", Budget::parseNepOverview)
+
+    suspend fun nepDepartment(id: String): Budget.NepDepartment = budget("/nep/2027/departments/${enc(id)}", Budget::parseNepDepartment)
+
     private suspend fun <T> budget(path: String, decode: (String) -> T): T =
         execute(Request.Builder().url(Budget.API + path).get().build(), decode)
 

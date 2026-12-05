@@ -396,6 +396,63 @@ object Budget {
 
     fun parseGaaSearch(text: String): List<GaaProgram> = lenientJson.decodeFromString<Envelope<List<GaaProgram>>>(text).data
 
+    // --- National Expenditure Program 2027: /api/v1/nep/2027 ---
+
+    /** An FY2027 NEP figure with its FY2026 GAA baseline: departments carry id/line_items, rollup rows code/count. */
+    @Serializable
+    data class NepRow(
+        val id: String? = null,
+        val code: String? = null,
+        val description: String? = null,
+        @SerialName("department_id") val departmentId: String? = null,
+        @SerialName("line_items") val lineItems: Long? = null,
+        val count: Long? = null,
+        val amount: Long = 0,
+        @SerialName("base_amount") val baseAmount: Long = 0,
+        val delta: Long = 0,
+        val pct: Double? = null,
+    ) {
+        val label: String get() = description?.takeIf { it.isNotBlank() } ?: code ?: id ?: ""
+
+        /** `__other__` is a remainder row, `__unassigned__` untagged rows. */
+        val isRemainder: Boolean get() = code == "__other__" || code == "__unassigned__"
+    }
+
+    @Serializable
+    data class NepOverview(
+        val national: NepRow,
+        val departments: List<NepRow> = emptyList(),
+        @SerialName("expense_classes") val expenseClasses: List<NepRow> = emptyList(),
+        val regions: List<NepRow> = emptyList(),
+        @SerialName("top_funds") val topFunds: List<NepRow> = emptyList(),
+        @SerialName("top_programs") val topPrograms: List<NepRow> = emptyList(),
+        @SerialName("top_movers_up") val moversUp: List<NepRow> = emptyList(),
+        @SerialName("top_movers_down") val moversDown: List<NepRow> = emptyList(),
+    )
+
+    @Serializable
+    data class NepDepartment(
+        val department: NepRow,
+        val agencies: List<NepRow> = emptyList(),
+        val programs: List<NepRow> = emptyList(),
+        @SerialName("expense_classes") val expenseClasses: List<NepRow> = emptyList(),
+        val funds: List<NepRow> = emptyList(),
+        val regions: List<NepRow> = emptyList(),
+        @SerialName("top_objects") val topObjects: List<NepRow> = emptyList(),
+        @SerialName("top_movers_up") val moversUp: List<NepRow> = emptyList(),
+        @SerialName("top_movers_down") val moversDown: List<NepRow> = emptyList(),
+    )
+
+    fun parseNepOverview(text: String): NepOverview = lenientJson.decodeFromString<Envelope<NepOverview>>(text).data
+
+    fun parseNepDepartment(text: String): NepDepartment = lenientJson.decodeFromString<Envelope<NepDepartment>>(text).data
+
+    /** "+12.3%", "−4.0%", or "new" when there was no FY2026 baseline. */
+    fun pctText(pct: Double?): String = when {
+        pct == null -> "new"
+        else -> (if (pct < 0) "−" else "+") + String.format(Locale.US, if (kotlin.math.abs(pct) >= 10) "%.0f%%" else "%.1f%%", kotlin.math.abs(pct))
+    }
+
     private val pesoFormat = NumberFormat.getIntegerInstance(Locale.US)
 
     fun peso(n: Long): String = "₱" + pesoFormat.format(n)

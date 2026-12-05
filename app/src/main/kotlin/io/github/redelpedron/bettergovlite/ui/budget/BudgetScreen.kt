@@ -48,6 +48,7 @@ import io.github.redelpedron.bettergovlite.data.Special
 import io.github.redelpedron.bettergovlite.data.apiCall
 import io.github.redelpedron.bettergovlite.ui.common.CampaignStrip
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
+import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.common.SectionCard
@@ -105,15 +106,20 @@ class BudgetViewModel(private val api: BetterGovApi, private val offline: Offlin
     }
 }
 
-private enum class BudgetPage { Hub, Changes, Gaa }
+private enum class BudgetPage { Hub, Changes, Gaa, Nep }
 
 @Composable
 fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Modifier) {
     var page by rememberSaveable { mutableStateOf(BudgetPage.Hub) }
     // A department opened from the enacted budgets, with the year it was opened at.
     var gaaDept by rememberSaveable { mutableStateOf<String?>(null) }
+    var nepDept by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = page != BudgetPage.Hub) {
-        if (gaaDept != null) gaaDept = null else page = BudgetPage.Hub
+        when {
+            page == BudgetPage.Gaa && gaaDept != null -> gaaDept = null
+            page == BudgetPage.Nep && nepDept != null -> nepDept = null
+            else -> page = BudgetPage.Hub
+        }
     }
     when (page) {
         BudgetPage.Hub -> Hub(
@@ -124,6 +130,7 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
                 page = BudgetPage.Changes
             },
             openGaa = { page = BudgetPage.Gaa },
+            openNep = { page = BudgetPage.Nep },
         )
         BudgetPage.Changes -> when (val s = vm.changes.collectAsState().value) {
             UiState.Idle, UiState.Loading -> LoadingBox(modifier)
@@ -143,6 +150,14 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
                 GaaDepartmentScreen(viewModel(key = "gaa-dept-$dept") { GaaDepartmentViewModel(api, dept, year) }, dept, modifier)
             }
         }
+        BudgetPage.Nep -> {
+            val dept = nepDept
+            if (dept == null) {
+                NepScreen(viewModel(key = "nep") { LoaderViewModel { api.nepOverview() } }, openDepartment = { nepDept = it }, modifier = modifier)
+            } else {
+                NepDepartmentScreen(viewModel(key = "nep-dept-$dept") { LoaderViewModel { api.nepDepartment(dept) } }, dept, modifier)
+            }
+        }
     }
 }
 
@@ -150,7 +165,6 @@ private data class Link(val title: String, val blurb: String, val path: String)
 
 /** The site's sections the app doesn't show natively yet; each opens on budget.bettergov.ph. */
 private val siteLinks = listOf(
-    Link("National Expenditure Program 2027", "The President's proposed budget.", "/2027"),
     Link("House bill 2027", "House Bill 10858 against the NEP, project by project and by district.", "/hgab/2027/overview"),
     Link("Senate 2027", "The Senate Finance Committee's report.", "/senate/2027"),
     Link("Budget hearings", "House hearings, by agency, with transcripts.", "/hearings"),
@@ -160,7 +174,7 @@ private val siteLinks = listOf(
 )
 
 @Composable
-private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit, openGaa: () -> Unit) {
+private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit, openGaa: () -> Unit, openNep: () -> Unit) {
     val context = LocalContext.current
     val stages by vm.stages.collectAsState()
     val changesEntry by vm.changesEntry.collectAsState()
@@ -182,6 +196,8 @@ private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit
         }
         item(key = "native") {
             SectionCard(stringResource(R.string.budget_section_browse)) {
+                LinkRow(stringResource(R.string.nep_title), stringResource(R.string.nep_blurb), native = true, onClick = openNep)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 LinkRow(stringResource(R.string.gaa_title), stringResource(R.string.gaa_blurb), native = true, onClick = openGaa)
             }
         }

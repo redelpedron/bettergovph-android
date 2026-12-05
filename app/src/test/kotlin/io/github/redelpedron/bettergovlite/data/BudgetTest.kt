@@ -144,4 +144,29 @@ class BudgetTest {
         assertEquals("abc", page.next)
         assertEquals(5000L, page.items[0].amount(2026))
     }
+
+    @Test
+    fun parsesNepResponses() {
+        val o = Budget.parseNepOverview(
+            """{"meta":{"dataset":"nep"},"data":{"national":{"line_items":532313,"amount":7200000000000,"base_amount":6793000000000,"delta":407000000000,"pct":5.99},
+               "departments":[{"id":"07","slug":"deped","description":"DepEd","section":"x","line_items":9,"amount":900,"base_amount":1000,"delta":-100,"pct":-10.0,"agencies":3}],
+               "expense_classes":[{"code":"1","description":"Personnel Services","extra":null,"count":5,"amount":10,"base_amount":0,"delta":10,"pct":null}],
+               "regions":[],"top_funds":[],"top_programs":[{"department_id":"07","code":"p1","description":"Basic Education","count":1,"amount":5,"base_amount":4,"delta":1,"pct":25}],
+               "top_movers_up":[],"top_movers_down":[]}}""",
+        )
+        assertEquals(532313L, o.national.lineItems)
+        assertEquals("DepEd", o.departments[0].label)
+        assertEquals("−10%", Budget.pctText(o.departments[0].pct))
+        assertEquals("new", Budget.pctText(o.expenseClasses[0].pct))
+        assertEquals("+6.0%", Budget.pctText(o.national.pct))
+        assertEquals("07", o.topPrograms[0].departmentId)
+
+        val d = Budget.parseNepDepartment(
+            """{"meta":{},"data":{"department":{"id":"07","description":"DepEd","line_items":9,"amount":900,"base_amount":1000,"delta":-100,"pct":-10},
+               "agencies":[],"programs":[],"expense_classes":[],"funds":[],"regions":[],
+               "top_objects":[{"code":"__other__","description":"Other (3 more)","extra":null,"count":3,"amount":2,"base_amount":1,"delta":1,"pct":100}],
+               "top_operating_units":[],"top_divisions":[],"top_movers_up":[],"top_movers_down":[]}}""",
+        )
+        assertTrue(d.topObjects[0].isRemainder)
+    }
 }
