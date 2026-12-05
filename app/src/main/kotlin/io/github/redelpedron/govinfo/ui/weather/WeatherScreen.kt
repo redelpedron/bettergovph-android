@@ -1,0 +1,90 @@
+package io.github.redelpedron.govinfo.ui.weather
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.redelpedron.govinfo.R
+import io.github.redelpedron.govinfo.data.CityWeather
+import io.github.redelpedron.govinfo.ui.common.Attribution
+import io.github.redelpedron.govinfo.ui.common.ErrorBox
+import io.github.redelpedron.govinfo.ui.common.LoaderViewModel
+import io.github.redelpedron.govinfo.ui.common.LoadingBox
+import io.github.redelpedron.govinfo.ui.common.UiState
+import java.util.Locale
+import kotlin.math.roundToInt
+
+@Composable
+fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modifier = Modifier) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    when (val s = state) {
+        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
+        is UiState.Failure -> ErrorBox(s.error, viewModel::refresh, modifier)
+        is UiState.Success -> LazyColumn(
+            modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(s.data, key = { it.city }) { CityCard(it) }
+            item { Attribution(stringResource(R.string.weather_source)) }
+        }
+    }
+}
+
+@Composable
+private fun CityCard(city: CityWeather) {
+    val condition = city.weather.firstOrNull()
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(city.city, style = MaterialTheme.typography.titleLarge)
+                condition?.let {
+                    Text(
+                        it.description.replaceFirstChar { c -> c.titlecase(Locale.getDefault()) },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Text(
+                    stringResource(
+                        R.string.weather_details,
+                        city.main.humidity,
+                        String.format(Locale.US, "%.1f", city.wind.speed),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    "${city.main.temp.roundToInt()}°",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    stringResource(R.string.weather_feels_like, city.main.feelsLike.roundToInt().toString()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

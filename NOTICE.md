@@ -1,0 +1,34 @@
+# Notices
+
+This app's own source code is under the MIT License (see `LICENSE`). It
+includes or depends on the following, each under its own terms.
+
+| What | Where in this repo | License |
+| --- | --- | --- |
+| BetterGov.ph color palette and search-link rules, adapted from [bettergovph/bettergov](https://github.com/bettergovph/bettergov) | `ui/theme/Color.kt`, `data/SearchHitMapper.kt` | MIT, Copyright (c) 2025-2026 BetterGov.ph contributors (`licenses/MIT-BetterGov.ph.txt`) |
+| Figtree font | `app/src/main/res/font/figtree.ttf` | SIL OFL 1.1 (`licenses/OFL-Figtree.txt`) |
+| Inter font | `app/src/main/res/font/inter.ttf` | SIL OFL 1.1 (`licenses/OFL-Inter.txt`) |
+| Material icon shapes | `app/src/main/res/drawable/ic_*.xml` | Apache 2.0 |
+| AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines, kotlinx.serialization, OkHttp | Gradle dependencies | Apache 2.0 |
+
+## Data shown in the app
+
+Search results, exchange rates and weather are fetched at run time from
+BetterGov.ph. BetterGov.ph content is licensed
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). The app
+therefore:
+
+- credits BetterGov.ph on every screen that shows its data,
+- shows the content unchanged (search descriptions may be shortened with an
+  ellipsis by the search service itself),
+- must stay **non-commercial**: no ads, no paid version, no in-app purchases.
+
+Exchange rates originate from Bangko Sentral ng Pilipinas and weather from
+OpenWeather, as credited in the app.
+
+## Not covered by any license here
+
+The BetterGov.ph name and logos, and the Bagong Pilipinas and eGovPH logos, are
+not licensed by BetterGov.ph's MIT or CC licenses. This app does not use those
+logos, and calls itself an unofficial app. Using them needs written permission
+from BetterGov.ph.

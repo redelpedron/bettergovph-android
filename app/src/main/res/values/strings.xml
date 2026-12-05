@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gov Info PH</string>
+    <string name="unofficial_tagline">Unofficial app for BetterGov.ph public data</string>
+
+    <string name="tab_search">Search</string>
+    <string name="tab_forex">Forex</string>
+    <string name="tab_weather">Weather</string>
+    <string name="tab_about">About</string>
+
+    <string name="search_hint">Search services, agencies, officials</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_empty_prompt">Start typing to search government services and offices.</string>
+    <string name="search_no_results">No results for “%1$s”.</string>
+
+    <string name="forex_title">Exchange rates</string>
+    <string name="forex_rate">1 %1$s = ₱%2$s</string>
+    <string name="forex_source">Source: %1$s, via BetterGov.ph</string>
+
+    <string name="weather_title">Weather</string>
+    <string name="weather_feels_like">Feels like %1$s°C</string>
+    <string name="weather_details">Humidity %1$d%% · Wind %2$s m/s</string>
+    <string name="weather_source">Source: OpenWeather, via BetterGov.ph</string>
+
+    <string name="retry">Retry</string>
+    <string name="refresh">Refresh</string>
+    <string name="error_network">Can\'t reach BetterGov.ph. Check your connection.</string>
+    <string name="error_rate_limited">Too many requests. Try again in a minute.</string>
+    <string name="error_unavailable">BetterGov.ph couldn\'t answer right now (%1$d).</string>
+    <string name="error_unknown">Something went wrong reading the data.</string>
+
+    <string name="data_attribution">Data from BetterGov.ph, shared under CC BY-NC-ND 4.0.</string>
+</resources>

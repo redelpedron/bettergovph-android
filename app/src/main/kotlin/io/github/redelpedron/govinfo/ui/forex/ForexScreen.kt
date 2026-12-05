@@ -1,0 +1,78 @@
+package io.github.redelpedron.govinfo.ui.forex
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.redelpedron.govinfo.R
+import io.github.redelpedron.govinfo.data.ForexRate
+import io.github.redelpedron.govinfo.data.ForexResponse
+import io.github.redelpedron.govinfo.ui.common.Attribution
+import io.github.redelpedron.govinfo.ui.common.ErrorBox
+import io.github.redelpedron.govinfo.ui.common.LoaderViewModel
+import io.github.redelpedron.govinfo.ui.common.LoadingBox
+import io.github.redelpedron.govinfo.ui.common.UiState
+import java.text.NumberFormat
+import java.util.Locale
+
+@Composable
+fun ForexScreen(viewModel: LoaderViewModel<ForexResponse>, modifier: Modifier = Modifier) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    when (val s = state) {
+        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
+        is UiState.Failure -> ErrorBox(s.error, viewModel::refresh, modifier)
+        is UiState.Success -> RateList(s.data, modifier)
+    }
+}
+
+@Composable
+private fun RateList(data: ForexResponse, modifier: Modifier) {
+    LazyColumn(modifier.fillMaxSize()) {
+        items(data.rates) { rate ->
+            RateRow(rate)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        item { Attribution(stringResource(R.string.forex_source, data.metadata.source)) }
+    }
+}
+
+private val pesoFormat: NumberFormat = NumberFormat.getNumberInstance(Locale.US).apply {
+    minimumFractionDigits = 2
+    maximumFractionDigits = 4
+}
+
+@Composable
+private fun RateRow(rate: ForexRate) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(rate.symbol, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                "${rate.country} · ${rate.currency}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        rate.phpEquivalent?.let {
+            Text(
+                stringResource(R.string.forex_rate, rate.symbol, pesoFormat.format(it)),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
+}
