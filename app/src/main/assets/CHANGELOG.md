@@ -4,6 +4,11 @@ Each release's notes are its section below. The release workflow publishes
 the section as the GitHub release notes, and the app shows it once as
 "What's new" after updating.
 
+## 1.4.1
+
+- **Offline, quietly**: a slim strip under the header says "You're offline. Showing saved info." only while you are offline, and the "Works offline" tags are gone. Built-in pages open without a spinner; exchange rates, weather and news show their last copy with "Updated 2 hours ago"; anything that needs a connection loads by itself when you are back online.
+- More from BetterGov lists the dynasty tracker first, above the longer visualizations list.
+
 ## 1.4.0
 
 - **Charts**, from the menu and Home: the enacted national budget year by year, the 2027 proposal's biggest increases and cuts by department, and its largest departments. Drawn in the app from People's Budget data, credited under each chart; tap a year to read its amount, and TalkBack reads every value.
@@ -13,7 +18,7 @@ the section as the GitHub release notes, and the app shows it once as
 - **Search works offline**: hotlines (with call buttons), offices and officials, guides and holidays show as you type, before the online results. Your last eight searches are kept as one-tap pills, with Clear recent.
 - **Saved**: star a hotline, or Save an office or guide; Home lists them under the emergency numbers, and a saved hotline calls in one tap.
 - **Shortcuts**: long-press the app icon for Call 911, your starred hotlines, Hotlines, Search and Holidays. A Hotlines tile can be added to Quick Settings.
-- **Offline, quietly**: a slim strip under the header appears only while you are offline. Built-in pages open at once, exchange rates, weather and news show their last copy with "Updated 2 hours ago", and anything that needs a connection loads by itself when you are back online. Pull down to refresh.
+- Pull down to refresh exchange rates, weather and news.
 - **Back goes back one step**: the header arrow and the phone's Back return to the page you came from, and lists keep their place when you come back.
 - Home opens with the emergency numbers on the first screen. Projects says how many of the total it is showing.
 - Dark theme: the holiday panel, status colors and small notes are easier to read.

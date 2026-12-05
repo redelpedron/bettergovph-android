@@ -20,4 +20,9 @@ class MoreSitesTest {
         assertEquals(MoreSites.ALL.size, MoreSites.ALL.map { it.id }.toSet().size)
         MoreSites.ALL.flatMap { it.topics }.forEach { assertTrue(it.title.isNotBlank() && it.blurb.isNotBlank()) }
     }
+
+    @Test
+    fun `dynasties come before the longer visualizations list`() {
+        assertEquals(listOf("dynasties", "visualizations"), MoreSites.ALL.map { it.id })
+    }
 }

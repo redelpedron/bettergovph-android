@@ -51,5 +51,6 @@ object MoreSites {
         ),
     )
 
-    val ALL: List<Site> = listOf(VISUALIZATIONS, DYNASTIES)
+    // The one-link site first, so the long visualizations list doesn't push it off the first screen.
+    val ALL: List<Site> = listOf(DYNASTIES, VISUALIZATIONS)
 }
