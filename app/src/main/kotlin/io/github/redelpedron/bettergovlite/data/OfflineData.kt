@@ -36,6 +36,27 @@ class OfflineData(context: Context) {
     suspend fun budgetStages(): Budget.Stages = budgetStages.get()
     suspend fun trending(): Trending.Data = trending.get()
 
+    /**
+     * Reads the data the first pages show (hotlines, holidays, guides, the
+     * directory, Home's lists) ahead of time, so they open without a spinner.
+     * A file that fails to read is left for its page to retry.
+     */
+    suspend fun warm() {
+        quietly { hotlines() }
+        quietly { holidays() }
+        quietly { guides() }
+        quietly { trending() }
+        quietly { floodSummary() }
+        quietly { directory() }
+    }
+
+    private suspend fun quietly(load: suspend () -> Unit) {
+        try {
+            load()
+        } catch (_: Exception) {
+        }
+    }
+
     /** One guide's article; not kept, since each is read only while open. */
     suspend fun guide(id: String): List<Markdown.Block> = withContext(Dispatchers.IO) { Guides.article(app, id) }
 

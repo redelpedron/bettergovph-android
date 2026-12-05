@@ -85,9 +85,25 @@ Screens build from the same few pieces, so a change is made once:
 - The name is **BetterGov.PH**; **bettergov.ph** is only the web address.
 - Sentence case everywhere ("Birth certificate"), formal and plain.
 - Links to a full list read "See all …" ("See all hotlines", "See all 19 holidays").
-- Pages whose data is built into the app show one "Works offline" tag on the
-  band (`HeroList(offline = true)`) instead of saying so in the subtitle.
 - Parts of a line are joined with " · ", one space each side.
+
+### Offline
+
+Offline is invisible while things work and gentle when they don't:
+
+- One indicator only: `OfflineBanner`, a slim strip under the header shown
+  only while the phone is offline (`NetworkStatus`, `LocalOnline`). No page
+  carries a permanent "works offline" label; the download page may.
+- Built-in data (hotlines, guides, directory, holidays) is read at start-up,
+  and loading rows show a spinner only after 400 ms, so these pages open
+  without one.
+- Online-only pages keep their last copy and say "Updated 2 hours ago"
+  (`FreshnessNote`). With nothing kept, `ErrorBox` says the part needs a
+  connection, offers Retry, and retries by itself when the phone is back
+  online (`RetryWhenBackOnline`).
+- Online-only parts of Home show a cloud-off cue (`NeedsConnection`) while
+  offline.
+- Search covers the built-in data, so it never comes up empty offline.
 
 ### Light and dark
 

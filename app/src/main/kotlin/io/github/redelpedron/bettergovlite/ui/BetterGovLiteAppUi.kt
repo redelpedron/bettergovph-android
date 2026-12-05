@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.OpenAt
+import androidx.compose.foundation.layout.Column
+import io.github.redelpedron.bettergovlite.ui.common.OfflineBanner
 import androidx.compose.runtime.LaunchedEffect
 import io.github.redelpedron.bettergovlite.data.Budget
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
@@ -192,6 +194,8 @@ fun BetterGovLiteAppUi(api: BetterGovApi, openAt: OpenAt? = null, onOpened: () -
     CompositionLocalProvider(LocalSubPages provides subPages) {
     Scaffold(
         topBar = {
+            // The offline strip sits under the header, the one place offline is shown.
+            Column {
             AppHeader(
                 title = current?.let { stringResource(it.label) },
                 // The arrow does what the phone's Back does: up one level.
@@ -236,6 +240,8 @@ fun BetterGovLiteAppUi(api: BetterGovApi, openAt: OpenAt? = null, onOpened: () -
                         }
                     }
                 }
+            }
+            OfflineBanner()
             }
         },
         bottomBar = {

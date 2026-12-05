@@ -75,13 +75,18 @@ fun CampaignStrip(
  */
 @Composable
 fun FreshnessNote(status: Special.Status, fetchedAt: Long) {
-    if (status != Special.Status.Live) {
+    if (status == Special.Status.Archived) {
         SpecialStatusNote(status, fetchedAt)
         return
     }
-    val today = android.text.format.DateUtils.isToday(fetchedAt)
-    val format = if (today) DateFormat.getTimeInstance(DateFormat.SHORT) else DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-    Hint(stringResource(R.string.kept_updated, format.format(Date(fetchedAt))))
+    // A live or kept copy reads the same, quietly: "Updated 2 hours ago". The
+    // offline banner already says when the phone is offline.
+    val ago = android.text.format.DateUtils.getRelativeTimeSpanString(
+        fetchedAt,
+        System.currentTimeMillis(),
+        android.text.format.DateUtils.MINUTE_IN_MILLIS,
+    ).toString()
+    Hint(stringResource(R.string.kept_updated, ago))
 }
 
 /** "Archived as of …" or "Offline copy from …" over a kept copy; nothing for live data. */

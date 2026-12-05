@@ -62,7 +62,6 @@ private fun TravelContent(data: Visa.Data, modifier: Modifier) {
     HeroList(
         subtitle = stringResource(R.string.travel_hero_subtitle),
         modifier = modifier,
-        offline = true,
         hero = {
             PillRow {
                 Pill(stringResource(R.string.travel_check), !showTypes) { showTypes = false }

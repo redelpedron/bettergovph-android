@@ -27,19 +27,19 @@
     <string name="services_title">Service categories</string>
     <string name="guides_title">Step-by-step guides</string>
     <string name="guides_steps">%1$d steps</string>
-    <string name="guides_reviewed">Reviewed by BetterGov.PH on %1$s. Built into the app, works offline.</string>
+    <string name="guides_reviewed">Reviewed by BetterGov.PH on %1$s. Built into the app.</string>
     <string name="services_all">All categories</string>
     <string name="services_filter_hint">Filter services</string>
 
 
     <string name="hotlines_hint">Search hotlines</string>
     <string name="hotlines_all">All</string>
-    <string name="hotlines_offline_note">Works offline: a copy of bettergov.ph/philippines/hotlines (BetterGov.PH data %1$s) is built into the app. Updates arrive with app updates.</string>
+    <string name="hotlines_offline_note">A copy of bettergov.ph/philippines/hotlines (BetterGov.PH data %1$s) is built into the app. Updates arrive with app updates.</string>
 
     <string name="government_hint">Search offices, officials, LGUs, embassies</string>
     <string name="government_all">All branches</string>
     <string name="government_more">Showing %1$d of %2$d. Add a word to narrow the search.</string>
-    <string name="government_offline_note">Works offline: a copy of the bettergov.ph/government directory is built into the app. Updates arrive with app updates.</string>
+    <string name="government_offline_note">A copy of the bettergov.ph/government directory is built into the app. Updates arrive with app updates.</string>
 
     <string name="holidays_next">Next holiday</string>
     <string name="holidays_today">today</string>
@@ -47,7 +47,7 @@
     <string name="holidays_in_days">in %1$d days</string>
     <string name="holidays_pay">Holiday pay</string>
     <string name="holidays_sources">Proclamations</string>
-    <string name="holidays_verified">Verified by BetterGov.PH on %1$s. Built into the app, works offline.</string>
+    <string name="holidays_verified">Verified by BetterGov.PH on %1$s. Built into the app.</string>
 
     <string name="projects_hint">Search flood control projects, places, contractors</string>
     <string name="projects_contractor">Contractor: %1$s</string>
@@ -56,7 +56,7 @@
 
     <string name="search_hint">Search hotlines, offices, guides and services</string>
     <string name="search_clear">Clear search</string>
-    <string name="search_empty_prompt">Hotlines, offices, guides and holidays show at once, even offline. Services on BetterGov.PH follow when you are online.</string>
+    <string name="search_empty_prompt">Find hotlines, offices, guides, holidays and services.</string>
     <string name="saved_add">Save %1$s</string>
     <string name="saved_remove">Remove %1$s from saved</string>
     <string name="saved_on">Saved</string>
@@ -82,7 +82,8 @@
     <string name="weather_source">Source: OpenWeather, via BetterGov.PH</string>
 
     <string name="retry">Retry</string>
-    <string name="offline_tag">Works offline</string>
+    <string name="offline_banner">You\'re offline. Showing saved info.</string>
+    <string name="error_offline">This needs a connection. It loads by itself when you\'re back online.</string>
     <string name="kept_updated">Updated %1$s</string>
     <string name="error_network">Can\'t reach BetterGov.PH. Check your connection.</string>
     <string name="error_rate_limited">Too many requests. Try again in a minute.</string>
@@ -101,7 +102,7 @@
     <string name="travel_not_listed">Not listed here? Check the policies below or the DFA e-Visa site.</string>
     <string name="travel_policies">Entry policies</string>
     <string name="travel_official">Official page</string>
-    <string name="travel_source">Source: %1$s, updated %2$s. Built into the app, works offline.</string>
+    <string name="travel_source">Source: %1$s, updated %2$s. Built into the app.</string>
     <string name="news_all">All</string>
     <string name="news_minutes">%1$d min read</string>
     <string name="news_source">From the e.gov.ph public news feed, as shown on bettergov.ph/news. Needs a connection.</string>
@@ -115,7 +116,7 @@
     <string name="ph_sources">Cultural references</string>
     <string name="ph_culture_full">Living arts and more on bettergov.ph</string>
     <string name="ph_region_meta">Capital %1$s · Population %2$s · Provinces %3$s</string>
-    <string name="ph_offline">From bettergov.ph/philippines. Built into the app, works offline.</string>
+    <string name="ph_offline">From bettergov.ph/philippines. Built into the app.</string>
     <string name="transparency_intro">Official portals for the budget, public works and records requests, as listed on bettergov.ph. Each opens in your browser. Flood control projects are in the Projects tab.</string>
     <string name="projects_tab_projects">Projects</string>
     <string name="projects_tab_contractors">Contractors</string>
@@ -172,9 +173,10 @@
     <string name="home_all_news">See all news</string>
     <string name="home_services">Services by category</string>
     <string name="home_all_services">See all services</string>
-    <string name="home_services_offline">Services need a connection. Step-by-step guides work offline.</string>
+    <string name="home_services_offline">Services need a connection. Guides still open.</string>
     <string name="home_explore">Explore</string>
     <string name="home_offline">News needs a connection.</string>
+    <string name="home_news_saved">Saved news from your last visit.</string>
     <string name="home_loading">Loading…</string>
     <string name="home_q_national_id">National ID</string>
     <string name="home_q_birth_certificate">Birth certificate</string>

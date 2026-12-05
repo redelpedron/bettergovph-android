@@ -51,7 +51,6 @@ private fun PhilippinesContent(data: Philippines.Data, modifier: Modifier) {
     HeroList(
         subtitle = stringResource(R.string.ph_hero_subtitle),
         modifier = modifier,
-        offline = true,
         hero = { PillRow { pages.forEachIndexed { i, label -> Pill(stringResource(label), page == i) { page = i } } } },
     ) {
         when (page) {

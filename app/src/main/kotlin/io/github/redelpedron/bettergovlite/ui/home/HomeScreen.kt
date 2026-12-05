@@ -38,6 +38,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.SavedItem
 import io.github.redelpedron.bettergovlite.ui.common.LocalSaved
+import io.github.redelpedron.bettergovlite.ui.common.LocalOnline
+import io.github.redelpedron.bettergovlite.ui.common.NeedsConnection
+import io.github.redelpedron.bettergovlite.ui.common.RetryWhenBackOnline
 import io.github.redelpedron.bettergovlite.ui.government.PERSON_SECTIONS
 import io.github.redelpedron.bettergovlite.ui.government.RecordDetail
 import io.github.redelpedron.bettergovlite.ui.common.GlassCard
@@ -175,6 +178,13 @@ private fun HomeList(
     val categoryState by categories.state.collectAsStateWithLifecycle()
     val budgetState by budget.state.collectAsStateWithLifecycle()
     val servicesCount = (categoryState as? UiState.Success)?.data?.sumOf { it.count }?.takeIf { it > 0 }
+    val online = LocalOnline.current
+    // Parts that failed for want of a connection load again once it is back.
+    RetryWhenBackOnline {
+        if (categoryState is UiState.Failure) categories.refresh()
+        if (budgetState is UiState.Failure) budget.refresh()
+        if (newsState.error != null) news.refresh()
+    }
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -240,6 +250,8 @@ private fun HomeList(
         item {
             SectionCard(stringResource(R.string.home_news), seeAll = stringResource(R.string.home_all_news), onSeeAll = { nav.news(null) }) {
                 val items = newsState.items.take(3)
+                // Offline, the news shown is the copy kept from the last visit.
+                if (!online && items.isNotEmpty()) NeedsConnection(stringResource(R.string.home_news_saved), Modifier.padding(bottom = 4.dp))
                 when {
                     items.isNotEmpty() -> items.forEachIndexed { i, n ->
                         if (i > 0) HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -253,7 +265,7 @@ private fun HomeList(
                             Text(n.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    newsState.error != null -> Quiet(stringResource(R.string.home_offline))
+                    newsState.error != null -> NeedsConnection(stringResource(R.string.home_offline))
                     else -> Quiet(stringResource(R.string.home_loading))
                 }
             }
@@ -263,7 +275,7 @@ private fun HomeList(
             SectionCard(stringResource(R.string.home_services), seeAll = stringResource(R.string.home_all_services), onSeeAll = { nav.services(null) }) {
                 when (val s = categoryState) {
                     is UiState.Success -> CategoryChips(s.data.sortedByDescending { it.count }.take(8)) { nav.services(it) }
-                    is UiState.Failure -> Quiet(stringResource(R.string.home_services_offline))
+                    is UiState.Failure -> NeedsConnection(stringResource(R.string.home_services_offline))
                     else -> Quiet(stringResource(R.string.home_loading))
                 }
             }

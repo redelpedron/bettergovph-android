@@ -17,6 +17,7 @@ import io.github.redelpedron.bettergovlite.ui.BetterGovLiteAppUi
 import io.github.redelpedron.bettergovlite.ui.common.LocalCommonsPhotos
 import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
 import io.github.redelpedron.bettergovlite.ui.common.LocalSaved
+import io.github.redelpedron.bettergovlite.ui.common.LocalOnline
 import io.github.redelpedron.bettergovlite.ui.theme.BetterGovLiteTheme
 import io.github.redelpedron.bettergovlite.ui.theme.LocalThemePrefs
 import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
@@ -43,7 +44,14 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             BetterGovLiteTheme(mode) {
-                CompositionLocalProvider(LocalOfflineData provides app.offline, LocalThemePrefs provides app.themePrefs, LocalCommonsPhotos provides app.photos, LocalSaved provides app.saved) {
+                val online by app.network.online.collectAsStateWithLifecycle()
+                CompositionLocalProvider(
+                    LocalOfflineData provides app.offline,
+                    LocalThemePrefs provides app.themePrefs,
+                    LocalCommonsPhotos provides app.photos,
+                    LocalSaved provides app.saved,
+                    LocalOnline provides online,
+                ) {
                     val at by openAt.collectAsStateWithLifecycle()
                     BetterGovLiteAppUi(app.api, openAt = at, onOpened = { openAt.value = null })
                 }

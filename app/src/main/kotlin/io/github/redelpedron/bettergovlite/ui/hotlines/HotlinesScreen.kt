@@ -89,7 +89,6 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
         stringResource(R.string.tab_hotlines),
         stringResource(R.string.hotlines_hero_subtitle),
         modifier,
-        offline = true,
         hero = {
             val call911 = stringResource(R.string.a11y_call_number, "911")
             GlassCard(
