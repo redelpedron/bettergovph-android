@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in BetterGov.PH Lite doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. "Report a bug" in the app's About page fills in the versions below for you.
+        Please don't include personal information such as phone numbers or addresses.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+      placeholder: "I opened Hotlines, tapped Call on ..., and ..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. See ...
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: About shows it under the app's name.
+      placeholder: "1.4.1"
+    validations:
+      required: true
+  - type: input
+    id: android-version
+    attributes:
+      label: Android version
+      placeholder: "Android 16 (API 36)"
+  - type: input
+    id: device
+    attributes:
+      label: Phone
+      placeholder: "Samsung Galaxy A15"
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Were you online?
+      options:
+        - "Yes"
+        - "No, offline"
+        - "Not sure"
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag images here if they help.

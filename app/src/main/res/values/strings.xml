@@ -303,6 +303,16 @@
     <string name="forex_all_rates">All rates</string>
     <string name="weather_cities">Cities</string>
     <string name="transparency_portals">Portals</string>
+    <string name="about_app">This app</string>
+    <string name="about_report_bug">Report a bug</string>
+    <string name="about_report_bug_sub">Opens a bug report for this app on GitHub, with your app and Android versions filled in.</string>
+    <string name="about_terms">Terms and privacy</string>
+    <string name="about_terms_sub">What the app collects (nothing personal), where its data comes from, and its terms.</string>
+    <string name="about_contact">Contact</string>
+    <string name="about_contact_sub">Questions and ideas for this app, on its GitHub issues page.</string>
+    <string name="about_bettergov">About BetterGov.PH</string>
+    <string name="about_bettergov_sub">The volunteer project whose data this app shows, and its mission.</string>
+    <string name="terms_intro">In plain language. This is a summary, not legal advice.</string>
     <string name="about_credits">Credits and licenses</string>
     <string name="government_sections">Branches and offices</string>
     <string name="news_latest">Latest news</string>

@@ -15,6 +15,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.HorizontalDivider
+import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -64,7 +71,7 @@ private val credits = listOf(
         "BetterGov.PH",
         "Services, hotlines, the government directory, flood control projects, search, exchange " +
             "rates and weather all come from BetterGov.PH. The hotlines list is a copy built " +
-            "into the app so it works offline. BetterGov.PH content is " +
+            "into the app. BetterGov.PH content is " +
             "licensed CC BY-NC-ND 4.0 and is shown here unchanged, for non-commercial use. " +
             "The BetterGov.PH name and logo belong to BetterGov.PH. This is a community " +
             "app, not an official BetterGov.PH app.",
@@ -100,9 +107,30 @@ private val credits = listOf(
     ),
 )
 
+/**
+ * A new issue on this app's GitHub, from the bug form with the app and
+ * Android versions filled in (issue forms take field values by their id).
+ */
+fun bugReportUrl(appVersion: String, androidVersion: String, device: String): String =
+    "https://github.com/redelpedron/bettergovph-android/issues/new?template=bug_report.yml" +
+        "&app-version=" + android.net.Uri.encode(appVersion) +
+        "&android-version=" + android.net.Uri.encode(androidVersion) +
+        "&device=" + android.net.Uri.encode(device)
+
 @Composable
 fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    var terms by rememberSaveable { mutableStateOf(false) }
+    if (terms) {
+        SubPageBack { terms = false }
+        TermsScreen(modifier)
+        return
+    }
+    val bugUrl = bugReportUrl(
+        BuildConfig.VERSION_NAME,
+        "Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})",
+        "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}",
+    )
     HeroList(
         modifier = modifier,
         hero = {
@@ -126,6 +154,17 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
             }
         },
     ) {
+        item(key = "__app__") {
+            SectionHeader(stringResource(R.string.about_app))
+            AboutLink(stringResource(R.string.about_report_bug), stringResource(R.string.about_report_bug_sub)) { context.openUrl(bugUrl) }
+            AboutLink(stringResource(R.string.about_terms), stringResource(R.string.about_terms_sub)) { terms = true }
+            AboutLink(stringResource(R.string.about_contact), stringResource(R.string.about_contact_sub)) {
+                context.openUrl("https://github.com/redelpedron/bettergovph-android/issues")
+            }
+            AboutLink(stringResource(R.string.about_bettergov), stringResource(R.string.about_bettergov_sub)) {
+                context.openUrl("https://about.bettergov.ph")
+            }
+        }
         item(key = "__section__") { SectionHeader(stringResource(R.string.about_credits)) }
         items(credits) { credit ->
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -137,6 +176,19 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** A row in About's App section: title and one line, the whole row tappable. */
+@Composable
+private fun AboutLink(title: String, sub: String, onClick: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text("$title ›", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 /** Why the last update check failed, on the band under the version; nothing otherwise. */

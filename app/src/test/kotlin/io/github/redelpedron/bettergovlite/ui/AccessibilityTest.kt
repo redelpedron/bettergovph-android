@@ -35,6 +35,7 @@ import io.github.redelpedron.bettergovlite.ui.theme.BetterGovLiteTheme
 import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
 import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
 import io.github.redelpedron.bettergovlite.ui.more.MoreScreen
+import io.github.redelpedron.bettergovlite.ui.about.TermsScreen
 import io.github.redelpedron.bettergovlite.ui.charts.ChartsContent
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.data.Budget
@@ -148,4 +149,11 @@ class AccessibilityTest {
 
     @Test fun chartsLight() = check(ThemeMode.Light) { Page("Charts") { ChartsContent(gaa, nep, {}, {}, {}, {}) } }
     @Test fun chartsDark() = check(ThemeMode.Dark) { Page("Charts") { ChartsContent(gaa, UiState.Loading, {}, {}, {}, {}) } }
+
+    @Test fun terms() = check(ThemeMode.Light) { Page("Terms and privacy") { TermsScreen() } }
+
+    @Test fun bugReportUrlFillsTheForm() {
+        val url = io.github.redelpedron.bettergovlite.ui.about.bugReportUrl("1.4.1", "Android 16 (API 36)", "Pixel 9")
+        assertTrue(url, url.startsWith("https://github.com/redelpedron/bettergovph-android/issues/new?template=bug_report.yml&app-version=1.4.1&android-version=Android%2016%20(API%2036)"))
+    }
 }

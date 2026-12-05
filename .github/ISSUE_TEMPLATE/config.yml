@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A problem with the data itself (services, hotlines, directory)
+    url: https://github.com/bettergovph/bettergov/issues
+    about: The app shows BetterGov.PH's data as published. Data errors are fixed at the source.
