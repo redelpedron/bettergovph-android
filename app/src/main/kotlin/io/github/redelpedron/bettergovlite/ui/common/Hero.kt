@@ -93,7 +93,6 @@ fun HeroList(
     subtitle: String? = null,
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
-    spacing: Dp = 0.dp,
     hero: @Composable ColumnScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
@@ -101,8 +100,9 @@ fun HeroList(
         modifier.fillMaxSize(),
         state = state,
         contentPadding = PaddingValues(bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(spacing),
     ) {
+        // No gap under the band: a first blue strip sits right against it on
+        // every page. Rows that want air (cards) pad themselves.
         item(key = "__hero__", contentType = "hero") { HeroBand(title, subtitle, content = hero) }
         content()
     }

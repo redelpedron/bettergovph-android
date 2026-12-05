@@ -167,7 +167,7 @@ private fun StatusBadge(c: Visa.Country) {
 }
 
 @Composable
-private fun SectionLabel(text: String) = SectionHeader(text, Modifier.padding(top = 12.dp, bottom = 6.dp))
+private fun SectionLabel(text: String) = SectionHeader(text, Modifier.padding(bottom = 6.dp))
 
 @Composable
 private fun Footer(disclaimer: String?, source: String?, updated: String?) {

@@ -53,6 +53,11 @@ part (a hotline group, the rates, the portals, a result count), and every
 `SectionCard` is topped by the same strip. Screens don't draw their own
 section labels; they call `SectionHeader`, so the look changes in one place.
 
+A strip directly under the band touches it, with no white gap, on every page:
+`HeroList` adds no spacing after the band (it has no spacing parameter), and
+`SectionHeader` adds no outer margin. Rows that need air, such as cards, pad
+themselves.
+
 ### Light and dark
 
 bettergov.ph is light only; the app's Dark theme is derived from its blues

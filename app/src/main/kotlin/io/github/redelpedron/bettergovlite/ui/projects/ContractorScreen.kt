@@ -35,6 +35,7 @@ import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.HeroStat
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
@@ -66,7 +67,6 @@ fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, 
     HeroList(
         name,
         modifier = modifier,
-        spacing = 8.dp,
         hero = {
             Pill("‹ " + stringResource(R.string.projects_tab_contractors), onClick = onBack)
             if (loaded != null) {
@@ -83,9 +83,10 @@ fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, 
             is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
             is UiState.Success -> {
                 s.data.profile?.takeIf { it.fields.isNotEmpty() || it.groups.isNotEmpty() }?.let { p ->
-                    item { Column(Modifier.padding(horizontal = 16.dp)) { DirItemBody(p) } }
+                    item { Column(Modifier.padding(16.dp)) { DirItemBody(p) } }
                 }
-                items(sorted, key = { it.id }) { Box(Modifier.padding(horizontal = 12.dp)) { ProjectCard(it) } }
+                item(key = "__section__") { SectionHeader(stringResource(R.string.projects_stat_projects)) }
+                items(sorted, key = { it.id }) { Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { ProjectCard(it) } }
                 item {
                     TextButton(
                         onClick = { context.openUrl(SearchHitMapper.SITE + "/flood-control-projects/contractors/" + Flood.slug(name)) },

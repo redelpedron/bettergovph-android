@@ -182,7 +182,7 @@ private fun Hero(eyebrow: String?, title: String, description: String) {
 }
 
 @Composable
-private fun Label(text: String) = SectionHeader(text, Modifier.padding(top = 12.dp, bottom = 6.dp))
+private fun Label(text: String) = SectionHeader(text, Modifier.padding(top = 12.dp, bottom = 6.dp)) // never first under the band
 
 @Composable
 private fun Body(text: String, small: Boolean = false) {

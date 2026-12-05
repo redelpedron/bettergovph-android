@@ -117,7 +117,6 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
         stringResource(R.string.projects_hero_title),
         stringResource(R.string.projects_hero_subtitle),
         state = listState,
-        spacing = 8.dp,
         hero = {
             tabs()
             SearchField(query, vm::onQueryChange, stringResource(R.string.projects_hint))
@@ -130,7 +129,7 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
             }
         },
     ) {
-        item(key = "stats") { Inset { StatsCard(stats, vm::retry, openContractor) } }
+        item(key = "stats") { Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)) { StatsCard(stats, vm::retry, openContractor) } }
         when (val s = list) {
             UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
             is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
@@ -365,5 +364,5 @@ fun ProjectsTab(vm: ProjectsViewModel, contractorVm: ContractorViewModel, modifi
 /** Cards below the band sit 12dp in from the edges, like Home's sections. */
 @Composable
 private fun Inset(content: @Composable () -> Unit) {
-    Box(Modifier.padding(horizontal = 12.dp)) { content() }
+    Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { content() }
 }

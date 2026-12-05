@@ -125,7 +125,7 @@ private fun CategoryList(
 }
 
 @Composable
-private fun SectionLabel(text: String) = SectionHeader(text, Modifier.padding(top = 12.dp, bottom = 6.dp))
+private fun SectionLabel(text: String) = SectionHeader(text)
 
 @Composable
 private fun ServiceList(

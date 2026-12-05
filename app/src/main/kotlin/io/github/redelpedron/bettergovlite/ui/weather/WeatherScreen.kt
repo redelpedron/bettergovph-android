@@ -35,13 +35,13 @@ import io.github.redelpedron.bettergovlite.ui.common.loadingRow
 @Composable
 fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HeroList(subtitle = stringResource(R.string.weather_hero_subtitle), modifier = modifier, spacing = 8.dp) {
+    HeroList(subtitle = stringResource(R.string.weather_hero_subtitle), modifier = modifier) {
         when (val s = state) {
             UiState.Idle, UiState.Loading -> loadingRow()
             is UiState.Failure -> errorRow(s.error, viewModel::refresh)
             is UiState.Success -> {
                 item(key = "__section__") { SectionHeader(stringResource(R.string.weather_cities)) }
-                items(s.data, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp)) { CityCard(it) } }
+                items(s.data, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { CityCard(it) } }
                 item { Attribution(stringResource(R.string.weather_source)) }
             }
         }

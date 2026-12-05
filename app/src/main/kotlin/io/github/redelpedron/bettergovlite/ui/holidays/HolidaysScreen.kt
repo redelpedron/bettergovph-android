@@ -77,7 +77,7 @@ private fun HolidaysContent(file: HolidayFile, modifier: Modifier) {
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
         item {
-            SectionHeader(stringResource(R.string.holidays_pay), Modifier.padding(top = 12.dp))
+            SectionHeader(stringResource(R.string.holidays_pay))
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 file.pay.forEach { (type, rule) ->
                     Column {
