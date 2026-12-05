@@ -27,7 +27,8 @@ import io.github.redelpedron.govinfo.ui.common.ErrorBox
 import io.github.redelpedron.govinfo.ui.common.LoaderViewModel
 import io.github.redelpedron.govinfo.ui.common.LoadingBox
 import io.github.redelpedron.govinfo.ui.common.UiState
-import java.util.Locale
+import androidx.compose.ui.text.capitalize
+import androidx.compose.ui.text.intl.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -59,7 +60,8 @@ private fun CityCard(city: CityWeather) {
                 Text(city.city, style = MaterialTheme.typography.titleLarge)
                 condition?.let {
                     Text(
-                        it.description.replaceFirstChar { c -> c.titlecase(Locale.getDefault()) },
+                        // Compose's Locale.current follows locale changes; java.util's doesn't.
+                        it.description.capitalize(Locale.current),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -67,7 +69,7 @@ private fun CityCard(city: CityWeather) {
                     stringResource(
                         R.string.weather_details,
                         city.main.humidity,
-                        String.format(Locale.US, "%.1f", city.wind.speed),
+                        "%.1f".format(java.util.Locale.US, city.wind.speed),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
