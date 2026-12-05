@@ -15,6 +15,7 @@
     <string name="menu_philippines">The Philippines</string>
     <string name="menu_holidays">Holidays</string>
     <string name="menu_travel">Travel and visa</string>
+    <string name="menu_transparency">Transparency</string>
     <string name="menu_forex">Exchange rates</string>
     <string name="menu_weather">Weather</string>
     <string name="menu_about">About</string>
@@ -96,4 +97,5 @@
     <string name="ph_culture_full">Living arts and more on bettergov.ph</string>
     <string name="ph_region_meta">Capital %1$s · Population %2$s · Provinces %3$s</string>
     <string name="ph_offline">From bettergov.ph/philippines. Built into the app, works offline.</string>
+    <string name="transparency_intro">Official portals for the budget, public works and records requests, as listed on bettergov.ph. Each opens in your browser. Flood control projects are in the Projects tab.</string>
 </resources>

@@ -41,6 +41,7 @@ import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.government.GovernmentScreen
 import io.github.redelpedron.bettergovlite.ui.holidays.HolidaysScreen
+import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
 import io.github.redelpedron.bettergovlite.ui.philippines.PhilippinesScreen
 import io.github.redelpedron.bettergovlite.ui.news.NewsScreen
 import io.github.redelpedron.bettergovlite.ui.news.NewsViewModel
@@ -69,6 +70,7 @@ private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int) 
     Holidays(R.string.menu_holidays, R.drawable.ic_event),
     Philippines(R.string.menu_philippines, R.drawable.ic_flag),
     Travel(R.string.menu_travel, R.drawable.ic_flight),
+    Transparency(R.string.menu_transparency, R.drawable.ic_visibility),
     Forex(R.string.menu_forex, R.drawable.ic_money),
     Weather(R.string.menu_weather, R.drawable.ic_cloud),
     About(R.string.menu_about, R.drawable.ic_info),
@@ -159,6 +161,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             Extra.Holidays -> HolidaysScreen(modifier)
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
+            Extra.Transparency -> TransparencyScreen(modifier)
             Extra.About -> AboutScreen(modifier)
             null -> when (tab) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
