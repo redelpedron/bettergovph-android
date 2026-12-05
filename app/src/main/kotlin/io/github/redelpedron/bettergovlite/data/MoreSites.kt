@@ -51,5 +51,5 @@ object MoreSites {
         ),
     )
 
-    val ALL: List<Site> = listOf(VISUALIZATIONS, DYNASTIES)
+    val ALL: List<Site> = listOf(DYNASTIES, VISUALIZATIONS)
 }
