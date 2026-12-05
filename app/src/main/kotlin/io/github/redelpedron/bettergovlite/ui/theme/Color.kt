@@ -13,8 +13,13 @@ val EdPaper = Color(0xFFFFFFFF)
 val EdPaper2 = Color(0xFFF4F7FC)
 val EdPaper3 = Color(0xFFE6ECF5)
 val EdNavy = Color(0xFF0B4FD9)
+val EdNavy2 = Color(0xFF0A44BD)
 val EdNavyInk = Color(0xFF08286E)
 val EdNavyTint = Color(0xFFE8EFFF)
 val EdRed = Color(0xFFC8102E)
 val EdRedInk = Color(0xFF8C0A20)
 val EdGold = Color(0xFFB8893A)
+
+// Home hero, after bettergov.ph's: subtitle in Tailwind blue-200, icon circles in primary-500.
+val HeroSubtitle = Color(0xFFBEDBFF)
+val HeroIconCircle = Color(0xFF0066EB)

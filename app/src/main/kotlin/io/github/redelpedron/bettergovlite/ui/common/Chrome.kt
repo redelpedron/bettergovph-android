@@ -39,7 +39,6 @@ import io.github.redelpedron.bettergovlite.ui.theme.EdInk
 import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
 import io.github.redelpedron.bettergovlite.ui.theme.EdNavyTint
 import io.github.redelpedron.bettergovlite.ui.theme.EdPaper
-import io.github.redelpedron.bettergovlite.ui.theme.EdRule
 import io.github.redelpedron.bettergovlite.ui.theme.Figtree
 
 /**
@@ -80,7 +79,8 @@ fun AppHeader(
             Spacer(Modifier.weight(1f))
             actions()
         }
-        HorizontalDivider(thickness = 0.5.dp, color = EdRule)
+        // The site's masthead ends in a dark rule.
+        HorizontalDivider(thickness = 2.dp, color = EdInk)
         }
     }
 }

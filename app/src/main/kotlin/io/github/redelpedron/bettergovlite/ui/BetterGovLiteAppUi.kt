@@ -195,6 +195,10 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                     categoriesVm,
                     object : HomeNav {
                         override fun search() { extra = Extra.Search }
+                        override fun searchFor(query: String) {
+                            searchVm.onQueryChange(query)
+                            extra = Extra.Search
+                        }
                         override fun hotlines() { tab = Tab.Hotlines }
                         override fun holidays() { extra = Extra.Holidays }
                         override fun news(articleId: Int?) {

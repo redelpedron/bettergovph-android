@@ -152,7 +152,7 @@
     <string name="home_all_holidays">Calendar</string>
     <string name="home_news">Latest news</string>
     <string name="home_all_news">All news</string>
-    <string name="home_services">Popular services</string>
+    <string name="home_services">Services by category</string>
     <string name="home_all_services">All services</string>
     <string name="home_services_offline">Services need a connection. Step-by-step guides work offline.</string>
     <string name="home_projects">Flood control projects</string>
@@ -160,4 +160,15 @@
     <string name="home_explore">More</string>
     <string name="home_offline">News needs a connection.</string>
     <string name="home_loading">Loading…</string>
+    <string name="home_hero_title">Government services, made simple</string>
+    <string name="home_hero_subtitle">Services, hotlines, offices and projects from BetterGov.ph. Much of it works offline.</string>
+    <string name="home_q_national_id">National ID</string>
+    <string name="home_q_birth_certificate">Birth Certificate</string>
+    <string name="home_q_business">Business Registration</string>
+    <string name="home_popular">Popular services</string>
+    <string name="home_pop_id">Citizenship and ID</string>
+    <string name="home_pop_business">Business</string>
+    <string name="home_pop_education">Education</string>
+    <string name="home_pop_health">Health</string>
+    <string name="home_view_all_services">View all services</string>
 </resources>

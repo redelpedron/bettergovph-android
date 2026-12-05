@@ -6,6 +6,7 @@ the section as the GitHub release notes, and the app shows it once as
 
 ## 1.1.2
 
+- **New Home look**: a blue welcome band like bettergov.ph's, with the search box, quick searches and popular services, above white sections for hotlines, holidays, news and projects.
 - **Smoother and steadier**: large project searches and the built-in bettergov.ph data now load in the background, so screens no longer stall while they open, and an unexpected error shows a retry instead of closing the app.
 - Opening many contractors or news articles no longer builds up memory.
 - Links open only when they are web pages, calls, texts or e-mail.

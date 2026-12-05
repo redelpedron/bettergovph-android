@@ -37,6 +37,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
+import io.github.redelpedron.bettergovlite.ui.theme.EdNavy2
+import io.github.redelpedron.bettergovlite.ui.theme.HeroIconCircle
+import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import io.github.redelpedron.bettergovlite.data.Flood
 import io.github.redelpedron.bettergovlite.data.Holiday
 import io.github.redelpedron.bettergovlite.data.Holidays
@@ -59,6 +69,7 @@ import java.util.Locale
 /** Where Home's previews lead. */
 interface HomeNav {
     fun search()
+    fun searchFor(query: String)
     fun hotlines()
     fun holidays()
     fun news(articleId: Int?)
@@ -98,10 +109,10 @@ fun HomeScreen(
 
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
+        contentPadding = PaddingValues(bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { SearchPrompt(nav::search) }
+        item { Hero(nav) }
 
         if (bundled != null) item {
             Section(stringResource(R.string.home_emergency), stringResource(R.string.home_all_hotlines), nav::hotlines) {
@@ -204,18 +215,101 @@ fun HomeScreen(
     }
 }
 
+/** A popular service on the hero: its label, the services category it opens, its icon. */
+private class Popular(val label: Int, val category: String, @param:DrawableRes val icon: Int)
+
+private val popular = listOf(
+    Popular(R.string.home_pop_id, "Certificates and IDs", R.drawable.ic_person),
+    Popular(R.string.home_pop_business, "Business and Trade", R.drawable.ic_work),
+    Popular(R.string.home_pop_education, "Education", R.drawable.ic_school),
+    Popular(R.string.home_pop_health, "Health", R.drawable.ic_health),
+)
+
+/** Quick searches under the search box, as on bettergov.ph's hero. */
+private val quickSearches = listOf(R.string.home_q_national_id, R.string.home_q_birth_certificate, R.string.home_q_business)
+
+/**
+ * The blue band at the top of Home, after bettergov.ph's home hero: title,
+ * search box, quick-search pills, and a translucent card of popular services.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SearchPrompt(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().height(40.dp),
+private fun Hero(nav: HomeNav) {
+    val onBlue = Color.White.copy(alpha = 0.10f)
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(EdNavy, EdNavy2)))
+            .padding(horizontal = 16.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.home_search), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.home_hero_title), style = MaterialTheme.typography.headlineSmall, color = Color.White)
+        Text(stringResource(R.string.home_hero_subtitle), style = MaterialTheme.typography.bodyMedium, color = HeroSubtitle)
+        Surface(
+            onClick = nav::search,
+            shape = MaterialTheme.shapes.small,
+            color = Color.White,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.home_search), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            quickSearches.forEach { id ->
+                val q = stringResource(id)
+                Surface(
+                    onClick = { nav.searchFor(q) },
+                    shape = MaterialTheme.shapes.large,
+                    color = onBlue,
+                    contentColor = Color.White,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                ) {
+                    Text(q, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        Surface(shape = MaterialTheme.shapes.large, color = onBlue, contentColor = Color.White) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.home_popular), style = MaterialTheme.typography.titleMedium)
+                popular.chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { p ->
+                            Surface(
+                                onClick = { nav.services(p.category) },
+                                shape = MaterialTheme.shapes.medium,
+                                color = onBlue,
+                                contentColor = Color.White,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        Modifier.size(32.dp).background(HeroIconCircle, CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) { Icon(painterResource(p.icon), null, Modifier.size(18.dp)) }
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(p.label), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
+                Surface(
+                    onClick = { nav.services(null) },
+                    shape = MaterialTheme.shapes.medium,
+                    color = onBlue,
+                    contentColor = Color.White,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        stringResource(R.string.home_view_all_services),
+                        Modifier.padding(vertical = 10.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
     }
 }
@@ -224,7 +318,7 @@ private fun SearchPrompt(onClick: () -> Unit) {
 @Composable
 private fun Section(title: String, seeAll: String?, onSeeAll: (() -> Unit)?, content: @Composable () -> Unit) {
     OutlinedCard(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
