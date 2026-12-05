@@ -347,12 +347,12 @@ internal fun ProjectCard(p: FloodProject, openContractor: ((String) -> Unit)? = 
 
 /** Keeps the system back gesture inside the Projects tab while a contractor is open. */
 @Composable
-fun ProjectsTab(vm: ProjectsViewModel, contractorVm: @Composable (String) -> ContractorViewModel, modifier: Modifier = Modifier) {
+fun ProjectsTab(vm: ProjectsViewModel, contractorVm: ContractorViewModel, modifier: Modifier = Modifier) {
     var contractor by rememberSaveable { mutableStateOf<String?>(null) }
     val open = contractor
     if (open != null) {
         BackHandler { contractor = null }
-        ContractorScreen(open, contractorVm(open), onBack = { contractor = null }, modifier)
+        ContractorScreen(open, contractorVm, onBack = { contractor = null }, modifier)
     } else {
         ProjectsScreen(vm, { contractor = it }, modifier)
     }

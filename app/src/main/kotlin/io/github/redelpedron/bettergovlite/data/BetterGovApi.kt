@@ -135,8 +135,11 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
             },
         ) { body -> body.hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id } }
 
-    /** The contractor's profile from the contractors index, when there is one. */
-    suspend fun contractorProfile(name: String): JsonObject? =
+    /**
+     * The contractor's profile from the contractors index, when there is one,
+     * with the fields the site shows on a contractor page.
+     */
+    suspend fun contractorProfile(name: String): DirItem? =
         searchRaw(
             INDEX_CONTRACTORS,
             buildJsonObject {
@@ -144,7 +147,11 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                 put("filter", "slug = ${Flood.quote(Flood.slug(name))}")
                 put("limit", 1)
             },
-        ) { body -> body.hitObjects().firstOrNull() }
+        ) { body ->
+            body.hitObjects().firstOrNull()?.let { o ->
+                OfflineDirectory.toItem(JsonObject(o.filterKeys { it in CONTRACTOR_FIELDS })).copy(title = null)
+            }
+        }
 
     private fun JsonObject.hitObjects(): List<JsonObject> = this["hits"]?.jsonArray.orEmpty().filterIsInstance<JsonObject>()
 
@@ -245,6 +252,10 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
         const val INDEX_MAIN = "bettergov"
         const val INDEX_FLOOD = "bettergov_flood_control"
         const val INDEX_CONTRACTORS = "contractors"
+
+        private val CONTRACTOR_FIELDS = setOf(
+            "description", "address", "phone", "email", "website", "key_personnel", "sec_registration", "license",
+        )
     }
 
     private suspend fun <T> get(path: String, decode: (String) -> T): T =

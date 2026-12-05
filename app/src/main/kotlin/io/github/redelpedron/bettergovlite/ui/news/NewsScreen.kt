@@ -42,24 +42,21 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.redelpedron.bettergovlite.R
-import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.News
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
-import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
 /** bettergov.ph/news: the e.gov.ph feed, by category, with articles read in the app. */
 @Composable
-fun NewsScreen(vm: NewsViewModel, api: BetterGovApi, modifier: Modifier = Modifier, startArticle: Int? = null) {
+fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: Int? = null) {
     var openId by rememberSaveable { mutableStateOf(startArticle) }
     val id = openId
     if (id != null) {
         BackHandler { openId = null }
-        NewsArticle(id, api, modifier)
+        NewsArticle(id, vm, modifier)
         return
     }
 
@@ -128,23 +125,25 @@ private fun meta(item: News.Item): String = listOfNotNull(
 ).joinToString("  ·  ")
 
 @Composable
-private fun NewsArticle(id: Int, api: BetterGovApi, modifier: Modifier) {
+private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
     val context = LocalContext.current
-    val vm = viewModel(key = "news-$id") { LoaderViewModel { api.newsArticle(id) } }
-    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(id) { vm.openArticle(id) }
+    val open by vm.article.collectAsStateWithLifecycle()
+    // Until the view model switches over, it may still hold the last article.
+    val state = open?.takeIf { it.id == id }?.state ?: UiState.Loading
     when (val s = state) {
         UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, vm::refresh, modifier)
+        is UiState.Failure -> ErrorBox(s.error, vm::retryArticle, modifier)
         is UiState.Success -> {
-            val item = s.data
+            val item = s.data.item
+            val minutes = s.data.minutes
             val linkColor = MaterialTheme.colorScheme.primary
-            val body = remember(item.id) {
+            val body = remember(s.data, linkColor) {
                 AnnotatedString.fromHtml(
-                    News.cleanHtml(item.body),
+                    s.data.html,
                     linkStyles = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)),
                 )
             }
-            val minutes = remember(item.id) { News.readingMinutes(News.cleanHtml(item.body)) }
             Column(
                 modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

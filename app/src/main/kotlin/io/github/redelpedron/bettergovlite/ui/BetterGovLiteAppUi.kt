@@ -108,7 +108,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
     }
 
     // Shared by Home's preview and the News screen, so the list loads once.
-    val newsVm = viewModel(key = "news") { NewsViewModel { page, category -> api.news(page, category) } }
+    val newsVm = viewModel(key = "news") { NewsViewModel(api::news, api::newsArticle) }
 
     val updateVm = viewModel(key = "updates") { UpdateViewModel(context as Application, api) }
     UpdateDialogs(updateVm)
@@ -171,7 +171,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 viewModel(key = "weather") { LoaderViewModel<List<CityWeather>> { api.weather() } },
                 modifier,
             )
-            Extra.News -> NewsScreen(newsVm, api, modifier, startArticle = newsArticle)
+            Extra.News -> NewsScreen(newsVm, modifier, startArticle = newsArticle)
             Extra.Search -> SearchScreen(searchVm, modifier)
             Extra.Holidays -> HolidaysScreen(modifier)
             Extra.Philippines -> PhilippinesScreen(modifier)
@@ -186,7 +186,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 Tab.Projects -> OfflineContent({ floodLookups() }, modifier) { lookups ->
                     ProjectsTab(
                         viewModel(key = "projects") { ProjectsViewModel(api, lookups) },
-                        { name -> viewModel(key = "contractor-$name") { ContractorViewModel(api, name) } },
+                        viewModel(key = "contractor") { ContractorViewModel(api) },
                         modifier,
                     )
                 }

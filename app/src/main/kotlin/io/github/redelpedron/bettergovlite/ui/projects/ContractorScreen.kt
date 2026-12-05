@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -24,71 +25,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import io.github.redelpedron.bettergovlite.R
-import io.github.redelpedron.bettergovlite.data.BetterGovApi
-import io.github.redelpedron.bettergovlite.data.DirItem
 import io.github.redelpedron.bettergovlite.data.Flood
-import io.github.redelpedron.bettergovlite.data.FloodProject
-import io.github.redelpedron.bettergovlite.data.OfflineDirectory
 import io.github.redelpedron.bettergovlite.data.SearchHitMapper
-import io.github.redelpedron.bettergovlite.data.apiCall
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
-import io.github.redelpedron.bettergovlite.ui.common.toUiState
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-
-/** One contractor: its profile from the contractors index and all its flood control projects. */
-class ContractorViewModel(private val api: BetterGovApi, private val name: String) : ViewModel() {
-
-    data class Data(val profile: DirItem?, val projects: List<FloodProject>)
-
-    private val _state = MutableStateFlow<UiState<Data>>(UiState.Loading)
-    val state: StateFlow<UiState<Data>> = _state.asStateFlow()
-
-    init {
-        refresh()
-    }
-
-    fun refresh() {
-        _state.value = UiState.Loading
-        viewModelScope.launch {
-            _state.value = apiCall {
-                coroutineScope {
-                    // A missing profile is normal; only the project list is required.
-                    val profile = async { runCatching { api.contractorProfile(name) }.getOrNull() }
-                    val projects = async { api.contractorProjects(name) }
-                    Data(profile.await()?.let(::profileItem), projects.await())
-                }
-            }.toUiState()
-        }
-    }
-
-    private fun profileItem(o: kotlinx.serialization.json.JsonObject): DirItem {
-        // Show the fields the site shows on a contractor page.
-        val keep = listOf("description", "address", "phone", "email", "website", "key_personnel", "sec_registration", "license")
-        val item = OfflineDirectory.toItem(kotlinx.serialization.json.JsonObject(o.filterKeys { it in keep }))
-        return item.copy(title = null)
-    }
-}
 
 private enum class Sort(val label: Int) { Cost(R.string.projects_sort_cost), Year(R.string.projects_sort_year), Name(R.string.projects_sort_name) }
 
 @Composable
 fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(name) { vm.open(name) }
+    val shown by vm.state.collectAsStateWithLifecycle()
+    // Until the view model switches over, it may still hold the last contractor.
+    val state = shown.takeIf { it.name == name }?.state ?: UiState.Loading
     var sort by rememberSaveable { mutableIntStateOf(0) }
 
     Column(modifier.fillMaxSize()) {
@@ -96,7 +52,7 @@ fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, 
         Text(name, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleMedium)
         when (val s = state) {
             UiState.Idle, UiState.Loading -> LoadingBox()
-            is UiState.Failure -> ErrorBox(s.error, vm::refresh)
+            is UiState.Failure -> ErrorBox(s.error, vm::retry)
             is UiState.Success -> {
                 val d = s.data
                 val total = remember(d) { d.projects.sumOf { it.cost ?: 0.0 } }
