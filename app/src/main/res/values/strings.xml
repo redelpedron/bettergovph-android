@@ -17,7 +17,10 @@
     <string name="menu_about">About</string>
     <string name="back">Back</string>
 
-    <string name="services_title">Government services</string>
+    <string name="services_title">Service categories</string>
+    <string name="guides_title">Step-by-step guides</string>
+    <string name="guides_steps">%1$d steps</string>
+    <string name="guides_reviewed">Reviewed by BetterGov.ph on %1$s. Built into the app, works offline.</string>
     <string name="services_all">All categories</string>
     <string name="services_filter_hint">Filter services</string>
 

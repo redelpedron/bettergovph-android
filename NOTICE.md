@@ -36,6 +36,10 @@ commit.
 BetterGov.ph's `src/data/holidays.ts` at the same commit (years, holidays, pay
 rules, type labels), with no change to its content.
 
+`app/src/main/assets/bettergov/guides/` holds BetterGov.ph's guide manifest and
+articles (`src/data/guides`), copied unchanged from the same commit and
+rendered as written.
+
 Refresh these only by copying (or re-exporting) the newer files unchanged.
 
 Exchange rates originate from Bangko Sentral ng Pilipinas and weather from
