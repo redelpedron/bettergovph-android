@@ -36,6 +36,9 @@ import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
 import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
 import io.github.redelpedron.bettergovlite.ui.more.MoreScreen
 import io.github.redelpedron.bettergovlite.ui.about.TermsScreen
+import io.github.redelpedron.bettergovlite.ui.government.GlanceScreen
+import io.github.redelpedron.bettergovlite.ui.government.SalaryScreen
+import io.github.redelpedron.bettergovlite.data.GovGuide
 import io.github.redelpedron.bettergovlite.ui.charts.ChartsContent
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.data.Budget
@@ -156,4 +159,12 @@ class AccessibilityTest {
         val url = io.github.redelpedron.bettergovlite.ui.about.bugReportUrl("1.4.1", "Android 16 (API 36)", "Pixel 9")
         assertTrue(url, url.startsWith("https://github.com/redelpedron/bettergovph-android/issues/new?template=bug_report.yml&app-version=1.4.1&android-version=Android%2016%20(API%2036)"))
     }
+
+    private val govGuide by lazy {
+        fun read(n: String) = java.io.File("src/main/assets/${GovGuide.DIR}/$n").readText()
+        GovGuide.parse(read("overview.json"), read("salary-schedule.json"), read("plantilla-positions.json"))
+    }
+
+    @Test fun glance() = check(ThemeMode.Dark) { Page("Government at a glance") { GlanceScreen(govGuide.overview, {}) } }
+    @Test fun salary() = check(ThemeMode.Light) { Page("Salary grades") { SalaryScreen(govGuide) } }
 }

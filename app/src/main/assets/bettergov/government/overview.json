@@ -1,0 +1,92 @@
+{
+  "title": "Government at a glance",
+  "lede": "How the Philippine government is organized under the 1987 Constitution, with direct paths to branch and agency directories.",
+  "structure": [
+    "The Philippines is a democratic and republican State. Government authority is divided among the executive, legislative, and judicial branches so that each can exercise its constitutional role.",
+    "This page is a general guide to the structure of government. For the controlling legal text, consult the 1987 Constitution and the official websites linked from each directory entry."
+  ],
+  "branches": [
+    {
+      "number": "01",
+      "title": "Executive",
+      "summary": "Executive power is vested in the President, who serves as both head of State and head of government. The President is elected nationally for a single six-year term.",
+      "basis": "1987 Constitution · Article VII",
+      "href": "/government/executive",
+      "action": "Browse the executive branch"
+    },
+    {
+      "number": "02",
+      "title": "Legislative",
+      "summary": "Legislative power is vested in Congress, which consists of the Senate and the House of Representatives. The Constitution provides for 24 senators and district and party-list representation in the House.",
+      "basis": "1987 Constitution · Article VI",
+      "href": "/government/legislative",
+      "action": "Browse Congress"
+    },
+    {
+      "number": "03",
+      "title": "Judicial",
+      "summary": "Judicial power is vested in one Supreme Court and in lower courts established by law. The Supreme Court is composed of one Chief Justice and 14 Associate Justices.",
+      "basis": "1987 Constitution · Article VIII",
+      "href": "/government/judicial",
+      "action": "Browse the judiciary"
+    }
+  ],
+  "commissionsIntro": "Article IX establishes three commissions that operate independently within their constitutional mandates: the Civil Service Commission, Commission on Elections, and Commission on Audit.",
+  "commissions": [
+    {
+      "acronym": "CSC",
+      "name": "Civil Service Commission",
+      "href": "/government/constitutional/civil-service-commission-csc"
+    },
+    {
+      "acronym": "COMELEC",
+      "name": "Commission on Elections",
+      "href": "/government/constitutional/commission-on-elections-comelec"
+    },
+    {
+      "acronym": "COA",
+      "name": "Commission on Audit",
+      "href": "/government/constitutional/commission-on-audit-coa"
+    }
+  ],
+  "localIntro": "National agencies operate across the country, while local government is organized into provinces, cities, municipalities, and barangays. Regions group these areas for administration and statistics; they are not themselves local government units.",
+  "localMeta": "PSGC · 30 June 2026",
+  "localCounts": [
+    {
+      "value": "18",
+      "label": "Administrative regions"
+    },
+    {
+      "value": "82",
+      "label": "Provinces"
+    },
+    {
+      "value": "149",
+      "label": "Cities"
+    },
+    {
+      "value": "1,493",
+      "label": "Municipalities"
+    },
+    {
+      "value": "42,010",
+      "label": "Barangays"
+    }
+  ],
+  "sourcesMeta": "Last verified 8 September 2026",
+  "sources": "Constitutional descriptions are summarized from the 1987 Constitution. Current geographic counts are from the Philippine Statistics Authority’s Philippine Standard Geographic Code.",
+  "sourceLinks": [
+    {
+      "label": "1987 Constitution",
+      "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/3/353"
+    },
+    {
+      "label": "Congressional mandate",
+      "url": "https://econgress.gov.ph/constitutional-mandate/"
+    },
+    {
+      "label": "PSGC summary",
+      "url": "https://psa.gov.ph/classification/psgc/summary"
+    }
+  ]
+}

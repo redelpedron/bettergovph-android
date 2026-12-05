@@ -46,6 +46,12 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.produceState
+import io.github.redelpedron.bettergovlite.data.GovGuide
+import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 
 /**
  * bettergov.ph/government from the copy bundled in the APK: branches, then
@@ -65,6 +71,17 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
     var sectionId by rememberSaveable { mutableStateOf<String?>(null) }
     var recordId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    // A reading page over the directory: "glance" or "salary"; a branch picked
+    // on Government at a glance opens over it, so Back returns to the page.
+    var page by rememberSaveable { mutableStateOf<String?>(null) }
+    val offline = LocalOfflineData.current
+    val guide by produceState<GovGuide.Data?>(null) {
+        value = try {
+            offline.govGuide()
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     val pages = rememberSaveableStateHolder()
     val section = sections.firstOrNull { it.id == sectionId }
@@ -76,6 +93,13 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
             // House and party-list records are people: their photo goes on the band.
             val person = sections.any { sec -> sec.id in PERSON_SECTIONS && sec.records.any { it.id == record.id } }
             pages.SaveableStateProvider("record-" + record.id) { RecordDetail(record, person, modifier = modifier) }
+        }
+        section == null && page != null && guide != null -> {
+            SubPageBack { page = null }
+            val g = guide!!
+            pages.SaveableStateProvider("page-" + page) {
+                if (page == PAGE_SALARY) SalaryScreen(g, modifier) else GlanceScreen(g.overview, { sectionId = it }, modifier)
+            }
         }
         else -> pages.SaveableStateProvider("list-" + (sectionId ?: "")) {
             SubPageBack(enabled = section != null) { sectionId = null; query = "" }
@@ -91,6 +115,7 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
                 },
             ) {
                 if (section == null && q.isEmpty()) {
+                    if (guide != null) learnList { page = it }
                     sectionList(sections) { sectionId = it }
                 } else {
                     val pool = section?.let { listOf(it) } ?: sections
@@ -106,6 +131,29 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
                     }
                 }
             }
+        }
+    }
+}
+
+private const val PAGE_GLANCE = "glance"
+private const val PAGE_SALARY = "salary"
+
+/** The reading pages, above the directory's branches. */
+private fun LazyListScope.learnList(onPick: (String) -> Unit) {
+    item(key = "__learn__") {
+        SectionHeader(stringResource(R.string.government_learn))
+        listOf(
+            Triple(PAGE_GLANCE, R.string.glance_title, R.string.glance_sub),
+            Triple(PAGE_SALARY, R.string.salary_title, R.string.salary_sub),
+        ).forEach { (id, title, sub) ->
+            Column(
+                Modifier.fillMaxWidth().clickable { onPick(id) }.padding(horizontal = 16.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                TextWithIcon(stringResource(title), LinkKind.Inside, MaterialTheme.typography.bodyLarge)
+                Text(stringResource(sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }
@@ -141,7 +189,7 @@ private fun RecordRow(r: OfflineDirectory.Record, sectionLabel: String?, onClick
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         sectionLabel?.let {
-            Text(it.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(it.uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(r.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         r.subtitle?.let {

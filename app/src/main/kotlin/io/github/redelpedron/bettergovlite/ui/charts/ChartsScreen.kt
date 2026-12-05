@@ -1,6 +1,8 @@
 package io.github.redelpedron.bettergovlite.ui.charts
 
 import androidx.compose.foundation.clickable
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -146,7 +148,7 @@ private fun LinkRow(text: String, onClick: () -> Unit) {
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("$text ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        TextWithIcon(text, LinkKind.Inside, MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
 

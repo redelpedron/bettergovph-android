@@ -6,6 +6,10 @@ checkout of bettergovph/bettergov:
 
     node tools/holidays2json.mjs <bettergov-repo>/src/data/holidays.ts app/src/main/assets/bettergov/holidays.json
     node tools/philippines2json.mjs <bettergov-repo> app/src/main/assets/bettergov/philippines
+    node tools/government2json.mjs <bettergov-repo> app/src/main/assets/bettergov/government/overview.json
+
+The salary schedule files are the site's own JSON, copied unchanged from
+src/pages/government/salary-grade/ into app/src/main/assets/bettergov/government/.
 
 Node 22.18 or newer runs holidays.ts directly (type stripping). Use an
 absolute path for the .ts file.

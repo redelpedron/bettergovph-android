@@ -1,12 +1,13 @@
 package io.github.redelpedron.bettergovlite.ui.about
 
 import androidx.compose.foundation.layout.Arrangement
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.LinkText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -68,7 +69,7 @@ fun TermsScreen(modifier: Modifier = Modifier) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(t.body, style = MaterialTheme.typography.bodyMedium)
                 t.link?.let { (label, url) ->
-                    TextButton(onClick = { context.openUrl(url) }) { Text("$label ›") }
+                    LinkText(label, LinkKind.External, { context.openUrl(url) })
                 }
             }
         }

@@ -1,6 +1,8 @@
 package io.github.redelpedron.bettergovlite.ui.about
 
 import androidx.compose.foundation.Image
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -157,7 +159,7 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
         item(key = "__app__") {
             SectionHeader(stringResource(R.string.about_app))
             AboutLink(stringResource(R.string.about_report_bug), stringResource(R.string.about_report_bug_sub)) { context.openUrl(bugUrl) }
-            AboutLink(stringResource(R.string.about_terms), stringResource(R.string.about_terms_sub)) { terms = true }
+            AboutLink(stringResource(R.string.about_terms), stringResource(R.string.about_terms_sub), LinkKind.Inside) { terms = true }
             AboutLink(stringResource(R.string.about_contact), stringResource(R.string.about_contact_sub)) {
                 context.openUrl("https://github.com/redelpedron/bettergovph-android/issues")
             }
@@ -180,12 +182,12 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
 
 /** A row in About's App section: title and one line, the whole row tappable. */
 @Composable
-private fun AboutLink(title: String, sub: String, onClick: () -> Unit) {
+private fun AboutLink(title: String, sub: String, kind: LinkKind = LinkKind.External, onClick: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text("$title ›", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        TextWithIcon(title, kind, MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
