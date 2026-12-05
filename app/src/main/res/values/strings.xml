@@ -11,6 +11,7 @@
     <string name="tab_search">Search</string>
 
     <string name="menu_more">More</string>
+    <string name="menu_news">News</string>
     <string name="menu_holidays">Holidays</string>
     <string name="menu_travel">Travel and visa</string>
     <string name="menu_forex">Exchange rates</string>
@@ -80,4 +81,7 @@
     <string name="travel_policies">Entry policies</string>
     <string name="travel_official">Official page</string>
     <string name="travel_source">Source: %1$s, updated %2$s. Built into the app, works offline.</string>
+    <string name="news_all">All</string>
+    <string name="news_minutes">%1$d min read</string>
+    <string name="news_source">From the e.gov.ph public news feed, as shown on bettergov.ph/news. Needs a connection.</string>
 </resources>

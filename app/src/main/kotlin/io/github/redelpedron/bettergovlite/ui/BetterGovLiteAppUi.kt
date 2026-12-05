@@ -41,6 +41,8 @@ import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.government.GovernmentScreen
 import io.github.redelpedron.bettergovlite.ui.holidays.HolidaysScreen
+import io.github.redelpedron.bettergovlite.ui.news.NewsScreen
+import io.github.redelpedron.bettergovlite.ui.news.NewsViewModel
 import io.github.redelpedron.bettergovlite.ui.travel.TravelScreen
 import io.github.redelpedron.bettergovlite.ui.hotlines.HotlinesScreen
 import io.github.redelpedron.bettergovlite.ui.forex.ForexScreen
@@ -62,6 +64,7 @@ private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
 
 /** Minor screens, reached from the overflow menu. */
 private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int) {
+    News(R.string.menu_news, R.drawable.ic_news),
     Holidays(R.string.menu_holidays, R.drawable.ic_event),
     Travel(R.string.menu_travel, R.drawable.ic_flight),
     Forex(R.string.menu_forex, R.drawable.ic_money),
@@ -144,6 +147,11 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             )
             Extra.Weather -> WeatherScreen(
                 viewModel(key = "weather") { LoaderViewModel<List<CityWeather>> { api.weather() } },
+                modifier,
+            )
+            Extra.News -> NewsScreen(
+                viewModel(key = "news") { NewsViewModel { page, category -> api.news(page, category) } },
+                api,
                 modifier,
             )
             Extra.Holidays -> HolidaysScreen(modifier)

@@ -47,6 +47,10 @@ the India/China durations follow BetterGov.ph's travel page code (MIT).
 
 Refresh these only by copying (or re-exporting) the newer files unchanged.
 
+News comes live from the public e.gov.ph news feed (ws.e.gov.ph/pub/news),
+the same feed and category labels bettergov.ph/news uses; articles belong to
+their publishers and are credited as such in the app.
+
 Exchange rates originate from Bangko Sentral ng Pilipinas and weather from
 OpenWeather, as credited in the app.
 

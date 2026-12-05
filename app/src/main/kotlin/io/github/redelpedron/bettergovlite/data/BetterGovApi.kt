@@ -95,6 +95,14 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
     suspend fun floodProjects(query: String): List<FloodProject> =
         hits(INDEX_FLOOD, query, 50, crop = false).mapNotNull(RecordMappers::floodProject).distinctBy { it.id }
 
+    /** One page of the e.gov.ph news feed that bettergov.ph/news shows. */
+    suspend fun news(page: Int, categoryId: Int?): News.Page =
+        News.parseList(execute(Request.Builder().url(News.listUrl(page, categoryId)).get().build()))
+
+    suspend fun newsArticle(id: Int): News.Item =
+        News.parseDetail(execute(Request.Builder().url(News.articleUrl(id)).get().build()))
+            ?: throw ApiException(ApiError.Http(404))
+
     private suspend fun hits(
         index: String,
         query: String,
