@@ -1,5 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.hotlines
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -126,9 +128,12 @@ private fun HotlineRow(entry: Hotlines.Entry, onOpen: (String) -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             h.numbers.forEach { number ->
                 val action = Hotlines.action(number)
+                val verb = stringResource(if (action?.isText == true) R.string.a11y_text_number else R.string.a11y_call_number, number)
                 AssistChip(
                     onClick = { action?.let { onOpen(it.uri) } },
                     enabled = action != null,
+                    // "Call 911" rather than the bare number.
+                    modifier = Modifier.semantics { contentDescription = verb },
                     label = { Text(number, style = MaterialTheme.typography.bodyMedium) },
                     leadingIcon = {
                         Icon(

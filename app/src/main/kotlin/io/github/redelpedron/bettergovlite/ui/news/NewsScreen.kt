@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.news
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
@@ -97,7 +98,7 @@ fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: I
         },
     ) {
         when {
-            state.items.isEmpty() && error != null -> item { ErrorBox(error, vm::retry, Modifier.height(240.dp)) }
+            state.items.isEmpty() && error != null -> item { ErrorBox(error, vm::retry, Modifier.heightIn(min = 240.dp)) }
             state.items.isEmpty() -> item { LoadingBox(Modifier.height(160.dp)) }
             else -> {
                 item(key = "__section__") {

@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.search
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +63,7 @@ fun LazyListScope.queryResults(
     when (state) {
         UiState.Idle -> if (idlePrompt != null) item { Hint(idlePrompt) }
         UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-        is UiState.Failure -> item { ErrorBox(state.error, onRetry = retry, modifier = Modifier.height(240.dp)) }
+        is UiState.Failure -> item { ErrorBox(state.error, onRetry = retry, modifier = Modifier.heightIn(min = 240.dp)) }
         is UiState.Success ->
             if (state.data.isEmpty()) {
                 item { Hint(stringResource(R.string.search_no_results, query.trim())) }

@@ -1,5 +1,9 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,7 +79,7 @@ fun HeroBand(
             modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(LocalEd.current.bandTop, LocalEd.current.bandBottom))).padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
+            if (title != null) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Color.White)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = HeroSubtitle)
             content()
         }
@@ -114,8 +118,10 @@ fun HeroList(
  */
 fun LazyListScope.loadingRow() = item(key = "__loading__", contentType = "state") { LoadingBox(Modifier.height(200.dp)) }
 
+// Error rows have a minimum height, not a fixed one, so large text grows them instead of clipping.
+
 fun LazyListScope.errorRow(error: io.github.redelpedron.bettergovlite.data.ApiError, retry: () -> Unit) =
-    item(key = "__error__", contentType = "state") { ErrorBox(error, retry, Modifier.height(260.dp)) }
+    item(key = "__error__", contentType = "state") { ErrorBox(error, retry, Modifier.heightIn(min = 260.dp)) }
 
 /** A page's band over its spinner or error while the page itself is not ready yet. */
 @Composable
@@ -138,7 +144,7 @@ fun HeroSearchButton(text: String, onClick: () -> Unit, modifier: Modifier = Mod
         onClick = onClick,
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.fillMaxWidth().height(44.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -168,7 +174,8 @@ fun Pill(text: String, selected: Boolean = false, onClick: () -> Unit) {
         else -> MaterialTheme.colorScheme.surface
     }
     val content = when {
-        onHero && selected -> EdNavy
+        // The band's own blue: dark enough on white in both themes.
+        onHero && selected -> LocalEd.current.bandTop
         onHero -> Color.White
         selected -> MaterialTheme.colorScheme.onPrimary
         else -> MaterialTheme.colorScheme.onSurface
@@ -178,7 +185,8 @@ fun Pill(text: String, selected: Boolean = false, onClick: () -> Unit) {
         onHero -> BorderStroke(1.dp, HeroGlassBorder)
         else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     }
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = container, contentColor = content, border = border) {
+    // A selectable Surface tells TalkBack which filter is on; it also keeps the 48dp touch target.
+    Surface(selected = selected, onClick = onClick, shape = MaterialTheme.shapes.large, color = container, contentColor = content, border = border) {
         Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
@@ -197,7 +205,7 @@ fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
 /** A small figure on the band: a big number over its label. */
 @Composable
 fun HeroStat(value: String, label: String, modifier: Modifier = Modifier) {
-    GlassCard(modifier) {
+    GlassCard(modifier.semantics(mergeDescendants = true) {}) {
         Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1)
         Text(label, style = MaterialTheme.typography.labelMedium, color = HeroSubtitle, maxLines = 2)
     }
@@ -216,8 +224,9 @@ fun SectionHeader(
     onAction: (() -> Unit)? = null,
 ) {
     Row(
-        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(start = 16.dp, end = 8.dp)
-            .height(36.dp),
+        // At least 36dp, growing with large text instead of clipping it; a heading for TalkBack.
+        modifier.fillMaxWidth().background(LocalEd.current.strip).padding(start = 16.dp, end = 8.dp)
+            .heightIn(min = 36.dp).semantics { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -225,13 +234,13 @@ fun SectionHeader(
             Modifier.weight(1f),
             style = MaterialTheme.typography.labelMedium,
             color = Color.White,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         if (action != null && onAction != null) {
             Text(
                 "$action ›",
-                Modifier.clickable(onClick = onAction).padding(vertical = 6.dp, horizontal = 8.dp),
+                Modifier.minimumInteractiveComponentSize().clickable(onClick = onAction).padding(vertical = 6.dp, horizontal = 8.dp),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White,
             )

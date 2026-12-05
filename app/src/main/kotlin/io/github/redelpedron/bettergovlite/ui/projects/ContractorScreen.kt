@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.projects
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
@@ -80,7 +81,7 @@ fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, 
     ) {
         when (val s = state) {
             UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
+            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.heightIn(min = 240.dp)) }
             is UiState.Success -> {
                 s.data.profile?.takeIf { it.fields.isNotEmpty() || it.groups.isNotEmpty() }?.let { p ->
                     item { Column(Modifier.padding(16.dp)) { DirItemBody(p) } }

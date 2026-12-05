@@ -27,6 +27,10 @@ class EdPalette(
     val navy2: Color,
     val navyInk: Color,
     val navyTint: Color,
+    /** Text and icons on [navy], such as a filled button's label. */
+    val onNavy: Color,
+    /** Background of the blue section strips, which carry white text. */
+    val strip: Color,
     val red: Color,
     val redInk: Color,
     val redTint: Color,
@@ -42,7 +46,8 @@ class EdPalette(
 val LightEd = EdPalette(
     ink = Color(0xFF0C1B33),
     ink2 = Color(0xFF2B3A55),
-    ink4 = Color(0xFF8A95AA),
+    // Darker than the site's #8A95AA (3:1), so small notes pass WCAG AA (4.5:1) on paper and paper2.
+    ink4 = Color(0xFF5F6B82),
     rule = Color(0xFFDBE3EF),
     ruleStrong = Color(0xFF9FB2CC),
     paper = Color(0xFFFFFFFF),
@@ -52,21 +57,26 @@ val LightEd = EdPalette(
     navy2 = Color(0xFF0A44BD),
     navyInk = Color(0xFF08286E),
     navyTint = Color(0xFFE8EFFF),
+    onNavy = Color.White,
+    strip = Color(0xFF0B4FD9),
     red = Color(0xFFC8102E),
     redInk = Color(0xFF8C0A20),
     redTint = Color(0xFFFDE7EA),
     gold = Color(0xFFB8893A),
     bandTop = Color(0xFF0B4FD9),
     bandBottom = Color(0xFF0A44BD),
-    // Home hero, after bettergov.ph's: subtitle in Tailwind blue-200, icon circles in primary-500.
-    heroSubtitle = Color(0xFFBEDBFF),
+    // Home hero, after bettergov.ph's: icon circles in primary-500. The subtitle is a
+    // paler blue than the site's blue-200, so it passes AA on the glass cards too.
+    heroSubtitle = Color(0xFFE3EEFF),
     heroIconCircle = Color(0xFF0066EB),
     noticeBg = Color(0xFFFFF8E1),
     isDark = false,
 )
 
-// Contrast checked against paper: ink 15:1, ink2 10:1, ink4 5.7:1, navy with
-// white text 4.5:1, navy text on paper 4.2:1.
+// WCAG contrast (AA needs 4.5:1 for text), checked by ContrastTest for both
+// palettes. Dark: ink 15:1, ink2 10:1, ink4 6:1 on paper; navy is a light blue
+// for links and figures on the dark page (7:1), with dark text on it, while the
+// strips keep a deeper blue under white text (5.8:1).
 val DarkEd = EdPalette(
     ink = Color(0xFFE6ECF5),
     ink2 = Color(0xFFB4C2DA),
@@ -76,10 +86,12 @@ val DarkEd = EdPalette(
     paper = Color(0xFF08111F),
     paper2 = Color(0xFF0F1B33),
     paper3 = Color(0xFF16264A),
-    navy = Color(0xFF3570E8),
+    navy = Color(0xFF6E9BFF),
     navy2 = Color(0xFF2A5FCF),
     navyInk = Color(0xFFD6E3FF),
     navyTint = Color(0xFF14284F),
+    onNavy = Color(0xFF08111F),
+    strip = Color(0xFF2A5FCF),
     red = Color(0xFFFF5C6E),
     redInk = Color(0xFFFFD9DE),
     redTint = Color(0xFF4A1020),

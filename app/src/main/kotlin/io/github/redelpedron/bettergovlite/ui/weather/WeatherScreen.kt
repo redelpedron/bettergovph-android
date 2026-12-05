@@ -25,8 +25,7 @@ import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.UiState
-import androidx.compose.ui.text.capitalize
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.platform.LocalConfiguration
 import kotlin.math.roundToInt
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.errorRow
@@ -50,6 +49,7 @@ fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modif
 
 @Composable
 private fun CityCard(city: CityWeather) {
+    val locale = LocalConfiguration.current.locales[0]
     val condition = city.weather.firstOrNull()
     OutlinedCard(
         Modifier.fillMaxWidth(),
@@ -62,8 +62,8 @@ private fun CityCard(city: CityWeather) {
                 Text(city.city, style = MaterialTheme.typography.titleMedium)
                 condition?.let {
                     Text(
-                        // Compose's Locale.current follows locale changes; java.util's doesn't.
-                        it.description.capitalize(Locale.current),
+                        // The configuration's locale follows language changes while the app runs.
+                        it.description.replaceFirstChar { c -> c.titlecase(locale) },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

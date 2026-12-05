@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -186,5 +187,5 @@ private fun Labeled(label: Int, text: String?) {
 
 @Composable
 private fun LinkLabel(text: String, onClick: () -> Unit) {
-    Text(text, Modifier.clickable(onClick = onClick).padding(vertical = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    Text(text, Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick).padding(vertical = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }

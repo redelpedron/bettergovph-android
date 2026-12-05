@@ -7,6 +7,9 @@ the section as the GitHub release notes, and the app shows it once as
 ## 1.3.1
 
 - **Update check fixed**: when GitHub's API turns the check away (it allows 60 checks an hour per network address, which phones on the same mobile network share), the app now asks the release page instead, so updates are still found. When a check does fail, About says why: no connection, GitHub's limit, or an error.
+- **Accessibility**: text and links meet WCAG AA contrast in light and dark; section titles are headings for TalkBack; small links, filters and the search clear button have full-size touch targets; call buttons say "Call 911" instead of the bare number; strips, search boxes and the header grow with large text instead of cutting it off.
+- **Bigger official photos**: the head of an office shows a large portrait and everyone else a medium one, instead of a small thumbnail.
+- Dialogs use plain labels: Close, Not now, View source.
 
 ## 1.3.0
 

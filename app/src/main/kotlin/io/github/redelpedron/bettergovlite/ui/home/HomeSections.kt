@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.home
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -114,7 +115,7 @@ internal fun MostRequested(
                 Text(
                     (if (servicesCount != null) stringResource(R.string.home_browse_n_services, servicesCount)
                     else stringResource(R.string.home_all_services)) + "  →",
-                    Modifier.clickable(onClick = openServices).padding(vertical = 8.dp),
+                    Modifier.minimumInteractiveComponentSize().clickable(onClick = openServices).padding(vertical = 8.dp),
                     style = MaterialTheme.typography.titleSmall.copy(textDecoration = TextDecoration.Underline),
                     color = EdNavy,
                 )
@@ -169,7 +170,7 @@ internal fun UpcomingHolidays(
             HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.25f))
             Text(
                 stringResource(R.string.home_see_all_holidays, yearCount) + "  →",
-                Modifier.clickable(onClick = onSeeAll).padding(top = 12.dp, bottom = 2.dp),
+                Modifier.minimumInteractiveComponentSize().clickable(onClick = onSeeAll).padding(top = 12.dp, bottom = 2.dp),
                 style = MaterialTheme.typography.titleSmall.copy(textDecoration = TextDecoration.Underline),
             )
         }

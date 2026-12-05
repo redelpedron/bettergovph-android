@@ -1,5 +1,9 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -33,6 +37,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,7 +64,7 @@ fun AppHeader(
     Surface(color = EdPaper, contentColor = EdInk) {
         Column {
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().height(52.dp).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 52.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
@@ -78,7 +84,7 @@ fun AppHeader(
                 Spacer(Modifier.width(8.dp))
                 LiteBadge()
             } else {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = EdInk)
+                Text(title, Modifier.weight(1f, fill = false).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = EdInk, maxLines = 2)
             }
             Spacer(Modifier.weight(1f))
             actions()
@@ -97,7 +103,9 @@ fun AppHeader(
 fun LiteBadge(scale: Float = 1f) {
     Text(
         stringResource(R.string.lite_suffix).uppercase(),
+        // Read as part of the name beside it (the wordmark's or AppName's label), not on its own.
         modifier = Modifier
+            .clearAndSetSemantics {}
             .background(EdNavyTint, RoundedCornerShape((3 * scale).dp))
             .border(1.dp, EdNavy.copy(alpha = 0.35f), RoundedCornerShape((3 * scale).dp))
             .padding(horizontal = (5 * scale).dp, vertical = (1 * scale).dp),
@@ -114,7 +122,12 @@ fun LiteBadge(scale: Float = 1f) {
 /** The app's name as shown in text: "BetterGov.PH" then the [LiteBadge]. */
 @Composable
 fun AppName(style: TextStyle, color: Color, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val name = stringResource(R.string.app_name)
+    Row(
+        modifier.clearAndSetSemantics { contentDescription = name; heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         Text(stringResource(R.string.app_name_site), style = style, color = color, maxLines = 1)
         LiteBadge(scale = (style.fontSize.value / 16f).coerceIn(1f, 1.6f))
     }
@@ -131,7 +144,7 @@ fun AppBottomBar(items: List<BottomItem>, selected: Int, onSelect: (Int) -> Unit
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column {
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp)) {
+            Row(Modifier.fillMaxWidth().navigationBarsPadding().heightIn(min = 56.dp).height(IntrinsicSize.Min)) {
                 items.forEachIndexed { index, item ->
                     val isSelected = index == selected
                     val color = if (isSelected) {

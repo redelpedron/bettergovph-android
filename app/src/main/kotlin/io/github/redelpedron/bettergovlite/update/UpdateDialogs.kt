@@ -84,7 +84,7 @@ fun UpdateDialogs(vm: UpdateViewModel) {
             onDismissRequest = vm::dismissWhatsNew,
             title = { Text(stringResource(R.string.update_whats_new, io.github.redelpedron.bettergovlite.BuildConfig.VERSION_NAME)) },
             text = { Notes(notes) },
-            confirmButton = { TextButton(onClick = vm::dismissWhatsNew) { Text(stringResource(R.string.update_ok)) } },
+            confirmButton = { TextButton(onClick = vm::dismissWhatsNew) { Text(stringResource(R.string.close)) } },
         )
     }
 }

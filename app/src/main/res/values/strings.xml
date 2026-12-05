@@ -120,7 +120,7 @@
     <string name="projects_top_contractors">Top contractors</string>
     <string name="projects_filter_hint">Filter this list</string>
     <string name="projects_any">Any</string>
-    <string name="projects_close">Close</string>
+    <string name="close">Close</string>
     <string name="projects_contractor_hint">Search contractors</string>
     <string name="projects_contractor_count">%1$s contractors</string>
     <plurals name="projects_n_projects">
@@ -133,14 +133,13 @@
     <string name="projects_sort_name">A to Z</string>
     <string name="update_available">Version %1$s is available</string>
     <string name="update_install">Update</string>
-    <string name="update_later">Later</string>
+    <string name="update_later">Not now</string>
     <string name="update_downloading">Downloading %1$s</string>
     <string name="update_failed">Update didn\'t finish</string>
     <string name="update_failed_body">The download or install was interrupted. Try again, or get the APK from the release page.</string>
     <string name="update_open_page">Release page</string>
     <string name="update_install_failed">Update not installed: %1$s</string>
     <string name="update_whats_new">What\'s new in %1$s</string>
-    <string name="update_ok">Got it</string>
     <string name="update_no_notes">No release notes.</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
@@ -312,7 +311,6 @@
     <string name="theme_system">Same as phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="theme_done">Done</string>
     <string name="update_pill_check">Check for updates</string>
     <string name="update_pill_checking">Checking…</string>
     <string name="update_pill_downloading">Downloading…</string>
@@ -322,7 +320,12 @@
     <string name="update_why_limit">Couldn\'t check for updates: GitHub is limiting checks from your network. Try again in an hour.</string>
     <string name="update_why_http">Couldn\'t check for updates: GitHub answered with error %1$d.</string>
     <string name="update_why_other">Couldn\'t check for updates: GitHub\'s answer couldn\'t be read.</string>
-    <string name="portrait_source">Source</string>
+    <string name="portrait_source">View source</string>
     <string name="portrait_commons_credit">Photo: %1$s. %2$s, via Wikimedia Commons.</string>
     <string name="portrait_unknown_author">author on Wikimedia Commons</string>
+    <string name="a11y_expand">Expand</string>
+    <string name="a11y_collapse">Collapse</string>
+    <string name="a11y_call_number">Call %1$s</string>
+    <string name="a11y_text_number">Text %1$s</string>
+    <string name="a11y_view_photo">View photo</string>
 </resources>

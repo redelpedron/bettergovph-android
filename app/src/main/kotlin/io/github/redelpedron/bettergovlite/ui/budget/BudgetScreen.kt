@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -367,9 +368,9 @@ private fun StageCard(s: Budget.Stages, open: (String) -> Unit) {
                     Spacer(Modifier.height(4.dp))
                     Text(
                         stringResource(R.string.budget_stage_open, current.name) + "  ↗",
-                        Modifier.clip(MaterialTheme.shapes.small).background(primary).clickable { open(path) }
+                        Modifier.minimumInteractiveComponentSize().clip(MaterialTheme.shapes.small).background(primary).clickable { open(path) }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }

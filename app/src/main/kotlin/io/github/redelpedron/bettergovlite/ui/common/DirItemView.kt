@@ -1,5 +1,8 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import io.github.redelpedron.bettergovlite.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,21 +25,27 @@ import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.data.DirField
 import io.github.redelpedron.bettergovlite.data.DirItem
 
+/** Portrait widths (4:5 frames): an office's head, and everyone else in a list. */
+val LeadPortrait = 96.dp
+val ListPortrait = 64.dp
+
 /** Fields, then groups of child items; big nested groups start collapsed. */
 @Composable
 fun DirItemBody(item: DirItem, depth: Int = 0) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item.fields.forEach { FieldView(it) }
-        item.groups.forEach { g ->
+        item.groups.forEachIndexed { gi, g ->
             var open by rememberSaveable(g.label, g.items.size) { mutableStateOf(depth == 0 && g.items.size <= 12) }
             Text(
                 g.label.uppercase() + "  ·  " + g.items.size + if (open) "  ▾" else "  ▸",
-                modifier = Modifier.fillMaxWidth().clickable { open = !open }.padding(top = 10.dp, bottom = 4.dp),
+                modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize()
+                    .clickable(onClickLabel = stringResource(if (open) R.string.a11y_collapse else R.string.a11y_expand)) { open = !open }
+                    .padding(top = 10.dp, bottom = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
             if (open) {
-                g.items.forEach { child ->
+                g.items.forEachIndexed { ci, child ->
                     // People (items with a role) get their portrait or initials beside them.
                     val role = child.fields.firstOrNull { it.kind == DirField.Kind.Role }?.value
                     val name = child.title
@@ -44,7 +53,9 @@ fun DirItemBody(item: DirItem, depth: Int = 0) {
                         Modifier.padding(start = if (depth == 0) 0.dp else 8.dp, bottom = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        if (role != null && name != null) PersonAvatar(name, role)
+                        // The office's head (its first person) gets a large portrait, the rest a medium one.
+                        val lead = depth == 0 && gi == 0 && ci == 0
+                        if (role != null && name != null) PersonAvatar(name, role, width = if (lead) LeadPortrait else ListPortrait)
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             name?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
                             if (depth < 3) DirItemBody(child, depth + 1)

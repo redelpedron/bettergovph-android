@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.government
 
+import io.github.redelpedron.bettergovlite.ui.common.LeadPortrait
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -149,7 +150,7 @@ private val PERSON_SECTIONS = setOf("house", "partylist")
 private fun RecordDetail(r: OfflineDirectory.Record, person: Boolean, onBack: () -> Unit, modifier: Modifier) {
     HeroList(r.title, r.subtitle, modifier, hero = {
         Pill("‹ " + stringResource(R.string.back), onClick = onBack)
-        if (person) PersonAvatar(r.title, role = null, width = 88.dp)
+        if (person) PersonAvatar(r.title, role = null, width = LeadPortrait)
     }) {
         item {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { DirItemBody(r.item) }

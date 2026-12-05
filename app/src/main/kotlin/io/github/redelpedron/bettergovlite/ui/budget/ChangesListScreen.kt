@@ -1,5 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -180,7 +182,7 @@ private fun Poster(data: Budget.ChangesList, onCsv: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             Text(
                 stringResource(R.string.budget_changes_csv).uppercase(),
-                Modifier.background(Ink).clickable(onClick = onCsv).padding(horizontal = 14.dp, vertical = 9.dp),
+                Modifier.minimumInteractiveComponentSize().background(Ink).clickable(onClick = onCsv).padding(horizontal = 14.dp, vertical = 9.dp),
                 fontFamily = JetBrainsMono,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
@@ -234,8 +236,9 @@ private fun Tag(text: String, selected: Boolean, red: Boolean = false, onClick: 
     Text(
         text.uppercase(),
         Modifier
+            .minimumInteractiveComponentSize()
             .then(if (selected) Modifier.background(solid) else Modifier.border(1.dp, solid))
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 5.dp),
         fontFamily = JetBrainsMono,
         fontWeight = FontWeight.Bold,
@@ -330,7 +333,7 @@ private fun Footer(asOf: String?, open: (String) -> Unit) {
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,
             color = Color.White,
-            modifier = Modifier.clickable { open("/hgab/2027/we-are-not-ignorant") },
+            modifier = Modifier.minimumInteractiveComponentSize().clickable { open("/hgab/2027/we-are-not-ignorant") },
         )
         Text(
             Budget.CHANGES_FOOTNOTE + (asOf?.let { " As of $it." } ?: ""),
@@ -352,7 +355,7 @@ private fun Footer(asOf: String?, open: (String) -> Unit) {
 private fun FootLink(label: String, onClick: () -> Unit) {
     Text(
         label,
-        Modifier.wrapContentWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
+        Modifier.minimumInteractiveComponentSize().wrapContentWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
         fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,

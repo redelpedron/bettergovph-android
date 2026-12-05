@@ -1,0 +1,130 @@
+package io.github.redelpedron.bettergovlite.ui
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import io.github.redelpedron.bettergovlite.data.OfflineData
+import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.tryPerformAccessibilityChecks
+import androidx.compose.ui.unit.Density
+import io.github.redelpedron.bettergovlite.ui.common.AppBottomBar
+import io.github.redelpedron.bettergovlite.ui.common.AppHeader
+import io.github.redelpedron.bettergovlite.ui.common.BottomItem
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
+import io.github.redelpedron.bettergovlite.ui.common.PersonAvatar
+import io.github.redelpedron.bettergovlite.ui.common.SearchField
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
+import io.github.redelpedron.bettergovlite.ui.holidays.HolidaysScreen
+import io.github.redelpedron.bettergovlite.ui.hotlines.HotlinesScreen
+import io.github.redelpedron.bettergovlite.ui.philippines.PhilippinesScreen
+import io.github.redelpedron.bettergovlite.ui.theme.BetterGovLiteTheme
+import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
+import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
+import io.github.redelpedron.bettergovlite.R
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Renders real screens and the shared pieces, in both themes and at double
+ * text size, and runs Android's accessibility checks (Accessibility Test
+ * Framework: labels, touch targets, contrast) plus our own: everything
+ * tappable has something for TalkBack to read, and every screen has headings.
+ * Screens that need the network are left out; they are built from the same
+ * shared pieces.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36])
+class AccessibilityTest {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private fun check(mode: ThemeMode, fontScale: Float = 2f, waitFor: SemanticsMatcher? = null, content: @Composable () -> Unit) {
+        rule.setContent {
+            val d = LocalDensity.current
+            val offline = remember { OfflineData(rule.activity.applicationContext) }
+            CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale), LocalOfflineData provides offline) {
+                BetterGovLiteTheme(mode) { content() }
+            }
+        }
+        if (waitFor != null) rule.waitUntil(10_000) { rule.onAllNodes(waitFor).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
+
+        val unlabeled = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { n ->
+            val c = n.config
+            val text = c.getOrNull(SemanticsProperties.Text).orEmpty().joinToString("").isNotBlank() ||
+                c.getOrNull(SemanticsProperties.EditableText)?.text?.isNotBlank() == true
+            val desc = c.getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString("").isNotBlank()
+            val label = c.getOrNull(SemanticsActions.OnClick)?.label?.isNotBlank() == true
+            !text && !desc && !label
+        }
+        assertTrue("Tappable without a label: ${unlabeled.map { it.config }}", unlabeled.isEmpty())
+        assertTrue("No headings", rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().isNotEmpty())
+
+        rule.enableAccessibilityChecks()
+        rule.onRoot().tryPerformAccessibilityChecks()
+    }
+
+
+    @Composable
+    private fun Pieces() {
+        Column {
+            AppHeader(title = "Office of the Vice President", onBack = {}, actions = {})
+            HeroBand(title = "Hotlines", subtitle = "Emergency numbers") {
+                SearchField("police", {}, "Search hotlines")
+                PillRow {
+                    Pill("All", selected = true) {}
+                    Pill("Police") {}
+                }
+            }
+            SectionHeader("Officials", action = "See all", onAction = {})
+            PersonAvatar("Juan Dela Cruz", role = "Director")
+            AppBottomBar(
+                listOf(BottomItem("Home", R.drawable.ic_search), BottomItem("Hotlines", R.drawable.ic_call)),
+                selected = 0,
+                onSelect = {},
+            )
+        }
+    }
+
+    @Test fun piecesLight() = check(ThemeMode.Light) { Pieces() }
+    @Test fun piecesDark() = check(ThemeMode.Dark) { Pieces() }
+
+    /** A screen under the app's header, as in the app (the header's title is the page heading). */
+    @Composable
+    private fun Page(title: String, screen: @Composable () -> Unit) {
+        Column {
+            AppHeader(title = title, onBack = {}, actions = {})
+            screen()
+        }
+    }
+
+    // Bundled data loads off the main thread; the list appears once it has.
+    private val loaded = hasScrollAction()
+
+    @Test fun hotlinesLight() = check(ThemeMode.Light, waitFor = loaded) { Page("Hotlines") { HotlinesScreen() } }
+    @Test fun hotlinesDark() = check(ThemeMode.Dark, waitFor = loaded) { Page("Hotlines") { HotlinesScreen() } }
+    @Test fun holidays() = check(ThemeMode.Light, waitFor = loaded) { Page("Holidays") { HolidaysScreen() } }
+    @Test fun philippines() = check(ThemeMode.Dark, waitFor = loaded) { Page("The Philippines") { PhilippinesScreen() } }
+    @Test fun transparency() = check(ThemeMode.Light, fontScale = 1f) { Page("Transparency") { TransparencyScreen() } }
+}

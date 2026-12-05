@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +97,7 @@ fun HouseScreen(
                             }
                             d.bridge?.ordered?.forEach { g ->
                                 Row(
-                                    Modifier.fillMaxWidth().clickable { openProjects(d.key + "|" + g.group) }.padding(vertical = 5.dp),
+                                    Modifier.minimumInteractiveComponentSize().fillMaxWidth().clickable { openProjects(d.key + "|" + g.group) }.padding(vertical = 5.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f)) {
@@ -155,7 +156,7 @@ fun Disclaimers(list: List<Budget.Disclaimer>) {
             d.url?.let { u ->
                 Text(
                     stringResource(R.string.house_read_more) + " ↗",
-                    Modifier.clickable { context.openUrl(if (u.startsWith("/")) Budget.SITE + u else u) },
+                    Modifier.minimumInteractiveComponentSize().clickable { context.openUrl(if (u.startsWith("/")) Budget.SITE + u else u) },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -281,7 +282,7 @@ private fun ProjectRow(p: Budget.HgabProject) {
 
 @Composable
 private fun LinkText(text: String, onClick: () -> Unit) {
-    Text(text + " ↗", Modifier.clickable(onClick = onClick).padding(vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    Text(text + " ↗", Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick).padding(vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable

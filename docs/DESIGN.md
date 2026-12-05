@@ -108,3 +108,27 @@ follow the same rule as top-level ones.
 - While a page loads or fails, it still shows its band: `HeroPending` for a
   whole page, `loadingRow()` / `errorRow()` for a part under the band.
 - Back on a sub-page is a "‹ Back" pill on the band, not a separate row.
+
+## Accessible by default
+
+The shared pieces carry the accessibility rules, so screens get them for free:
+
+- **Contrast**: every text color meets WCAG AA (4.5:1) on its background in
+  both themes; `ContrastTest` checks the palette. In Dark, `navy` is a light
+  blue for text and links (with dark `onNavy` text on it), and section strips
+  use the deeper `strip` blue under white text.
+- **Headings**: band titles, section strips, page titles and the app name are
+  headings, so TalkBack users can jump between sections.
+- **Touch targets**: anything tappable is at least 48dp
+  (`minimumInteractiveComponentSize()` around small links and icons).
+- **Large text**: rows and strips have minimum heights, never fixed ones, so
+  text at 200% grows them instead of being clipped.
+- **Labels**: icons next to text are decorative (`null`); icon-only actions,
+  call chips ("Call 911") and photos ("View photo") say what they do.
+- **Motion**: the app has no custom animations; Compose's own follow the
+  phone's animation setting.
+- **Charts** (bars in Projects and the budget) are decorative: the numbers are
+  always written next to them.
+
+`AccessibilityTest` renders the shared pieces and the offline screens in both
+themes at double text size and runs Android's accessibility checks in CI.

@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -140,7 +141,7 @@ private fun LazyListScope.nepSection(
 @Composable
 private fun MoverRow(r: Budget.NepRow, onClick: (() -> Unit)?) {
     Row(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 6.dp),
+        Modifier.minimumInteractiveComponentSize().fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

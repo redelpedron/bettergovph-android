@@ -1,5 +1,8 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -11,7 +14,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 
-/** A compact 40dp filled search field: no outline, one line, small type. */
+/** A compact filled search field (at least 44dp, 48dp on the band): no outline, one line. */
 @Composable
 fun SearchField(
     value: String,
@@ -40,22 +50,34 @@ fun SearchField(
 ) {
     val focus = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    // On the blue band: a white 44dp box, as on bettergov.ph; the band gives the padding.
+    // On the blue band: a white 48dp box, as on bettergov.ph; the band gives the padding.
     val onHero = LocalOnHero.current
+    // The field keeps its own text state; callers still pass a String. Typing
+    // goes out through onValueChange, and a new value from outside (like the
+    // clear button or a reset) comes back in.
+    val state = rememberTextFieldState(value)
+    val latest by rememberUpdatedState(onValueChange)
+    val current by rememberUpdatedState(value)
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { if (it != current) latest(it) }
+    }
+    LaunchedEffect(value) {
+        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+    }
+    val text = state.text
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         modifier = modifier.fillMaxWidth().then(if (onHero) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 8.dp)),
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-        decorationBox = { inner ->
+        onKeyboardAction = { focus.clearFocus() },
+        decorator = { inner ->
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(if (onHero) 44.dp else 40.dp)
+                    .heightIn(min = if (onHero) 48.dp else 44.dp)
                     .background(
                         if (onHero) colors.surface else colors.surfaceContainerHigh,
                         if (onHero) MaterialTheme.shapes.small else MaterialTheme.shapes.medium,
@@ -71,7 +93,7 @@ fun SearchField(
                 )
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) {
+                    if (text.isEmpty()) {
                         Text(
                             placeholder,
                             style = MaterialTheme.typography.bodyLarge,
@@ -82,12 +104,13 @@ fun SearchField(
                     }
                     inner()
                 }
-                if (value.isNotEmpty()) {
+                if (text.isNotEmpty()) {
                     Icon(
                         painterResource(R.drawable.ic_close),
                         contentDescription = stringResource(R.string.search_clear),
                         tint = colors.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp).clickable { onValueChange("") },
+                        // A 48dp target around the small icon.
+                        modifier = Modifier.minimumInteractiveComponentSize().clickable(role = Role.Button) { state.clearText() }.size(18.dp),
                     )
                 }
             }

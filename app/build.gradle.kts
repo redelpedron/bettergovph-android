@@ -72,6 +72,18 @@ android {
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
+
+    // Robolectric renders screens in unit tests for the accessibility checks.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            // Print why a test failed in the CI log, not only in the HTML report.
+            test.testLogging {
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                events("failed")
+            }
+        }
+    }
 }
 
 dependencies {
@@ -92,4 +104,18 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    // Accessibility checks of real screens, on the JVM (see AccessibilityTest).
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.compose.ui.test.junit4.accessibility)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// App code compiles without warnings: a new deprecation fails the build here
+// instead of piling up in the log. Test code is left out (test libraries
+// deprecate faster than they can be followed).
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    if (!name.contains("UnitTest")) compilerOptions.allWarningsAsErrors.set(true)
 }

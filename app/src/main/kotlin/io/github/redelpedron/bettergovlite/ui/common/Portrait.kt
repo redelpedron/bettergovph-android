@@ -1,5 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.PointF
@@ -175,7 +177,7 @@ fun PersonAvatar(name: String, role: String?, modifier: Modifier = Modifier, wid
         Image(
             painterResource(portrait.thumb),
             contentDescription = portrait.alt,
-            modifier = frame.background(MaterialTheme.colorScheme.surfaceVariant).clickable { open = true },
+            modifier = frame.background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = stringResource(R.string.a11y_view_photo)) { open = true },
             contentScale = ContentScale.Fit,
         )
         if (open) PhotoDialog(
@@ -193,7 +195,8 @@ fun PersonAvatar(name: String, role: String?, modifier: Modifier = Modifier, wid
     }
     val l = loaded
     if (l == null) {
-        Box(frame.background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        // Read as the name, not as the letters.
+        Box(frame.background(MaterialTheme.colorScheme.primaryContainer).clearAndSetSemantics { contentDescription = name }, contentAlignment = Alignment.Center) {
             Text(
                 remember(name) { Portraits.initials(name) },
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
@@ -205,7 +208,7 @@ fun PersonAvatar(name: String, role: String?, modifier: Modifier = Modifier, wid
     Image(
         l.framed,
         contentDescription = name,
-        modifier = frame.background(MaterialTheme.colorScheme.surfaceVariant).clickable { open = true },
+        modifier = frame.background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = stringResource(R.string.a11y_view_photo)) { open = true },
         contentScale = ContentScale.Fit,
     )
     if (open) PhotoDialog(
@@ -238,7 +241,7 @@ private fun PhotoDialog(
                 Text(credit, style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.update_ok)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
         dismissButton = { TextButton(onClick = onSource) { Text(stringResource(R.string.portrait_source)) } },
     )
 }

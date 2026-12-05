@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.projects
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -132,7 +133,7 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
         item(key = "stats") { Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)) { StatsCard(stats, vm::retry, openContractor) } }
         when (val s = list) {
             UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
+            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.heightIn(min = 240.dp)) }
             is UiState.Success -> {
                 if (s.data.items.isEmpty()) {
                     item { Hint(stringResource(R.string.projects_none)) }
@@ -197,7 +198,7 @@ private fun StatsCard(state: UiState<Flood.Stats>, retry: () -> Unit, openContra
                     }
                     Text(
                         stringResource(if (charts) R.string.projects_hide_charts else R.string.projects_show_charts),
-                        Modifier.clickable { charts = !charts }.padding(vertical = 2.dp),
+                        Modifier.minimumInteractiveComponentSize().clickable { charts = !charts }.padding(vertical = 2.dp),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -230,7 +231,7 @@ private fun Bars(title: String, data: List<Flood.Count>, onClick: ((String) -> U
         Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
         data.forEach { c ->
             Row(
-                Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick(c.value) } else Modifier),
+                Modifier.minimumInteractiveComponentSize().fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick(c.value) } else Modifier),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(c.value, Modifier.width(132.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -268,7 +269,7 @@ private fun OptionPicker(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.projects_close)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
 

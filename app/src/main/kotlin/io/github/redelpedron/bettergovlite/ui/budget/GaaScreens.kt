@@ -1,5 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -104,7 +106,7 @@ fun GaaScreen(
         if (query.trim().length >= 2) {
             when (val r = results) {
                 UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(120.dp)) }
-                is UiState.Failure -> item { ErrorBox(r.error, search::retry, Modifier.height(200.dp)) }
+                is UiState.Failure -> item { ErrorBox(r.error, search::retry, Modifier.heightIn(min = 200.dp)) }
                 is UiState.Success -> {
                     if (r.data.isEmpty()) item { Hint(stringResource(R.string.search_no_results, query.trim())) }
                     item(key = "results") {
@@ -133,7 +135,7 @@ fun GaaScreen(
             }
             when (val s = snapshot) {
                 UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-                is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
+                is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.heightIn(min = 240.dp)) }
                 is UiState.Success -> item(key = "departments-$year") {
                     SectionCard(stringResource(R.string.gaa_departments, year)) {
                         val max = s.data.departments.maxOfOrNull { it.amount }?.coerceAtLeast(1) ?: 1
@@ -268,7 +270,7 @@ private fun ProgramRow(p: Budget.GaaProgram, year: Int, showDepartment: Boolean,
 internal fun Bar(label: String, value: String, fraction: Float, highlight: Boolean = false, onClick: (() -> Unit)? = null) {
     val primary = MaterialTheme.colorScheme.primary
     Column(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 5.dp),
+        Modifier.minimumInteractiveComponentSize().fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
