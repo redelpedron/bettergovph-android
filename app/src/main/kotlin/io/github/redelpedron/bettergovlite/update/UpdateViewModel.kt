@@ -9,14 +9,15 @@ import io.github.redelpedron.bettergovlite.BuildConfig
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.Updates
 import io.github.redelpedron.bettergovlite.data.apiCall
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * Checks GitHub Releases for a newer version (on launch, at most every
@@ -50,7 +51,10 @@ class UpdateViewModel(app: Application, private val api: BetterGovApi) : Android
     init {
         loadWhatsNew()
         val last = prefs.getLong(KEY_LAST_CHECK, 0)
-        if (System.currentTimeMillis() - last > Updates.CHECK_INTERVAL_MS) checkForUpdate(fromLaunch = true)
+        // Debug builds have their own package name, so a release APK can't update them.
+        if (!BuildConfig.DEBUG && System.currentTimeMillis() - last > Updates.CHECK_INTERVAL_MS) {
+            checkForUpdate(fromLaunch = true)
+        }
     }
 
     fun checkForUpdate(fromLaunch: Boolean = false) {
@@ -94,9 +98,12 @@ class UpdateViewModel(app: Application, private val api: BetterGovApi) : Android
         _check.value = Check.Downloading(release, null)
         viewModelScope.launch {
             val app = getApplication<Application>()
-            val file = File(app.cacheDir, "updates/BetterGovPH-lite-${release.version}.apk")
+            val dir = File(app.cacheDir, "updates")
+            val file = File(dir, "BetterGovPH-lite-${release.version}.apk")
             var shown = -1
             _check.value = try {
+                // Earlier downloads are never needed again.
+                withContext(Dispatchers.IO) { dir.deleteRecursively() }
                 api.download(asset.url, file) { done, total ->
                     // Update the bar per whole percent, not per chunk.
                     val percent = if (total > 0) (done * 100 / total).toInt() else -1
@@ -113,8 +120,17 @@ class UpdateViewModel(app: Application, private val api: BetterGovApi) : Android
             } catch (e: Exception) {
                 // Network, storage or installer errors all leave the same way out: retry or the release page.
                 Check.Failed(release)
+            } finally {
+                // The installer session holds its own copy once written.
+                withContext(NonCancellable + Dispatchers.IO) { file.delete() }
             }
         }
+    }
+
+    /** The system installer couldn't be shown. */
+    fun installFailed() {
+        val release = (_check.value as? Check.Available)?.release ?: return
+        _check.value = Check.Failed(release)
     }
 
     fun dismissWhatsNew() {

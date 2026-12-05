@@ -1,15 +1,17 @@
 package io.github.redelpedron.bettergovlite.update
 
+import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -29,6 +31,19 @@ fun UpdateDialogs(vm: UpdateViewModel) {
     val check by vm.check.collectAsStateWithLifecycle()
     val whatsNew by vm.whatsNew.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // Starts the system's install confirmation from the foreground, where
+    // Android allows it; one that arrived in the background waits for this.
+    val confirm by PendingInstall.confirm.collectAsStateWithLifecycle()
+    LaunchedEffect(confirm) {
+        PendingInstall.take()?.let { intent ->
+            try {
+                context.startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                vm.installFailed()
+            }
+        }
+    }
 
     val available = check as? UpdateViewModel.Check.Available
     if (prompt && available != null) {

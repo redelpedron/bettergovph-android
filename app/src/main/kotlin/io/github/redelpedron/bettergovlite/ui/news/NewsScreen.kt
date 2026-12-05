@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.fromHtml
@@ -142,6 +143,8 @@ private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
                 AnnotatedString.fromHtml(
                     s.data.html,
                     linkStyles = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)),
+                    // Links in the article go through the same checks as every other link.
+                    linkInteractionListener = { link -> (link as? LinkAnnotation.Url)?.let { context.openUrl(it.url) } },
                 )
             }
             Column(

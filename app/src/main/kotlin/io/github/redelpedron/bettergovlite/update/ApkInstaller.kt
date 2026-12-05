@@ -9,6 +9,10 @@ import android.os.Build
 import android.widget.Toast
 import io.github.redelpedron.bettergovlite.R
 import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 
 /**
  * Hands a downloaded APK to the system installer. Android shows its own
@@ -38,6 +42,19 @@ object ApkInstaller {
     }
 }
 
+/** An installer confirmation waiting for the app's UI to start it. */
+object PendingInstall {
+    private val _confirm = MutableStateFlow<Intent?>(null)
+    val confirm: StateFlow<Intent?> = _confirm.asStateFlow()
+
+    fun offer(intent: Intent) {
+        _confirm.value = intent
+    }
+
+    /** The waiting confirmation, once: later calls return null until the next one. */
+    fun take(): Intent? = _confirm.getAndUpdate { null }
+}
+
 /** Receives the installer's answer: asks the user to confirm, or reports a failure. */
 class InstallStatusReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -49,7 +66,9 @@ class InstallStatusReceiver : BroadcastReceiver() {
                     @Suppress("DEPRECATION")
                     intent.getParcelableExtra(Intent.EXTRA_INTENT)
                 }
-                confirm?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                // Android blocks starting it from here while the app is in the
+                // background, so the UI starts it once the app is in front.
+                confirm?.let(PendingInstall::offer)
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
             else -> {
