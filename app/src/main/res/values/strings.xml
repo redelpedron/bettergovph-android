@@ -106,6 +106,7 @@
     <string name="projects_clear">Clear</string>
     <string name="projects_none">No projects match this search and these filters.</string>
     <string name="projects_count">%1$s projects</string>
+    <string name="projects_count_of">%1$s of %2$s projects</string>
     <string name="projects_stats_failed">Couldn\'t load the totals. Tap to retry.</string>
     <string name="projects_stats_partial">Cost, contractors and charts are counted from the first %1$s matching projects.</string>
     <string name="projects_more_failed">Couldn\'t load more projects. Tap to retry.</string>
@@ -164,7 +165,6 @@
     <string name="home_q_national_id">National ID</string>
     <string name="home_q_birth_certificate">Birth Certificate</string>
     <string name="home_q_business">Business Registration</string>
-    <string name="home_popular">Popular services</string>
     <string name="home_pop_id">Citizenship and ID</string>
     <string name="home_pop_business">Business</string>
     <string name="home_pop_education">Education</string>

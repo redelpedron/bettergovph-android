@@ -139,7 +139,16 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
                 if (s.data.items.isEmpty()) {
                     item { Hint(stringResource(R.string.projects_none)) }
                 } else {
-                    item { SectionHeader(stringResource(R.string.projects_count, whole.format(s.data.total))) }
+                    // Search counts stop at 1,000; when the totals know more, say both.
+                    val all = (stats as? UiState.Success)?.data?.totalProjects
+                    item(key = "__count__") {
+                        val count = if (all != null && all > s.data.total) {
+                            stringResource(R.string.projects_count_of, whole.format(s.data.total), whole.format(all))
+                        } else {
+                            stringResource(R.string.projects_count, whole.format(s.data.total))
+                        }
+                        SectionHeader(count)
+                    }
                     items(s.data.items, key = { it.id }) { Inset { ProjectCard(it, openContractor) } }
                     if (s.data.loadingMore) {
                         item {

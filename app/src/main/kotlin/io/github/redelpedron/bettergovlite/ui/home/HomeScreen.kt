@@ -41,6 +41,7 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 import io.github.redelpedron.bettergovlite.ui.common.HeroGlass
 import io.github.redelpedron.bettergovlite.ui.common.HeroSearchButton
 import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SectionCard
 import io.github.redelpedron.bettergovlite.ui.theme.HeroIconCircle
 import androidx.compose.foundation.background
@@ -167,11 +168,8 @@ private fun HomeList(
     ) {
         item { Hero(nav) }
 
-        if (bundled != null) item(key = "trending") {
-            MostRequested(bundled.trending, servicesCount, openGuide = openGuide, openServices = { nav.services(null) })
-        }
-
-        if (bundled != null) item {
+        // Emergency numbers first: the reason to keep this app on a phone.
+        if (bundled != null) item(key = "emergency") {
             SectionCard(stringResource(R.string.home_emergency), seeAll = stringResource(R.string.home_all_hotlines), onSeeAll = nav::hotlines) {
                 bundled.emergency.forEach { e ->
                     val number = e.hotline.numbers.firstOrNull()
@@ -199,6 +197,10 @@ private fun HomeList(
                     }
                 }
             }
+        }
+
+        if (bundled != null) item(key = "trending") {
+            MostRequested(bundled.trending, servicesCount, openGuide = openGuide, openServices = { nav.services(null) })
         }
 
         if (bundled != null && bundled.upcoming.isNotEmpty()) item(key = "holidays") {
@@ -265,75 +267,38 @@ private fun HomeList(
     }
 }
 
-/** A popular service on the hero: its label, the services category it opens, its icon. */
-private class Popular(val label: Int, val category: String, @param:DrawableRes val icon: Int)
+/** A popular services category on the band: its label and the category it opens. */
+private class Popular(val label: Int, val category: String)
 
 private val popular = listOf(
-    Popular(R.string.home_pop_id, "Certificates and IDs", R.drawable.ic_person),
-    Popular(R.string.home_pop_business, "Business and Trade", R.drawable.ic_work),
-    Popular(R.string.home_pop_education, "Education", R.drawable.ic_school),
-    Popular(R.string.home_pop_health, "Health", R.drawable.ic_health),
+    Popular(R.string.home_pop_id, "Certificates and IDs"),
+    Popular(R.string.home_pop_business, "Business and Trade"),
+    Popular(R.string.home_pop_education, "Education"),
+    Popular(R.string.home_pop_health, "Health"),
 )
 
 /** Quick searches under the search box, as on bettergov.ph's hero. */
 private val quickSearches = listOf(R.string.home_q_national_id, R.string.home_q_birth_certificate, R.string.home_q_business)
 
 /**
- * The blue band at the top of Home, after bettergov.ph's home hero: title,
- * search box, quick-search pills, and a translucent card of popular services.
+ * The blue band at the top of Home, after bettergov.ph's home hero: the
+ * search box, then one row of quick searches and one of popular categories.
+ * It stays short, so emergency numbers and holidays show on the first screen.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Hero(nav: HomeNav) {
     // Search lives here on Home, so the header leaves out its search icon.
-    HeroBand(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp)) {
+    HeroBand(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)) {
         HeroSearchButton(stringResource(R.string.home_search), nav::search)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        PillRow {
             quickSearches.forEach { id ->
                 val q = stringResource(id)
                 Pill(q) { nav.searchFor(q) }
             }
         }
-        GlassCard {
-            Text(stringResource(R.string.home_popular), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(2.dp))
-            popular.chunked(2).forEach { row ->
-                // Same height across the row, so a two-line name doesn't make its neighbour short.
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { p ->
-                        Surface(
-                            onClick = { nav.services(p.category) },
-                            shape = MaterialTheme.shapes.medium,
-                            color = HeroGlass,
-                            contentColor = Color.White,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        ) {
-                            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    Modifier.size(32.dp).background(HeroIconCircle, CircleShape),
-                                    contentAlignment = Alignment.Center,
-                                ) { Icon(painterResource(p.icon), null, Modifier.size(18.dp)) }
-                                Spacer(Modifier.width(8.dp))
-                                Text(stringResource(p.label), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-            }
-            Surface(
-                onClick = { nav.services(null) },
-                shape = MaterialTheme.shapes.medium,
-                color = HeroGlass,
-                contentColor = Color.White,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    stringResource(R.string.home_view_all_services),
-                    Modifier.padding(vertical = 10.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = TextAlign.Center,
-                )
-            }
+        PillRow {
+            popular.forEach { p -> Pill(stringResource(p.label)) { nav.services(p.category) } }
+            Pill(stringResource(R.string.home_view_all_services)) { nav.services(null) }
         }
     }
 }
