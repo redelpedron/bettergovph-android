@@ -1,5 +1,12 @@
 package io.github.redelpedron.bettergovlite.ui.travel
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
+import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
+import io.github.redelpedron.bettergovlite.data.Phrases
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,7 +60,19 @@ fun TravelScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun TravelContent(data: Visa.Data, modifier: Modifier) {
     val context = LocalContext.current
-    var showTypes by rememberSaveable { mutableStateOf(false) }
+    // 0: visa check, 1: visa types, 2: essential phrases.
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val showTypes = tab == 1
+    var phraseCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var phraseLang by rememberSaveable { mutableStateOf(Phrases.Lang.English) }
+    val offline = LocalOfflineData.current
+    val phrases by produceState<List<Phrases.Category>?>(null) {
+        value = try {
+            offline.phrases()
+        } catch (_: Exception) {
+            null
+        }
+    }
     // The visa check's search sits on the band with the tabs.
     var query by rememberSaveable { mutableStateOf("") }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -64,13 +83,21 @@ private fun TravelContent(data: Visa.Data, modifier: Modifier) {
         modifier = modifier,
         hero = {
             PillRow {
-                Pill(stringResource(R.string.travel_check), !showTypes) { showTypes = false }
-                Pill(stringResource(R.string.travel_types), showTypes) { showTypes = true }
+                Pill(stringResource(R.string.travel_check), tab == 0) { tab = 0 }
+                Pill(stringResource(R.string.travel_types), tab == 1) { tab = 1 }
+                if (phrases != null) Pill(stringResource(R.string.travel_phrases), tab == 2) { tab = 2 }
             }
-            if (!showTypes) SearchField(query, { query = it }, stringResource(R.string.travel_search))
+            if (tab == 0) SearchField(query, { query = it }, stringResource(R.string.travel_search))
+            if (tab == 2) {
+                Text(stringResource(R.string.phrases_language), style = MaterialTheme.typography.labelMedium, color = HeroSubtitle)
+                PillRow { Phrases.Lang.entries.forEach { l -> Pill(l.label, phraseLang == l) { phraseLang = l } } }
+            }
         },
     ) {
-        if (showTypes) {
+        val list = phrases
+        if (tab == 2 && list != null) {
+            phrasebook(list, phraseCategory, phraseLang) { phraseCategory = it }
+        } else if (showTypes) {
             visaTypes(data)
         } else {
             visaCheck(data, shown, open, onToggle = { name -> open = if (open == name) null else name }) { context.openUrl(it) }
@@ -184,5 +211,47 @@ private fun Footer(disclaimer: String?, source: String?, updated: String?) {
         Attribution(
             source = if (source != null && updated != null) stringResource(R.string.travel_source, source, updated) else source,
         )
+    }
+}
+
+/** bettergov.ph/travel/communicating: each phrase in English, Tagalog and Bisaya, plus the chosen language. */
+private fun LazyListScope.phrasebook(
+    data: List<Phrases.Category>,
+    category: String?,
+    lang: Phrases.Lang,
+    onCategory: (String?) -> Unit,
+) {
+    item(key = "phrases-intro") {
+        Text(
+            stringResource(R.string.phrases_lede),
+            Modifier.padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PillRow(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
+            Pill(stringResource(R.string.phrases_all), category == null) { onCategory(null) }
+            data.forEach { c -> Pill(c.category, category == c.category) { onCategory(if (category == c.category) null else c.category) } }
+        }
+    }
+    data.filter { category == null || it.category == category }.forEach { c ->
+        item(key = "phrases-" + c.category) { SectionHeader(c.category) }
+        items(c.phrases, key = { "phrase-" + c.category + it.english }) { p ->
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(p.english, style = MaterialTheme.typography.titleSmall)
+                PhraseLine(stringResource(R.string.phrases_tagalog), p.tagalog)
+                PhraseLine(stringResource(R.string.phrases_bisaya), p.visaya)
+                p.foreign(lang)?.let { PhraseLine(lang.label, it) }
+            }
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+    item(key = "phrases-credit") { Attribution(source = null) }
+}
+
+@Composable
+private fun PhraseLine(language: String, text: String) {
+    Row(verticalAlignment = Alignment.Top) {
+        Text(language.uppercase(), Modifier.width(96.dp).padding(top = 2.dp), style = Eyebrow, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
     }
 }

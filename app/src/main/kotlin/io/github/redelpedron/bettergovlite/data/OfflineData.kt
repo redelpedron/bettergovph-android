@@ -26,6 +26,7 @@ class OfflineData(context: Context) {
     private val trending = Cached { Trending.load(app) }
     private val govGuide = Cached { GovGuide.load(app) }
     private val websites = Cached { Websites.load(app) }
+    private val phrases = Cached { Phrases.load(app) }
 
     suspend fun hotlines(): List<Hotlines.Entry> = hotlines.get()
     suspend fun holidays(): HolidayFile = holidays.get()
@@ -39,6 +40,7 @@ class OfflineData(context: Context) {
     suspend fun trending(): Trending.Data = trending.get()
     suspend fun govGuide(): GovGuide.Data = govGuide.get()
     suspend fun websites(): List<Websites.Site> = websites.get()
+    suspend fun phrases(): List<Phrases.Category> = phrases.get()
 
     /**
      * Reads the data the first pages show (hotlines, holidays, guides, the

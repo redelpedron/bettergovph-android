@@ -100,6 +100,12 @@
     <string name="data_attribution">Data from BetterGov.PH, shared under CC BY-NC-ND 4.0.</string>
     <string name="travel_check">Visa check</string>
     <string name="travel_types">Visa types</string>
+    <string name="travel_phrases">Essential phrases</string>
+    <string name="phrases_lede">Greetings, directions, food, emergencies — written in Tagalog and Bisaya alongside your language of choice.</string>
+    <string name="phrases_language">Foreign language</string>
+    <string name="phrases_all">All topics</string>
+    <string name="phrases_tagalog">Tagalog</string>
+    <string name="phrases_bisaya">Bisaya</string>
     <string name="travel_search">Your nationality</string>
     <string name="travel_count">%1$d countries</string>
     <string name="travel_free">Visa-free</string>
