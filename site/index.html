@@ -39,6 +39,11 @@
   .meta a { color: #fff; }
   .emblem { justify-self: center; width: min(260px, 70%); filter: drop-shadow(0 12px 30px rgba(0,0,0,.25)); }
   section { padding: 48px 0; }
+  .shots { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; margin-top: 20px; }
+  .shots figure { flex: 0 0 220px; margin: 0; scroll-snap-align: start; }
+  .shots img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(12,27,51,.12); display: block; }
+  .shots figcaption { font-size: 13px; color: var(--muted, #2B3A55); margin-top: 8px; line-height: 1.4; }
+  .credit { font-size: 12px; color: #5F6B82; margin-top: 4px; }
   section.alt { background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .eyebrow { font: 700 12px Figtree, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-bottom: 8px; }
   .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
@@ -64,6 +69,7 @@
     <span class="lite">LITE</span>
     <nav>
       <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
       <a href="#install">Install</a>
       <a href="https://github.com/redelpedron/bettergovph-android">GitHub</a>
     </nav>
@@ -97,6 +103,21 @@
         <div class="card"><h3>Holidays, travel and visa <span class="tag">offline</span></h3><p>Public holidays, visa rules by nationality and visa types.</p></div>
         <div class="card"><h3>News and more</h3><p>Government news, the Philippines pages, transparency portals, exchange rates and weather.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <div class="eyebrow">Screenshots</div>
+      <div class="shots">
+        <figure><img src="assets/screenshots/home.webp" width="540" height="1140" loading="lazy" alt="Home screen with a search box, popular service categories on the blue band, and the most requested passport guide"><figcaption>Home: search, popular services and the most requested guides.</figcaption></figure>
+        <figure><img src="assets/screenshots/hotlines.webp" width="540" height="1140" loading="lazy" alt="Hotlines screen listing the national emergency hotline 911 and NDRRMC numbers with call buttons"><figcaption>Hotlines: emergency and agency numbers, offline.</figcaption></figure>
+        <figure><img src="assets/screenshots/government.webp" width="540" height="1140" loading="lazy" alt="Office of the President page with its address, phone and website, and the official portrait of the President"><figcaption>Government: offices with addresses, numbers and officials.</figcaption></figure>
+        <figure><img src="assets/screenshots/projects.webp" width="540" height="1140" loading="lazy" alt="Flood control projects screen with filters, totals of 9,855 projects and ₱547.6B, and a list of projects"><figcaption>Flood control projects: filters, totals and contractors.</figcaption></figure>
+        <figure><img src="assets/screenshots/peoples-budget.webp" width="540" height="1140" loading="lazy" alt="People's Budget list of inserted, increased and decreased projects, with amounts in red"><figcaption>People's Budget: the "We are not ignorant" list of budget changes.</figcaption></figure>
+        <figure><img src="assets/screenshots/home-dark.webp" width="540" height="1140" loading="lazy" alt="Home screen in the dark theme"><figcaption>Dark theme: the same blue band on a deep navy page.</figcaption></figure>
+      </div>
+      <p class="credit">The President's portrait is the official portrait from the Office of the President (public domain, via Wikimedia Commons).</p>
     </div>
   </section>
 

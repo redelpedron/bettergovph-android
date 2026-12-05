@@ -9,6 +9,23 @@ About are in the top-right menu.
 A community app, not an official BetterGov.ph app. The BetterGov.ph name and
 logos belong to BetterGov.ph; see [NOTICE.md](NOTICE.md).
 
+## Screenshots
+
+<p>
+  <img src="site/assets/screenshots/home.webp" width="200" alt="Home screen with a search box, popular service categories on the blue band, and the most requested passport guide" title="Home">
+  <img src="site/assets/screenshots/hotlines.webp" width="200" alt="Hotlines screen listing the national emergency hotline 911 and NDRRMC numbers with call buttons" title="Hotlines">
+  <img src="site/assets/screenshots/government.webp" width="200" alt="Office of the President page with its address, phone and website, and the official portrait of the President" title="Government">
+</p>
+
+<p>
+  <img src="site/assets/screenshots/projects.webp" width="200" alt="Flood control projects screen with filters, totals of 9,855 projects and ₱547.6B, and a list of projects" title="Projects">
+  <img src="site/assets/screenshots/peoples-budget.webp" width="200" alt="People's Budget list of inserted, increased and decreased projects, with amounts in red" title="People's Budget">
+  <img src="site/assets/screenshots/home-dark.webp" width="200" alt="Home screen in the dark theme" title="Dark theme">
+</p>
+
+Home, Hotlines, Government (Office of the President), flood control Projects,
+People's Budget and Home in the dark theme. The President's portrait is the official portrait from the Office of the President (public domain, via Wikimedia Commons).
+
 ## Stack
 
 | | Version |

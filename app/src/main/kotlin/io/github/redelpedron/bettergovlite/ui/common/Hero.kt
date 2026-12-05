@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.heading
@@ -57,6 +58,16 @@ import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
 
 /** True inside a [HeroBand]: [SearchField] and [Pill] switch to their on-blue look. */
 val LocalOnHero = staticCompositionLocalOf { false }
+
+/**
+ * Search boxes on the band: white in Light, as on bettergov.ph; in Dark a
+ * raised navy with a light edge, so the box stands out from the band.
+ */
+val HeroFieldColor: Color @Composable get() = if (LocalEd.current.isDark) LocalEd.current.paper3 else MaterialTheme.colorScheme.surface
+
+@Composable
+fun Modifier.heroFieldEdge(shape: androidx.compose.ui.graphics.Shape): Modifier =
+    if (LocalEd.current.isDark) border(1.dp, Color.White.copy(alpha = 0.28f), shape) else this
 
 /** Translucent white for cards and pills on the blue band. */
 val HeroGlass = Color.White.copy(alpha = 0.10f)
@@ -143,8 +154,8 @@ fun HeroSearchButton(text: String, onClick: () -> Unit, modifier: Modifier = Mod
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        color = HeroFieldColor,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).heroFieldEdge(MaterialTheme.shapes.small),
     ) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -1,5 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.home
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -279,14 +281,15 @@ private fun Hero(nav: HomeNav) {
             Text(stringResource(R.string.home_popular), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(2.dp))
             popular.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Same height across the row, so a two-line name doesn't make its neighbour short.
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { p ->
                         Surface(
                             onClick = { nav.services(p.category) },
                             shape = MaterialTheme.shapes.medium,
                             color = HeroGlass,
                             contentColor = Color.White,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         ) {
                             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(
@@ -294,7 +297,7 @@ private fun Hero(nav: HomeNav) {
                                     contentAlignment = Alignment.Center,
                                 ) { Icon(painterResource(p.icon), null, Modifier.size(18.dp)) }
                                 Spacer(Modifier.width(8.dp))
-                                Text(stringResource(p.label), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(p.label), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

@@ -101,15 +101,17 @@ fun AppHeader(
  */
 @Composable
 fun LiteBadge(scale: Float = 1f) {
+    val dark = LocalEd.current.isDark
     Text(
         stringResource(R.string.lite_suffix).uppercase(),
         // Read as part of the name beside it (the wordmark's or AppName's label), not on its own.
         modifier = Modifier
             .clearAndSetSemantics {}
             .background(EdNavyTint, RoundedCornerShape((3 * scale).dp))
-            .border(1.dp, EdNavy.copy(alpha = 0.35f), RoundedCornerShape((3 * scale).dp))
+            .border(1.dp, EdNavy.copy(alpha = if (dark) 0.7f else 0.35f), RoundedCornerShape((3 * scale).dp))
             .padding(horizontal = (5 * scale).dp, vertical = (1 * scale).dp),
-        color = EdNavy,
+        // Dark: pale capitals on the deep tag, for more contrast than blue on navy.
+        color = if (dark) LocalEd.current.navyInk else EdNavy,
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = (9 * scale).sp,

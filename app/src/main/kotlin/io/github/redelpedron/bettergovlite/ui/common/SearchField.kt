@@ -78,8 +78,9 @@ fun SearchField(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = if (onHero) 48.dp else 44.dp)
+                    .then(if (onHero) Modifier.heroFieldEdge(MaterialTheme.shapes.small) else Modifier)
                     .background(
-                        if (onHero) colors.surface else colors.surfaceContainerHigh,
+                        if (onHero) HeroFieldColor else colors.surfaceContainerHigh,
                         if (onHero) MaterialTheme.shapes.small else MaterialTheme.shapes.medium,
                     )
                     .padding(horizontal = 12.dp),
