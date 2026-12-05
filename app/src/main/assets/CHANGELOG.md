@@ -6,6 +6,7 @@ the section as the GitHub release notes, and the app shows it once as
 
 ## 1.4.0
 
+- **Charts**, from the menu and Home: the enacted national budget year by year, the 2027 proposal's biggest increases and cuts by department, and its largest departments. Drawn in the app from People's Budget data, credited under each chart; tap a year to read its amount, and TalkBack reads every value.
 - **More from BetterGov**: other BetterGov.ph sites in one list, from Home, the menu and Transparency. It has the visualizations (multi-purpose buildings, roads and bridges, farm-to-market roads, flood control, connectivity, PhilGEPS) and the dynasty tracker. Each opens on the site in an in-app browser tab.
 - Dark theme: search boxes on the blue band stand out with a lighter navy and a light edge, and the LITE badge is easier to read.
 - Home: long names like "Citizenship and ID" wrap instead of being cut off.

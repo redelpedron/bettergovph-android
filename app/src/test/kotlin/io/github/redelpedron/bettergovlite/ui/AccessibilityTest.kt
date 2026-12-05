@@ -35,6 +35,9 @@ import io.github.redelpedron.bettergovlite.ui.theme.BetterGovLiteTheme
 import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
 import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
 import io.github.redelpedron.bettergovlite.ui.more.MoreScreen
+import io.github.redelpedron.bettergovlite.ui.charts.ChartsContent
+import io.github.redelpedron.bettergovlite.ui.common.UiState
+import io.github.redelpedron.bettergovlite.data.Budget
 import io.github.redelpedron.bettergovlite.R
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -129,4 +132,20 @@ class AccessibilityTest {
     @Test fun philippines() = check(ThemeMode.Dark, waitFor = loaded) { Page("The Philippines") { PhilippinesScreen() } }
     @Test fun moreFromBetterGov() = check(ThemeMode.Dark) { Page("More from BetterGov") { MoreScreen() } }
     @Test fun transparency() = check(ThemeMode.Light, fontScale = 1f) { Page("Transparency") { TransparencyScreen() } }
+
+    // Charts need the network, so they render here from fixed People's Budget rows.
+    private val gaa = UiState.Success((2020..2026).map { Budget.GaaYearTotal(it, 1000, 4_100_000_000_000L + it * 10_000_000_000L) })
+    private val nep = UiState.Success(
+        Budget.NepOverview(
+            national = Budget.NepRow(description = "National", amount = 6_793_000_000_000L),
+            departments = listOf(
+                Budget.NepRow(id = "a", description = "Department of Education", amount = 1_000_000_000_000L, baseAmount = 900_000_000_000L, delta = 100_000_000_000L),
+                Budget.NepRow(id = "b", description = "Department of Public Works and Highways", amount = 800_000_000_000L, baseAmount = 1_000_000_000_000L, delta = -200_000_000_000L),
+                Budget.NepRow(id = "c", description = "Department of Health", amount = 300_000_000_000L, baseAmount = 280_000_000_000L, delta = 20_000_000_000L),
+            ),
+        ),
+    )
+
+    @Test fun chartsLight() = check(ThemeMode.Light) { Page("Charts") { ChartsContent(gaa, nep, {}, {}, {}, {}) } }
+    @Test fun chartsDark() = check(ThemeMode.Dark) { Page("Charts") { ChartsContent(gaa, UiState.Loading, {}, {}, {}, {}) } }
 }

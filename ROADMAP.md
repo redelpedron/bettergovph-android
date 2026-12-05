@@ -15,7 +15,11 @@ How items are ranked:
 
 | # | Idea | Status | Blocked on |
 |---|------|--------|-----------|
-| 1 | Native charts for the visualizations (flood control, multi-purpose buildings, farm-to-market roads) | Linked from More from BetterGov | Permission from the open-data-visualization maintainers (the repo has no license) |
+| 1 | Native charts of the visualizations' own data (multi-purpose buildings, farm-to-market roads, roads and bridges) | Linked from More from BetterGov | A license or permission from the open-data-visualization maintainers (the repo has no license) |
+
+**License watch:** if open-data-visualization adopts a license, revisit and
+align the app's licensing and attributions with it, then chart its data
+natively under those terms. The app's own code stays MIT either way.
 
 ## Later
 
@@ -34,6 +38,10 @@ How items are ranked:
 
 ## Done
 
+- Charts (menu and Home): enacted budget by year, the 2027 proposal's biggest
+  changes and largest departments, from People's Budget (CC BY 4.0, credited);
+  flood control charts stay in the Projects tab. Nothing is copied from
+  open-data-visualization.
 - Screenshots taken by CI from the real app: the Screenshots workflow (Actions tab), publish to update the gallery.
 - Tests on the current Compose test APIs; app and test code compile without warnings.
 - Dynasties (dynasties.bettergov.ph) as a link in More from BetterGov.
