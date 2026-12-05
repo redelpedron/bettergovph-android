@@ -4,13 +4,18 @@ Each release's notes are its section below. The release workflow publishes
 the section as the GitHub release notes, and the app shows it once as
 "What's new" after updating.
 
+## 1.4.0
+
+- **More from BetterGov**: other BetterGov.ph sites in one list, from Home, the menu and Transparency. It has the visualizations (multi-purpose buildings, roads and bridges, farm-to-market roads, flood control, connectivity, PhilGEPS) and the dynasty tracker. Each opens on the site in an in-app browser tab.
+- Dark theme: search boxes on the blue band stand out with a lighter navy and a light edge, and the LITE badge is easier to read.
+- Home: long names like "Citizenship and ID" wrap instead of being cut off.
+
 ## 1.3.1
 
 - **Update check fixed**: when GitHub's API turns the check away (it allows 60 checks an hour per network address, which phones on the same mobile network share), the app now asks the release page instead, so updates are still found. When a check does fail, About says why: no connection, GitHub's limit, or an error.
 - **Accessibility**: text and links meet WCAG AA contrast in light and dark; section titles are headings for TalkBack; small links, filters and the search clear button have full-size touch targets; call buttons say "Call 911" instead of the bare number; strips, search boxes and the header grow with large text instead of cutting it off.
 - **Bigger official photos**: the head of an office shows a large portrait and everyone else a medium one, instead of a small thumbnail.
 - Dialogs use plain labels: Close, Not now, View source.
-- **More from BetterGov**: BetterGov.ph's visualizations (multi-purpose buildings, roads and bridges, farm-to-market roads, flood control, connectivity, PhilGEPS) in one list from Home, the menu and Transparency; each opens on the site in an in-app browser tab.
 
 ## 1.3.0
 

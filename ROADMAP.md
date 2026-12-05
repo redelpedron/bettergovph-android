@@ -16,9 +16,6 @@ How items are ranked:
 | # | Idea | Status | Blocked on |
 |---|------|--------|-----------|
 | 1 | Native charts for the visualizations (flood control, multi-purpose buildings, farm-to-market roads) | Linked from More from BetterGov | Permission from the open-data-visualization maintainers (the repo has no license) |
-| 2 | Dynasties (dynasties.bettergov.ph) as a link in More from BetterGov | Proposed | The maintainer's go-ahead |
-| 3 | Test code on the new Compose test APIs (`junit4.v2` rule) so tests compile without warnings too | Planned | — |
-| 4 | Screenshots taken by CI (for example Roborazzi) so the gallery stays current | Idea | — |
 
 ## Later
 
@@ -34,3 +31,9 @@ How items are ranked:
 - **Maps**: too heavy for a lite app; places are shown as lists.
 - **3D or WebGL charts**: same reason.
 - **WebViews of other sites**: pages open in the browser (Custom Tabs) instead.
+
+## Done
+
+- Screenshots taken by CI from the real app: the Screenshots workflow (Actions tab), publish to update the gallery.
+- Tests on the current Compose test APIs; app and test code compile without warnings.
+- Dynasties (dynasties.bettergov.ph) as a link in More from BetterGov.

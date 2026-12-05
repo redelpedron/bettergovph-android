@@ -1,7 +1,8 @@
 package io.github.redelpedron.bettergovlite.data
 
 /**
- * Other BetterGov.ph sites, listed in the app and opened in the browser.
+ * Other BetterGov.ph sites, listed in the app and opened in the browser:
+ * visualizations.bettergov.ph and dynasties.bettergov.ph.
  *
  * Nothing from these sites is copied into the app: the visualizations repo
  * (github.com/bettergovph/open-data-visualization) has no license, so the
@@ -40,5 +41,15 @@ object MoreSites {
         ),
     )
 
-    val ALL: List<Site> = listOf(VISUALIZATIONS)
+    val DYNASTIES = Site(
+        id = "dynasties",
+        title = "Dynasties",
+        base = "https://dynasties.bettergov.ph",
+        blurb = "BetterGov.ph's tracker of elected officials who share a family name in the same province, from election results 2001 to 2025.",
+        topics = listOf(
+            Topic("Dynasty tracker", "/", "Search officials and see family groups by region, province and town, with each official's election history."),
+        ),
+    )
+
+    val ALL: List<Site> = listOf(VISUALIZATIONS, DYNASTIES)
 }
