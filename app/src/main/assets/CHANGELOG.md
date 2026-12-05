@@ -11,6 +11,7 @@ the section as the GitHub release notes, and the app shows it once as
 - **Faces in the directory**: the President and Vice President show their official portraits from bettergov.ph. Other officials, House members and party-list representatives show a Wikimedia Commons photo when the app finds a sure match, framed on the face so full-body shots still work; otherwise their initials. Tap a photo to see it whole with its author and license.
 - **About**: "Check for updates" is now a pill on the blue band beside the app's name, and shows the check's progress.
 - Section strips right under the blue band now touch it on every page, with no white gap.
+- The app is now called **BetterGov.PH Lite**, with the dot, after the site its data comes from.
 
 ## 1.2.0
 

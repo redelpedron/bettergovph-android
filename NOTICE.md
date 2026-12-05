@@ -87,7 +87,7 @@ OpenWeather, as credited in the app.
 
 ## BetterGov.ph name and logos
 
-The app is named "BetterGovPH lite" and uses the BetterGov.ph emblem (launcher
+The app is named "BetterGov.PH Lite" and uses the BetterGov.ph emblem (launcher
 icon, About screen) and wordmark (top bar), taken unchanged from
 `public/logos/` in [bettergovph/bettergov](https://github.com/bettergovph/bettergov):
 

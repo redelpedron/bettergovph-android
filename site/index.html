@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BetterGovPH lite: Android app for BetterGov.ph public data</title>
+<title>BetterGov.PH Lite: Android app for BetterGov.ph public data</title>
 <meta name="description" content="A lightweight Android app for BetterGov.ph public data: services, hotlines, the government directory and flood control projects, much of it offline.">
 <link rel="icon" href="assets/bettergov-emblem.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0B4FD9">
@@ -18,7 +18,10 @@
   header.top { background: var(--navy); color: #fff; }
   header.top .bar { display: flex; align-items: center; gap: 10px; height: 56px; }
   header.top img { height: 24px; }
-  .badge { font: 700 11px/1 Figtree, sans-serif; letter-spacing: .08em; padding: 4px 6px; border-radius: 4px; background: #fff; color: var(--navy); }
+  /* The LITE badge, as in the app's header: navy capitals on a pale navy tag. Sized in em to sit with any text. */
+  .lite { display: inline-block; vertical-align: .15em; font: 700 max(.5em, 10px)/1.3 Figtree, sans-serif; letter-spacing: .13em;
+          padding: .12em .5em; border-radius: .3em; background: #E8EFFF; color: #0B4FD9; border: 1px solid rgba(11,79,217,.35); }
+  header.top .lite { font-size: 11px; vertical-align: middle; }
   header.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
   header.top nav a { color: #fff; text-decoration: none; opacity: .9; }
   .hero { background: linear-gradient(180deg, var(--navy) 0%, #0A3FB0 100%); color: #fff; padding: 56px 0 64px; }
@@ -56,7 +59,7 @@
 <header class="top">
   <div class="wrap bar">
     <img src="assets/bettergov-wordmark-white.png" alt="BetterGov.ph">
-    <span class="badge">LITE</span>
+    <span class="lite">LITE</span>
     <nav>
       <a href="#features">Features</a>
       <a href="#install">Install</a>
@@ -69,7 +72,7 @@
   <div class="hero">
     <div class="wrap grid">
       <div>
-        <h1>BetterGovPH lite for Android</h1>
+        <h1>BetterGov.PH <span class="lite">LITE</span> for Android</h1>
         <p class="lead">Government services, hotlines, the full government directory and flood control projects from BetterGov.ph, in a small, fast app. Much of it works offline.</p>
         <a class="btn" id="download" href="https://github.com/redelpedron/bettergovph-android/releases/latest/download/BetterGovPH-lite.apk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
@@ -116,7 +119,7 @@
 <footer>
   <div class="wrap">
     <p>Source code: <a href="https://github.com/redelpedron/bettergovph-android">github.com/redelpedron/bettergovph-android</a> · Downloads: <a href="https://github.com/redelpedron/bettergovph-android/releases">GitHub Releases</a></p>
-    <p>BetterGovPH lite is a community app for BetterGov.ph public data. It is not an official BetterGov.ph app.</p>
+    <p>BetterGov.PH <span class="lite">LITE</span> is a community app for BetterGov.ph public data. It is not an official BetterGov.ph app.</p>
     <p>App code: MIT. Data from <a href="https://bettergov.ph">BetterGov.ph</a>, shared under CC BY-NC-ND 4.0. The BetterGov.ph name and logos belong to BetterGov.ph; see <a href="https://github.com/redelpedron/bettergovph-android/blob/main/NOTICE.md">NOTICE</a>.</p>
   </div>
 </footer>

@@ -1,4 +1,4 @@
-# BetterGovPH lite
+# BetterGov.PH Lite
 
 A lightweight, non-commercial Android app for the public data on
 [BetterGov.ph](https://bettergov.ph): browse government services by category,

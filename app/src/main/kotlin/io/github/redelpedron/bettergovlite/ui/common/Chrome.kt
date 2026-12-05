@@ -28,6 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -87,21 +89,35 @@ fun AppHeader(
     }
 }
 
+/**
+ * The LITE badge, the one way "Lite" is written in the app: navy capitals on a
+ * pale navy tag. [scale] sizes it to the text beside it (1 = the header's).
+ */
 @Composable
-private fun LiteBadge() {
+fun LiteBadge(scale: Float = 1f) {
     Text(
         stringResource(R.string.lite_suffix).uppercase(),
         modifier = Modifier
-            .background(EdNavyTint, RoundedCornerShape(3.dp))
-            .border(1.dp, EdNavy.copy(alpha = 0.35f), RoundedCornerShape(3.dp))
-            .padding(horizontal = 5.dp, vertical = 1.dp),
+            .background(EdNavyTint, RoundedCornerShape((3 * scale).dp))
+            .border(1.dp, EdNavy.copy(alpha = 0.35f), RoundedCornerShape((3 * scale).dp))
+            .padding(horizontal = (5 * scale).dp, vertical = (1 * scale).dp),
         color = EdNavy,
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
-        fontSize = 9.sp,
-        lineHeight = 12.sp,
-        letterSpacing = 1.2.sp,
+        fontSize = (9 * scale).sp,
+        lineHeight = (12 * scale).sp,
+        letterSpacing = (1.2 * scale).sp,
+        maxLines = 1,
     )
+}
+
+/** The app's name as shown in text: "BetterGov.PH" then the [LiteBadge]. */
+@Composable
+fun AppName(style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.app_name_site), style = style, color = color, maxLines = 1)
+        LiteBadge(scale = (style.fontSize.value / 16f).coerceIn(1f, 1.6f))
+    }
 }
 
 data class BottomItem(val label: String, @DrawableRes val icon: Int)

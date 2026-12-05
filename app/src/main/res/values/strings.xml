@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BetterGovPH lite</string>
+    <string name="app_name">BetterGov.PH Lite</string>
     <string name="unofficial_tagline">A lightweight community app for BetterGov.ph public data. Not an official BetterGov.ph app.</string>
     <string name="lite_suffix">lite</string>
+    <!-- The name before the LITE badge wherever the app writes its own name. -->
+    <string name="app_name_site" translatable="false">BetterGov.PH</string>
 
     <string name="tab_home">Home</string>
     <string name="tab_services">Services</string>
