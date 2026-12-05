@@ -79,7 +79,7 @@ fun DirectoryScreen(viewModel: QueryViewModel<DirectoryFilter, DirectoryEntry>, 
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(s.data, key = { it.id }) { entry ->
                             EntryRow(entry)
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                         }
                         item { Attribution(source = null) }
                     }
@@ -96,8 +96,8 @@ private fun EntryRow(entry: DirectoryEntry) {
     val context = LocalContext.current
     Column(
         Modifier.fillMaxWidth().clickable { expanded = !expanded }.animateContentSize()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         entry.kind?.let {
             Text(

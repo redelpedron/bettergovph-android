@@ -60,7 +60,7 @@ fun ResultList(results: List<SearchResult>, modifier: Modifier = Modifier) {
     LazyColumn(modifier.fillMaxSize()) {
         items(results, key = { it.id }) { result ->
             ResultRow(result, onClick = { context.openUrl(result.url) })
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
         item { Attribution(source = null) }
     }
@@ -69,8 +69,8 @@ fun ResultList(results: List<SearchResult>, modifier: Modifier = Modifier) {
 @Composable
 private fun ResultRow(result: SearchResult, onClick: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             result.typeLabel?.let { TypeFlag(it) }

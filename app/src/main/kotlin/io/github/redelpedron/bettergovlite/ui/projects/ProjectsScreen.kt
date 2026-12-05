@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,8 +56,8 @@ fun ProjectsScreen(viewModel: QueryViewModel<Unit, FloodProject>, modifier: Modi
                 } else {
                     LazyColumn(
                         Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(s.data, key = { it.id }) { ProjectCard(it) }
                         item {
@@ -73,11 +74,13 @@ fun ProjectsScreen(viewModel: QueryViewModel<Unit, FloodProject>, modifier: Modi
 
 @Composable
 private fun ProjectCard(p: FloodProject) {
-    Card(
+    OutlinedCard(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             listOfNotNull(p.typeOfWork, p.year).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { TypeFlag(it) }
             Text(p.description, style = MaterialTheme.typography.titleMedium)
             p.location?.let {
@@ -89,7 +92,7 @@ private fun ProjectCard(p: FloodProject) {
             p.cost?.let {
                 Text(
                     "₱" + pesos.format(it),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
             }

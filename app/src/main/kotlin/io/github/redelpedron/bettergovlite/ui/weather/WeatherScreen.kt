@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,8 +40,8 @@ fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modif
         is UiState.Failure -> ErrorBox(s.error, viewModel::refresh, modifier)
         is UiState.Success -> LazyColumn(
             modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(s.data, key = { it.city }) { CityCard(it) }
             item { Attribution(stringResource(R.string.weather_source)) }
@@ -51,13 +52,15 @@ fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modif
 @Composable
 private fun CityCard(city: CityWeather) {
     val condition = city.weather.firstOrNull()
-    Card(
+    OutlinedCard(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(city.city, style = MaterialTheme.typography.titleLarge)
+                Text(city.city, style = MaterialTheme.typography.titleMedium)
                 condition?.let {
                     Text(
                         // Compose's Locale.current follows locale changes; java.util's doesn't.
@@ -78,7 +81,7 @@ private fun CityCard(city: CityWeather) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     "${city.main.temp.roundToInt()}°",
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(

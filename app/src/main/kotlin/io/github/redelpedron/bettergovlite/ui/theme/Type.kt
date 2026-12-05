@@ -5,6 +5,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import io.github.redelpedron.bettergovlite.R
 
 // Same faces as bettergov.ph: Figtree for headings, Inter for body copy.
@@ -36,15 +37,15 @@ val AppTypography = Typography(
     displayMedium = base.displayMedium.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold),
     displaySmall = base.displaySmall.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold),
     headlineLarge = base.headlineLarge.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold),
-    headlineMedium = base.headlineMedium.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold),
-    headlineSmall = base.headlineSmall.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold),
-    titleLarge = base.titleLarge.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold),
-    titleMedium = base.titleMedium.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold),
-    titleSmall = base.titleSmall.copy(fontFamily = Figtree, fontWeight = FontWeight.Medium),
-    bodyLarge = base.bodyLarge.copy(fontFamily = Inter),
-    bodyMedium = base.bodyMedium.copy(fontFamily = Inter),
-    bodySmall = base.bodySmall.copy(fontFamily = Inter),
+    headlineMedium = base.headlineMedium.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 30.sp),
+    headlineSmall = base.headlineSmall.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp),
+    titleLarge = base.titleLarge.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp),
+    titleMedium = base.titleMedium.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
+    titleSmall = base.titleSmall.copy(fontFamily = Figtree, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp),
+    bodyLarge = base.bodyLarge.copy(fontFamily = Inter, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.sp),
+    bodyMedium = base.bodyMedium.copy(fontFamily = Inter, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp),
+    bodySmall = base.bodySmall.copy(fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp),
     labelLarge = base.labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
     labelMedium = base.labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
-    labelSmall = base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
+    labelSmall = base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.6.sp),
 )

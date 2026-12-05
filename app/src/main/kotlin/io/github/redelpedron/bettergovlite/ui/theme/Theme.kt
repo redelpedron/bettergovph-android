@@ -4,7 +4,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
@@ -52,9 +55,21 @@ private val DarkColors = darkColorScheme(
     surfaceContainerLow = DarkSurface,
     surfaceContainer = DarkSurfaceHigh,
     surfaceContainerHigh = DarkSurfaceHigh,
+    surfaceContainerHighest = DarkSurfaceHigh,
+    secondaryContainer = DarkPrimaryContainer,
+    onSecondaryContainer = EdNavyTint,
     outline = EdInk4,
     outlineVariant = EdInk2,
     error = DarkRed,
+)
+
+// Small radii keep the UI sharp, like the site's square-ish cards.
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(3.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(14.dp),
 )
 
 /**
@@ -69,6 +84,7 @@ fun BetterGovLiteTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = AppTypography,
+        shapes = AppShapes,
         content = content,
     )
 }

@@ -43,7 +43,7 @@ private fun RateList(data: ForexResponse, modifier: Modifier) {
     LazyColumn(modifier.fillMaxSize()) {
         items(data.rates) { rate ->
             RateRow(rate)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
         item { Attribution(stringResource(R.string.forex_source, data.metadata.source)) }
     }

@@ -1,0 +1,140 @@
+package io.github.redelpedron.bettergovlite.ui.common
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
+import io.github.redelpedron.bettergovlite.ui.theme.Figtree
+
+/**
+ * Slim navy header, 48dp under the status bar. Shows the BetterGov.PH
+ * wordmark with a small LITE badge, or a back arrow and [title] on a minor
+ * screen.
+ */
+@Composable
+fun AppHeader(
+    title: String?,
+    onBack: (() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    Surface(color = EdNavy, contentColor = Color.White) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().height(48.dp).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back))
+                }
+            } else {
+                Spacer(Modifier.width(12.dp))
+            }
+            if (title == null) {
+                Image(
+                    painter = painterResource(R.drawable.bettergov_wordmark_white),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.height(22.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                LiteBadge()
+            } else {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.weight(1f))
+            actions()
+        }
+    }
+}
+
+@Composable
+private fun LiteBadge() {
+    Text(
+        stringResource(R.string.lite_suffix).uppercase(),
+        modifier = Modifier
+            .border(1.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(3.dp))
+            .padding(horizontal = 5.dp, vertical = 1.dp),
+        color = Color.White.copy(alpha = 0.9f),
+        fontFamily = Figtree,
+        fontWeight = FontWeight.Bold,
+        fontSize = 9.sp,
+        lineHeight = 12.sp,
+        letterSpacing = 1.2.sp,
+    )
+}
+
+data class BottomItem(val label: String, @DrawableRes val icon: Int)
+
+/**
+ * Slim 56dp bottom bar: small icon over a small label, the selected item in
+ * the brand color. No pill indicator, one hairline on top.
+ */
+@Composable
+fun AppBottomBar(items: List<BottomItem>, selected: Int, onSelect: (Int) -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Column {
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp)) {
+                items.forEachIndexed { index, item ->
+                    val isSelected = index == selected
+                    val color = if (isSelected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) }),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(painterResource(item.icon), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            item.label,
+                            color = color,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 11.sp,
+                                letterSpacing = 0.2.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

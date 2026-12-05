@@ -67,24 +67,25 @@ private fun CategoryList(
         is UiState.Success -> LazyColumn(modifier.fillMaxSize()) {
             item {
                 Text(
-                    stringResource(R.string.services_title),
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.headlineSmall,
+                    stringResource(R.string.services_title).uppercase(),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             items(s.data, key = { it.name }) { c ->
                 Row(
-                    Modifier.fillMaxWidth().clickable { onPick(c.name) }.padding(horizontal = 16.dp, vertical = 16.dp),
+                    Modifier.fillMaxWidth().clickable { onPick(c.name) }.padding(horizontal = 16.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(c.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(c.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Text(
                         c.count.toString(),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
             item { Attribution(source = null) }
         }
@@ -104,7 +105,7 @@ private fun ServiceList(
         TextButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp)) {
             Text("‹ " + stringResource(R.string.services_all))
         }
-        Text(category, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.headlineSmall)
+        Text(category, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
         SearchField(query, viewModel::onQueryChange, stringResource(R.string.services_filter_hint))
         when (val s = state) {
             UiState.Idle, UiState.Loading -> LoadingBox()
