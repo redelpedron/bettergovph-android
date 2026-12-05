@@ -45,6 +45,13 @@ rendered as written.
 copied unchanged from the same commit. The list of visa-required nationals and
 the India/China durations follow BetterGov.ph's travel page code (MIT).
 
+`app/src/main/assets/bettergov/philippines/about-philippines.json` is
+BetterGov.ph's English text for its Philippines pages
+(`public/locales/en/about-philippines.json`), copied unchanged.
+`philippines.json` next to it holds the regions table, culture lists and
+source links from the same pages' code, exported with no change to their
+content.
+
 Refresh these only by copying (or re-exporting) the newer files unchanged.
 
 News comes live from the public e.gov.ph news feed (ws.e.gov.ph/pub/news),

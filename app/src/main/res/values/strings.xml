@@ -12,6 +12,7 @@
 
     <string name="menu_more">More</string>
     <string name="menu_news">News</string>
+    <string name="menu_philippines">The Philippines</string>
     <string name="menu_holidays">Holidays</string>
     <string name="menu_travel">Travel and visa</string>
     <string name="menu_forex">Exchange rates</string>
@@ -84,4 +85,15 @@
     <string name="news_all">All</string>
     <string name="news_minutes">%1$d min read</string>
     <string name="news_source">From the e.gov.ph public news feed, as shown on bettergov.ph/news. Needs a connection.</string>
+    <string name="ph_about">About</string>
+    <string name="ph_history">History</string>
+    <string name="ph_regions">Regions</string>
+    <string name="ph_culture">Culture</string>
+    <string name="ph_languages">Languages</string>
+    <string name="ph_festivals">Festivals</string>
+    <string name="ph_food">At the table</string>
+    <string name="ph_sources">Cultural references</string>
+    <string name="ph_culture_full">Living arts and more on bettergov.ph</string>
+    <string name="ph_region_meta">Capital %1$s · Population %2$s · Provinces %3$s</string>
+    <string name="ph_offline">From bettergov.ph/philippines. Built into the app, works offline.</string>
 </resources>

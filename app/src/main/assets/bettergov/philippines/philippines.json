@@ -1,0 +1,356 @@
+{
+ "source": "bettergovph/bettergov src/pages/philippines/{regions,culture}/index.tsx, src/data/heritage.ts",
+ "regions": {
+  "Luzon": [
+   {
+    "code": "NCR",
+    "name": "National Capital Region",
+    "cap": "Manila",
+    "pop": "13.5M",
+    "prov": "— (16 cities + Pateros)",
+    "note": "The seat of national government; the most densely populated region in the country.",
+    "slug": "national-capital-region"
+   },
+   {
+    "code": "CAR",
+    "name": "Cordillera Administrative Region",
+    "cap": "Baguio City",
+    "pop": "1.8M",
+    "prov": "6",
+    "note": "Mountainous highlands of northern Luzon; home to the Ifugao, Kalinga, and Ibaloi peoples.",
+    "slug": "cordillera-administrative-region"
+   },
+   {
+    "code": "I",
+    "name": "Ilocos Region",
+    "cap": "San Fernando (La Union)",
+    "pop": "5.3M",
+    "prov": "4",
+    "note": "Spanish-era heritage towns; birthplace of two Philippine presidents.",
+    "slug": "region-i-ilocos-region"
+   },
+   {
+    "code": "II",
+    "name": "Cagayan Valley",
+    "cap": "Tuguegarao",
+    "pop": "3.7M",
+    "prov": "5",
+    "note": "The country's longest river, the Cagayan, runs its length.",
+    "slug": "region-ii-cagayan-valley"
+   },
+   {
+    "code": "III",
+    "name": "Central Luzon",
+    "cap": "San Fernando (Pampanga)",
+    "pop": "13.0M",
+    "prov": "7",
+    "note": "The rice bowl of the Philippines; major industrial and military footprint.",
+    "slug": "region-iii-central-luzon"
+   },
+   {
+    "code": "IV-A",
+    "name": "CALABARZON",
+    "cap": "Calamba",
+    "pop": "16.9M",
+    "prov": "5",
+    "note": "The most populous region; major manufacturing belt south of Metro Manila.",
+    "slug": "region-iva-calabarzon"
+   },
+   {
+    "code": "IV-B",
+    "name": "MIMAROPA",
+    "cap": "Calapan",
+    "pop": "3.3M",
+    "prov": "5",
+    "note": "Island provinces — Mindoro, Marinduque, Romblon, Palawan. Includes the Tubbataha Reefs.",
+    "slug": "mimaropa-region"
+   },
+   {
+    "code": "V",
+    "name": "Bicol Region",
+    "cap": "Legazpi",
+    "pop": "6.1M",
+    "prov": "6",
+    "note": "Home to Mayon Volcano's perfect cone and the world's spiciest coconut cooking.",
+    "slug": "region-v-bicol-region"
+   }
+  ],
+  "Visayas": [
+   {
+    "code": "VI",
+    "name": "Western Visayas",
+    "cap": "Iloilo City",
+    "pop": "8.1M",
+    "prov": "6",
+    "note": "Iloilo, Negros Occidental, Antique, Aklan, Capiz, Guimaras. Sugar and heritage towns.",
+    "slug": "region-vi-western-visayas"
+   },
+   {
+    "code": "VII",
+    "name": "Central Visayas",
+    "cap": "Cebu City",
+    "pop": "8.4M",
+    "prov": "4",
+    "note": "Cebu, Bohol, Negros Oriental, Siquijor. Cebu is the second-biggest urban economy after Manila.",
+    "slug": "region-vii-central-visayas"
+   },
+   {
+    "code": "VIII",
+    "name": "Eastern Visayas",
+    "cap": "Tacloban",
+    "pop": "4.9M",
+    "prov": "6",
+    "note": "Samar, Leyte, Biliran. Site of Typhoon Yolanda (2013), still rebuilding.",
+    "slug": "region-viii-eastern-visayas"
+   },
+   {
+    "code": "NIR",
+    "name": "Negros Island Region",
+    "cap": "Bacolod",
+    "pop": "4.5M",
+    "prov": "2",
+    "note": "Re-established in 2024; unifies Negros Occidental and Oriental. The country’s 18th region."
+   }
+  ],
+  "Mindanao": [
+   {
+    "code": "IX",
+    "name": "Zamboanga Peninsula",
+    "cap": "Pagadian",
+    "pop": "3.9M",
+    "prov": "3",
+    "note": "Chavacano-speaking Zamboanga City; the 'Asia’s Latin City.'",
+    "slug": "region-ix-zamboanga-peninsula"
+   },
+   {
+    "code": "X",
+    "name": "Northern Mindanao",
+    "cap": "Cagayan de Oro",
+    "pop": "5.0M",
+    "prov": "5",
+    "note": "Gateway to Mindanao; Camiguin Island, Dahilayan, and the Maria Cristina Falls.",
+    "slug": "region-x-northern-mindanao"
+   },
+   {
+    "code": "XI",
+    "name": "Davao Region",
+    "cap": "Davao City",
+    "pop": "5.3M",
+    "prov": "5",
+    "note": "Davao is Mindanao’s largest city; home to Mount Apo, the country’s highest peak.",
+    "slug": "region-xi-davao-region"
+   },
+   {
+    "code": "XII",
+    "name": "SOCCSKSARGEN",
+    "cap": "Koronadal",
+    "pop": "4.9M",
+    "prov": "4",
+    "note": "South Cotabato, Cotabato, Sultan Kudarat, Sarangani, Gen. Santos — tuna capital of the Philippines.",
+    "slug": "region-xii-soccsksargen"
+   },
+   {
+    "code": "XIII",
+    "name": "Caraga",
+    "cap": "Butuan",
+    "pop": "2.8M",
+    "prov": "5",
+    "note": "Rivers, rainforests, and the archaeological treasures of Butuan’s balangay boats.",
+    "slug": "region-xiiicaraga"
+   },
+   {
+    "code": "BARMM",
+    "name": "Bangsamoro",
+    "cap": "Cotabato City",
+    "pop": "4.9M",
+    "prov": "5",
+    "note": "The country’s only autonomous region, with a parliamentary government. Established 2019.",
+    "slug": "bangsamoro-autonomous-region-in-muslim-mindanao"
+   }
+  ]
+ },
+ "culture": {
+  "languages": [
+   [
+    "Tagalog",
+    "Metro Manila and much of central and southern Luzon; the principal basis of Filipino."
+   ],
+   [
+    "Cebuano / Binisaya",
+    "Cebu, Bohol, parts of Negros and much of Mindanao."
+   ],
+   [
+    "Ilocano",
+    "Ilocos and communities across northern Luzon and other parts of the country."
+   ],
+   [
+    "Hiligaynon / Ilonggo",
+    "Iloilo, parts of Western Visayas, Negros and Mindanao."
+   ],
+   [
+    "Waray",
+    "Samar and parts of Leyte and Biliran."
+   ],
+   [
+    "Kapampangan",
+    "Pampanga and parts of Tarlac and neighboring provinces."
+   ],
+   [
+    "Bikol languages",
+    "Related languages spoken across the Bicol peninsula and nearby islands."
+   ],
+   [
+    "Chavacano",
+    "Spanish-based creole varieties, including the variety spoken in Zamboanga City."
+   ],
+   [
+    "Maranao / Mëranaw",
+    "The Lake Lanao area and Maranao communities elsewhere."
+   ],
+   [
+    "Tausug",
+    "The Sulu archipelago and communities in other parts of the southern Philippines."
+   ]
+  ],
+  "festivals": [
+   {
+    "name": "Sinulog",
+    "month": "January",
+    "place": "Cebu City",
+    "body": "Devotion to the Santo Niño brings together processions, music and street dancing."
+   },
+   {
+    "name": "Ati-Atihan",
+    "month": "January",
+    "place": "Kalibo, Aklan",
+    "body": "Drumbeats, devotional gatherings and dancing fill the streets during this Santo Niño celebration."
+   },
+   {
+    "name": "Dinagyang",
+    "month": "January",
+    "place": "Iloilo City",
+    "body": "Choreographed dance performances and religious observances are central to the city’s festival."
+   },
+   {
+    "name": "Panagbenga",
+    "month": "February",
+    "place": "Baguio City",
+    "body": "Floral floats and street performances celebrate the city’s flower-growing traditions."
+   },
+   {
+    "name": "Pahiyas",
+    "month": "May",
+    "place": "Lucban, Quezon",
+    "body": "Homes display farm produce and colorful kiping rice wafers in thanksgiving for the harvest."
+   },
+   {
+    "name": "Kadayawan",
+    "month": "August",
+    "place": "Davao City",
+    "body": "A harvest celebration highlighting the cultures of Davao’s Indigenous and Moro communities."
+   }
+  ],
+  "foods": [
+   [
+    "Adobo",
+    "A way of cooking with vinegar, garlic and seasonings. Chicken, pork, seafood and vegetables each have their own variations."
+   ],
+   [
+    "Sinigang",
+    "A sour broth with vegetables and fish, meat or shrimp. Tamarind, guava and other souring ingredients give regional versions their character."
+   ],
+   [
+    "Pancit",
+    "A family of noodle dishes shaped by Chinese-Filipino food traditions, from pancit canton to pancit palabok."
+   ],
+   [
+    "Laing",
+    "Taro leaves cooked in coconut milk, associated with Bicol. The amount of chili varies by cook and household."
+   ],
+   [
+    "Bibingka",
+    "A rice cake traditionally baked in banana-leaf-lined pots, often enjoyed during the Christmas season."
+   ],
+   [
+    "Halo-halo",
+    "Shaved ice and milk with a changing mix of sweet beans, fruit, jellies and other toppings."
+   ]
+  ],
+  "sources": {
+   "languages": {
+    "title": "KWF · Atlas ng mga Wika ng Filipinas",
+    "url": "https://kwf.gov.ph/wp-content/uploads/2017/03/DF2.pdf"
+   },
+   "constitution": {
+    "title": "1987 Constitution · Language and religious freedom",
+    "url": "https://lawphil.net/consti/cons1987.html"
+   },
+   "cebu": {
+    "title": "Department of Tourism · Cebu and Sinulog",
+    "url": "https://philippines.travel/destinations/cebu-city/index"
+   },
+   "davao": {
+    "title": "Department of Tourism · Kadayawan",
+    "url": "https://philippines.travel/activities/kadayawan-festival/index"
+   },
+   "food": {
+    "title": "National Museum · Pagkaing Filipino",
+    "url": "https://www.nationalmuseum.gov.ph/exhibitions/nm-ilocos-regional-museum-complex/pagkaing-filipino/"
+   },
+   "pina": {
+    "title": "UNESCO · Aklan piña handloom weaving",
+    "url": "https://ich.unesco.org/en/RL/aklan-pina-handloom-weaving-01564"
+   },
+   "hudhud": {
+    "title": "UNESCO · Hudhud chants of the Ifugao",
+    "url": "https://ich.unesco.org/en/RL/hudhud-chants-of-the-ifugao-00015"
+   },
+   "darangen": {
+    "title": "UNESCO · Darangen epic of the Maranao",
+    "url": "https://ich.unesco.org/en/RL/darangen-epic-of-the-maranao-people-of-lake-lanao-00159"
+   }
+  }
+ },
+ "historySources": {
+  "archaeology": {
+   "title": "National Museum · Archaeological research",
+   "url": "https://www.nationalmuseum.gov.ph/our-collections/archaeology/archeology-division-history/"
+  },
+  "sourcebook": {
+   "title": "NCCA · Readings in Philippine History (PDF)",
+   "url": "https://ncca.gov.ph/wp-content/uploads/2021/09/PHILIPPINE-HISTORY-SOURCE-BOOK-FINAL-SEP022021.pdf"
+  },
+  "independence": {
+   "title": "NHCP · Proclamation of Philippine independence",
+   "url": "https://philhistoricsites.nhcp.gov.ph/registry_database/site-of-the-proclamation-of-philippine-independence/"
+  },
+  "american": {
+   "title": "U.S. House of Representatives · The Philippines, 1898–1946",
+   "url": "https://history.house.gov/Exhibitions-and-Publications/APA/Historical-Essays/Exclusion-and-Empire/The-Philippines/"
+  },
+  "proclamation1081": {
+   "title": "Proclamation No. 1081 · 1972",
+   "url": "https://lawphil.net/executive/proc/proc1972/proc_1081_1972.html"
+  },
+  "proclamation2045": {
+   "title": "Proclamation No. 2045 · 1981",
+   "url": "https://lawphil.net/executive/proc/proc1981/proc_2045_1981.html"
+  },
+  "recognition": {
+   "title": "Republic Act No. 10368 · Recognition and reparation",
+   "url": "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/52724"
+  },
+  "constitution": {
+   "title": "1987 Constitution",
+   "url": "https://lawphil.net/consti/cons1987.html"
+  },
+  "localGovernment": {
+   "title": "Republic Act No. 7160 · Local Government Code",
+   "url": "https://lawphil.net/statutes/repacts/ra1991/ra_7160_1991.html"
+  },
+  "bangsamoro": {
+   "title": "Republic Act No. 11054 · Bangsamoro Organic Law",
+   "url": "https://lawphil.net/statutes/repacts/ra2018/ra_11054_2018.html"
+  }
+ }
+}
