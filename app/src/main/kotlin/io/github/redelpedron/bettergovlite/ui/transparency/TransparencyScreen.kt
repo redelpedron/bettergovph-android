@@ -35,7 +35,12 @@ private val portals = listOf(
 private const val BUDGET_PORTAL = "https://budget.bettergov.ph"
 
 @Composable
-fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Unit = {}, onMore: () -> Unit = {}) {
+fun TransparencyScreen(
+    modifier: Modifier = Modifier,
+    onPeoplesBudget: () -> Unit = {},
+    onMore: () -> Unit = {},
+    onAudits: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     HeroList(subtitle = stringResource(R.string.transparency_intro), modifier = modifier) {
         item(key = "__section__") { SectionHeader(stringResource(R.string.transparency_portals)) }
@@ -47,6 +52,17 @@ fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Uni
             ) {
                 TextWithIcon(stringResource(R.string.transparency_more), LinkKind.Inside, MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.transparency_more_blurb), style = MaterialTheme.typography.bodyMedium)
+            }
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        // Public audits, native in the app; absent while its site is gone and nothing is kept.
+        if (onAudits != null) item(key = "__audits__") {
+            Column(
+                Modifier.fillMaxWidth().clickable(onClick = onAudits).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                TextWithIcon(stringResource(R.string.menu_audits), LinkKind.Inside, MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.transparency_audits_blurb), style = MaterialTheme.typography.bodyMedium)
             }
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }

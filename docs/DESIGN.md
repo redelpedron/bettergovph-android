@@ -27,6 +27,14 @@ them. The app must never hard-code that they exist.
    reshaped source is rejected and the bundled copy is used
    (`Budget.parseStagesSource`).
 
+Public audits (audits.bettergov.ph) follows the same rules though it is not
+a campaign: its menu, Home and Transparency entries show only while
+`BetterGovApi.auditsAvailability` finds the API or a kept copy; the overview,
+the department list and every opened file are kept (`special`), and the
+national files, which the site serves as plain JSON with its page shell as
+the fallback, pass `unreadableIsGone` so an HTML answer shows the kept copy
+as archived.
+
 To add a campaign: add its URL and parser to `Budget` (or a sibling object),
 an `api.special(...)` loader and an availability check, then put a
 `CampaignStrip` and its screen behind them. Nothing else changes when the

@@ -33,7 +33,7 @@ private val terms = listOf(
         "The app collects no personal data. It has no account, no analytics, no ads and no " +
             "tracking. Your searches, saved items and settings stay on your phone, and uninstalling " +
             "the app removes them. To load data, the app connects only to bettergov.ph and its " +
-            "budget sites, the government news feed bettergov.ph uses (ws.e.gov.ph), Wikidata " +
+            "budget and audit sites, the government news feed bettergov.ph uses (ws.e.gov.ph), Wikidata " +
             "and Wikimedia Commons for officials' photos, and GitHub for updates; like any " +
             "website, they see your network address. Calls, texts and links open in your " +
             "phone's own apps.",
@@ -41,7 +41,8 @@ private val terms = listOf(
     Term(
         "The data and its licenses",
         "Content from BetterGov.PH is licensed CC BY-NC-ND 4.0 and shown unchanged, for " +
-            "non-commercial use. People's Budget data is CC BY 4.0. Each source is credited in " +
+            "non-commercial use. People's Budget data is CC BY 4.0. Public audits shows the Commission " +
+            "on Audit's public reports as compiled by BetterGov.PH. Each source is credited in " +
             "About. The BetterGov.PH Terms of Use cover that content.",
         "BetterGov.PH Terms of Use" to "https://bettergov.ph/terms-of-service",
     ),

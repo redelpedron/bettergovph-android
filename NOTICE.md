@@ -126,3 +126,22 @@ change the amounts.
   reads that file from GitHub at run time so the tracker follows the site.
 - Campaign art: `app/src/main/res/drawable-nodpi/budget_campaign_fist.webp` is
   the site's `public/campaign/fist.webp`, unchanged, credited to BetterGov.PH.
+
+## Public audits (audits.bettergov.ph)
+
+The Public audits screen reads BetterGov.PH's Philippine Public Audits
+project ([bettergovph/audits](https://github.com/bettergovph/audits), code
+MIT). Its figures come from the Commission on Audit's annual financial
+reports, which the project describes as public-domain documents, with PSGC
+codes and census populations from the Philippine Statistics Authority. The
+app credits COA, PSA and BetterGov.PH Public Audits wherever it shows them,
+does not change the amounts, and links each page and source report back to
+the site. No code or files from that repository are copied into the app.
+
+- Local governments: the site's public REST API, `https://audits.bettergov.ph/api/v1`
+  (`/overview`, `/lgus`, `/lgus/{slug}`).
+- National departments: the JSON files the site's own pages read,
+  `https://audits.bettergov.ph/data/nga/departments.json` and
+  `/data/nga/departments/{slug}.json`, as the API does not cover them yet.
+- Opened files are kept on the phone for offline reading, and shown as
+  archived if the site stops serving them.

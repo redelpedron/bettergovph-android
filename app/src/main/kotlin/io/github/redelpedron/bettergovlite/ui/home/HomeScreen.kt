@@ -102,6 +102,10 @@ interface HomeNav {
     fun budget()
     fun more()
     fun charts()
+    fun audits() {}
+
+    /** Public audits shows only while its site answers or a copy is kept (docs/DESIGN.md). */
+    val showAudits: Boolean get() = false
 }
 
 /** What Home shows from the bundled files. */
@@ -368,6 +372,9 @@ private fun Explore(nav: HomeNav) {
         Link(R.string.menu_travel, R.drawable.ic_flight, nav::travel),
         Link(R.string.menu_holidays, R.drawable.ic_event, nav::holidays),
         Link(R.string.menu_budget, R.drawable.ic_money, nav::budget),
+    ) + listOfNotNull(
+        if (nav.showAudits) Link(R.string.menu_audits, R.drawable.ic_fact_check, nav::audits) else null,
+    ) + listOf(
         Link(R.string.menu_transparency, R.drawable.ic_visibility, nav::transparency),
         Link(R.string.menu_charts, R.drawable.ic_chart, nav::charts),
         Link(R.string.menu_more_sites, R.drawable.ic_open_in_new, nav::more),

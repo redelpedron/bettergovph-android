@@ -80,6 +80,14 @@ private val credits = listOf(
         "https://bettergov.ph",
     ),
     Credit(
+        "Public audits",
+        "Audit opinions, findings and financial statements of local governments and national " +
+            "departments come from the Commission on Audit's annual financial reports, with " +
+            "Philippine Statistics Authority codes and populations, as compiled by BetterGov.PH " +
+            "Public Audits. Amounts are shown as published.",
+        "https://audits.bettergov.ph/sources",
+    ),
+    Credit(
         "CC BY-NC-ND 4.0",
         "License of the BetterGov.PH content shown in this app.",
         "https://creativecommons.org/licenses/by-nc-nd/4.0/",

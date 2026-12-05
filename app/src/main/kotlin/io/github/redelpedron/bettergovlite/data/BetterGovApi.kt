@@ -387,13 +387,69 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
         null
     }
 
+    // --- Public audits (audits.bettergov.ph): COA annual financial reports ---
+
+    /**
+     * Nationwide local government figures, kept for a day: the hub reads
+     * the last copy offline or once the site stops serving it.
+     */
+    suspend fun auditsOverview(force: Boolean = false): Special.Snapshot<Audits.Overview> =
+        special(Audits.API + "/overview", File(cacheDir, "special/audits/overview.json"), if (force) 0 else 24 * HOUR, Audits::parseOverview)
+
+    /** Local governments matching [query] and [type], largest by assets first (by name when searching). */
+    suspend fun auditsLgus(query: String, type: String?, offset: Int, limit: Int = 30): Audits.LguPage = execute(
+        Request.Builder().url(
+            buildString {
+                append(Audits.API).append("/lgus?limit=").append(limit).append("&offset=").append(offset)
+                if (query.isNotBlank()) append("&q=").append(enc(query.trim()))
+                if (type != null) append("&type=").append(enc(type))
+            },
+        ).get().build(),
+        Audits::parseLgus,
+    )
+
+    /** One local government's file for [year] (latest when null), kept per year so an opened one reads offline. */
+    suspend fun auditsLgu(slug: String, year: Int?): Special.Snapshot<Audits.LguDossier> {
+        val safe = slug.filter { it.isLetterOrDigit() || it == '-' }
+        return special(
+            Audits.API + "/lgus/" + enc(slug) + (year?.let { "?year=$it" } ?: ""),
+            File(cacheDir, "special/audits/lgu/$safe-${year ?: "latest"}.json"),
+            12 * HOUR,
+            Audits::parseLgu,
+        )
+    }
+
+    /** National departments with their latest audit figures, kept for a day. */
+    suspend fun auditsDepartments(): Special.Snapshot<List<Audits.Department>> =
+        special(Audits.NGA_DEPARTMENTS, File(cacheDir, "special/audits/nga-departments.json"), 24 * HOUR, unreadableIsGone = true, Audits::parseDepartments)
+
+    /** One department's audit history (up to a few MB), kept after the first open. */
+    suspend fun auditsDepartment(slug: String): Special.Snapshot<Audits.DepartmentFile> {
+        val safe = slug.filter { it.isLetterOrDigit() || it == '-' }
+        return special(Audits.ngaDepartmentUrl(enc(slug)), File(cacheDir, "special/audits/nga/$safe.json"), 24 * HOUR, unreadableIsGone = true, Audits::parseDepartment)
+    }
+
+    /** Whether to show the Public audits entry points: the API answers, or a copy is kept. */
+    suspend fun auditsAvailability(): Special.Availability = probe(Audits.API, File(cacheDir, "special/audits/overview.json"))
+
     /**
      * A time-bound special section's data: [url]'s body, kept in [file].
      * A copy younger than [maxAgeMs] is used as is; otherwise it is fetched
      * again, and the kept copy is returned (as Offline or Archived) when the
-     * fetch fails. Only a failure with nothing kept is thrown.
+     * fetch fails. Only a failure with nothing kept is thrown. With
+     * [unreadableIsGone], a body that no longer decodes also falls back to
+     * the kept copy, marked Archived.
      */
     private suspend fun <T> special(url: String, file: File, maxAgeMs: Long, decode: (String) -> T): Special.Snapshot<T> =
+        special(url, file, maxAgeMs, unreadableIsGone = false, decode)
+
+    private suspend fun <T> special(
+        url: String,
+        file: File,
+        maxAgeMs: Long,
+        unreadableIsGone: Boolean,
+        decode: (String) -> T,
+    ): Special.Snapshot<T> =
         withContext(Dispatchers.IO) {
             val kept = file.takeIf { it.isFile }
             val age = kept?.let { System.currentTimeMillis() - it.lastModified() }
@@ -409,7 +465,15 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
                 if (status != null && copy != null) return@withContext Special.Snapshot(copy, kept.lastModified(), status)
                 throw e
             }
-            val value = decode(text)
+            val value = try {
+                decode(text)
+            } catch (e: Exception) {
+                // A site that serves its page shell for a file it no longer has
+                // answers 200 with HTML: with [unreadableIsGone], keep the last copy as archived.
+                val copy = if (unreadableIsGone) kept?.let { f -> runCatching { decode(f.readText()) }.getOrNull()?.let { it to f.lastModified() } } else null
+                if (copy != null) return@withContext Special.Snapshot(copy.first, copy.second, Special.Status.Archived)
+                throw e
+            }
             file.parentFile?.mkdirs()
             val tmp = File(file.path + ".tmp")
             tmp.writeText(text)

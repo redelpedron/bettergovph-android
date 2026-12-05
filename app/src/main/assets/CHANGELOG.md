@@ -6,6 +6,7 @@ the section as the GitHub release notes, and the app shows it once as
 
 ## 1.4.1
 
+- **Public audits**, from the menu, Home and Transparency: what the Commission on Audit said about each city, municipality and province from 2002 to 2025, and each national department from 1997. Search a town or pick a department to see its audit opinion in plain words, assets, revenue and spending, COA's findings with amounts and report pages, and every year at a glance; tap a year to read it. Opened pages stay readable offline. Data from BetterGov.PH Public Audits (audits.bettergov.ph), credited on every page.
 - **Offline, quietly**: a slim strip under the header says "You're offline. Showing saved info." only while you are offline, and the "Works offline" tags are gone. Built-in pages open without a spinner; exchange rates, weather and news show their last copy with "Updated 2 hours ago"; anything that needs a connection loads by itself when you are back online.
 - More from BetterGov lists the dynasty tracker first, above the longer visualizations list.
 - **About** is about this app: "Report a bug" opens a bug report on the app's GitHub with your app and Android versions filled in, Contact goes to its issues page, About BetterGov.PH links the project's mission, and a new **Terms and privacy** page says in plain words that the app collects no personal data, where its data comes from and under which licenses, and that it comes without warranty.

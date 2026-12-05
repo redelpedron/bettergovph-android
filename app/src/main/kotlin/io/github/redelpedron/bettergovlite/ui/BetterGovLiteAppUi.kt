@@ -84,6 +84,10 @@ import io.github.redelpedron.bettergovlite.ui.weather.WeatherScreen
 import io.github.redelpedron.bettergovlite.update.UpdateDialogs
 import io.github.redelpedron.bettergovlite.update.UpdateViewModel
 import io.github.redelpedron.bettergovlite.data.Special
+import io.github.redelpedron.bettergovlite.data.apiCall
+import io.github.redelpedron.bettergovlite.ui.audits.AuditsScreen
+import io.github.redelpedron.bettergovlite.ui.audits.AuditsViewModel
+import io.github.redelpedron.bettergovlite.ui.common.rememberAvailability
 
 /** The main sections, as on bettergov.ph. */
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -106,6 +110,7 @@ private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int, 
     Philippines(R.string.menu_philippines, R.drawable.ic_flag, 0),
     Travel(R.string.menu_travel, R.drawable.ic_flight, 0),
     Budget(R.string.menu_budget, R.drawable.ic_money, 1),
+    Audits(R.string.menu_audits, R.drawable.ic_fact_check, 1),
     Transparency(R.string.menu_transparency, R.drawable.ic_visibility, 1),
     Charts(R.string.menu_charts, R.drawable.ic_chart, 1),
     More(R.string.menu_more_sites, R.drawable.ic_open_in_new, 1),
@@ -142,6 +147,10 @@ fun BetterGovLiteAppUi(api: BetterGovApi, openAt: OpenAt? = null, onOpened: () -
     fun closeAll() {
         stack.toList().forEach(::drop)
     }
+    // Public audits' entry points follow its site: hidden while it can't be
+    // reached and nothing is kept (docs/DESIGN.md, special sections).
+    val auditsEntry = rememberAvailability("audits") { apiCall { api.auditsAvailability() }.getOrDefault(Special.Availability.Hidden) }
+    val auditsShown = auditsEntry != Special.Availability.Hidden || stack.contains(Extra.Audits)
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var themeDialog by rememberSaveable { mutableStateOf(false) }
     val themePrefs = LocalThemePrefs.current
@@ -212,7 +221,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi, openAt: OpenAt? = null, onOpened: () -
                         Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.menu_more))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        val menu = Extra.entries.filter { it.inMenu }
+                        val menu = Extra.entries.filter { it.inMenu && (it != Extra.Audits || auditsShown) }
                         menu.forEachIndexed { i, e ->
                             if (i > 0 && menu[i - 1].group != e.group) HorizontalDivider()
                             DropdownMenuItem(
@@ -273,7 +282,13 @@ fun BetterGovLiteAppUi(api: BetterGovApi, openAt: OpenAt? = null, onOpened: () -
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
             Extra.Budget -> BudgetScreen(viewModel(key = "budget") { BudgetViewModel(api, offline) }, api, modifier)
-            Extra.Transparency -> TransparencyScreen(modifier, onPeoplesBudget = { open(Extra.Budget) }, onMore = { open(Extra.More) })
+            Extra.Audits -> AuditsScreen(viewModel(key = "audits") { AuditsViewModel(api) }, api, modifier)
+            Extra.Transparency -> TransparencyScreen(
+                modifier,
+                onPeoplesBudget = { open(Extra.Budget) },
+                onMore = { open(Extra.More) },
+                onAudits = if (auditsShown) ({ open(Extra.Audits) }) else null,
+            )
             Extra.Charts -> ChartsScreen(
                 api,
                 gaaTotalsVm,
@@ -328,6 +343,8 @@ fun BetterGovLiteAppUi(api: BetterGovApi, openAt: OpenAt? = null, onOpened: () -
                         override fun budget() { open(Extra.Budget) }
                         override fun more() { open(Extra.More) }
                         override fun charts() { open(Extra.Charts) }
+                        override fun audits() { open(Extra.Audits) }
+                        override val showAudits get() = auditsShown
                     },
                     modifier,
                 )
