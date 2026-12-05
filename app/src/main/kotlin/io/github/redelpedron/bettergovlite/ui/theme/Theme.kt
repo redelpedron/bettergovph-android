@@ -1,8 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
@@ -38,31 +36,6 @@ private val LightColors = lightColorScheme(
     onError = EdPaper,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = EdNavyInk,
-    primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = EdNavyTint,
-    secondary = DarkRed,
-    onSecondary = EdRedInk,
-    tertiary = DarkGold,
-    background = DarkSurface,
-    onBackground = DarkOnSurface,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = DarkSurfaceHigh,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    surfaceContainerLow = DarkSurface,
-    surfaceContainer = DarkSurfaceHigh,
-    surfaceContainerHigh = DarkSurfaceHigh,
-    surfaceContainerHighest = DarkSurfaceHigh,
-    secondaryContainer = DarkPrimaryContainer,
-    onSecondaryContainer = EdNavyTint,
-    outline = EdInk4,
-    outlineVariant = EdInk2,
-    error = DarkRed,
-)
-
 // Small radii keep the UI sharp, like the site's square-ish cards.
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(3.dp),
@@ -77,12 +50,10 @@ private val AppShapes = Shapes(
  * app keeps the site's look on every phone.
  */
 @Composable
-fun BetterGovLiteTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun BetterGovLiteTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        // bettergov.ph has one light scheme and no dark mode; the app follows it.
+        colorScheme = LightColors,
         typography = AppTypography,
         shapes = AppShapes,
         content = content,

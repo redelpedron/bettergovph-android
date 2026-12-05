@@ -18,14 +18,3 @@ val EdNavyTint = Color(0xFFE8EFFF)
 val EdRed = Color(0xFFC8102E)
 val EdRedInk = Color(0xFF8C0A20)
 val EdGold = Color(0xFFB8893A)
-
-// The site has no dark mode. These are lifted from its primary scale
-// (primary-300/800/900) so dark mode stays in the same family.
-val DarkPrimary = Color(0xFF66A3F3)
-val DarkPrimaryContainer = Color(0xFF00295E)
-val DarkSurface = Color(0xFF0A1424)
-val DarkSurfaceHigh = Color(0xFF14233B)
-val DarkOnSurface = Color(0xFFE6ECF5)
-val DarkOnSurfaceVariant = Color(0xFF9FB2CC)
-val DarkRed = Color(0xFFFF8A9B)
-val DarkGold = Color(0xFFE0B66A)

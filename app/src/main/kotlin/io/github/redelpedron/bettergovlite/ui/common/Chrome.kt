@@ -2,6 +2,7 @@ package io.github.redelpedron.bettergovlite.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,13 +35,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.theme.EdInk
 import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
+import io.github.redelpedron.bettergovlite.ui.theme.EdNavyTint
+import io.github.redelpedron.bettergovlite.ui.theme.EdPaper
+import io.github.redelpedron.bettergovlite.ui.theme.EdRule
 import io.github.redelpedron.bettergovlite.ui.theme.Figtree
 
 /**
- * Slim navy header, 48dp under the status bar. Shows the BetterGov.PH
- * wordmark with a small LITE badge, or a back arrow and [title] on a minor
- * screen.
+ * Slim white header with a hairline rule, like bettergov.ph's masthead, 48dp
+ * under the status bar. Shows the BetterGov.PH wordmark with a small LITE
+ * badge, or a back arrow and [title] on a minor screen.
  */
 @Composable
 fun AppHeader(
@@ -49,7 +53,8 @@ fun AppHeader(
     onBack: (() -> Unit)?,
     actions: @Composable RowScope.() -> Unit,
 ) {
-    Surface(color = EdNavy, contentColor = Color.White) {
+    Surface(color = EdPaper, contentColor = EdInk) {
+        Column {
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().height(48.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -63,17 +68,19 @@ fun AppHeader(
             }
             if (title == null) {
                 Image(
-                    painter = painterResource(R.drawable.bettergov_wordmark_white),
+                    painter = painterResource(R.drawable.bettergov_wordmark),
                     contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier.height(22.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 LiteBadge()
             } else {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = EdInk)
             }
             Spacer(Modifier.weight(1f))
             actions()
+        }
+        HorizontalDivider(thickness = 0.5.dp, color = EdRule)
         }
     }
 }
@@ -83,9 +90,10 @@ private fun LiteBadge() {
     Text(
         stringResource(R.string.lite_suffix).uppercase(),
         modifier = Modifier
-            .border(1.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(3.dp))
+            .background(EdNavyTint, RoundedCornerShape(3.dp))
+            .border(1.dp, EdNavy.copy(alpha = 0.35f), RoundedCornerShape(3.dp))
             .padding(horizontal = 5.dp, vertical = 1.dp),
-        color = Color.White.copy(alpha = 0.9f),
+        color = EdNavy,
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 9.sp,

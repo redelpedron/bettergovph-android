@@ -3,5 +3,4 @@
     <!-- BetterGov.ph editorial palette (src/index.css, MIT). -->
     <color name="bg_navy">#FF0B4FD9</color>
     <color name="bg_paper">#FFFFFFFF</color>
-    <color name="bg_ink">#FF0C1B33</color>
 </resources>
