@@ -90,8 +90,8 @@ your backup.
 
 ## 4. Build
 
-Push to `main`, or run the **Android** workflow from the Actions tab
-(**Run workflow**). The run decodes the keystore into the runner's temp folder,
+Run the **Android** workflow from the Actions tab (**Run workflow**), or push
+a `v*` tag; plain pushes only run the tests. The run decodes the keystore into the runner's temp folder,
 signs the APK, prints the certificate with `apksigner verify`, deletes the
 keystore and uploads `BetterGovPH-lite-<version>.apk` as an artifact.
 

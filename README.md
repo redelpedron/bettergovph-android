@@ -62,16 +62,18 @@ Get the latest APK from https://redelpedron.github.io/bettergovph-android/
 
 ## Building
 
-Every push to `main` and every `v*` tag builds a **signed release APK** in
-GitHub Actions (`.github/workflows/android.yml`). Download it from the run's
-**Artifacts** section. Pushing a tag such as `v1.0.0` also publishes a GitHub
-Release with the APK attached, which installed apps offer as an update. See
-[docs/RELEASING.md](docs/RELEASING.md).
+Pushes and pull requests run the unit tests (accessibility checks included)
+and lint only. A **signed release APK** is built by GitHub Actions
+(`.github/workflows/android.yml`) for every `v*` tag, and on demand: run the
+**Android** workflow from the Actions tab (**Run workflow**) and download the
+APK from the run's **Artifacts** section. Pushing a tag such as `v1.0.0` also
+publishes a GitHub Release with the APK attached, which installed apps offer
+as an update. See [docs/RELEASING.md](docs/RELEASING.md).
 
 Before the first release build, add the signing secrets: see
 [docs/SIGNING.md](docs/SIGNING.md).
 
-Pull requests build an unsigned debug APK and never see the signing secrets.
+Pull requests build no APK and never see the signing secrets.
 
 Locally, with Android Studio or the Android SDK installed:
 

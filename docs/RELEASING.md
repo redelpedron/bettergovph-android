@@ -35,3 +35,12 @@ built after. Releases before 1.1.2 used major × 10000 + minor × 100 + patch
 Installed apps check the latest release at launch (at most every 12 hours) and
 from About, download the APK and hand it to Android's installer, which only
 accepts it when it is signed with the same key.
+
+## Test APKs
+
+Pushes to `main` and pull requests run only the unit tests and lint, so they
+make no APK. To try a build before tagging, run the **Android** workflow from
+the Actions tab (**Run workflow**, pick the branch). It builds the signed APK,
+named after the last release plus the commits since (for example
+`BetterGovPH-lite-1.3.1-5-gabc1234.apk`), which installs over the release it
+follows. Download it from the run's **Artifacts**.

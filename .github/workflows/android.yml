@@ -18,6 +18,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Pushes and pull requests only run the unit tests (accessibility
+      # checks included) and lint. APKs are built for v* tags (the signed
+      # release) and when the workflow is run by hand from the Actions tab.
+      BUILD_APK: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,11 +87,11 @@ jobs:
         run: ./gradlew lintDebug
 
       # Signing secrets are not available to pull requests from forks. Without
-      # them the run still builds and uploads a debug APK, so the build is
-      # checked, and warns that no signed release was made.
+      # them an APK run builds and uploads a debug APK instead, and warns that
+      # no signed release was made.
       - name: Decode signing keystore
         id: signing
-        if: github.event_name != 'pull_request'
+        if: env.BUILD_APK == 'true' && github.event_name != 'pull_request'
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
         run: |
@@ -128,11 +133,11 @@ jobs:
           if-no-files-found: error
 
       - name: Build debug APK
-        if: steps.signing.outputs.signed != 'true'
+        if: env.BUILD_APK == 'true' && steps.signing.outputs.signed != 'true'
         run: ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v7
-        if: steps.signing.outputs.signed != 'true'
+        if: env.BUILD_APK == 'true' && steps.signing.outputs.signed != 'true'
         with:
           name: BetterGovPH-lite-debug-apk
           path: app/build/outputs/apk/debug/*.apk
