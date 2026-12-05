@@ -2,6 +2,8 @@ package io.github.redelpedron.bettergovlite.ui.projects
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,6 +34,10 @@ import io.github.redelpedron.bettergovlite.data.SearchHitMapper
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.HeroStat
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
@@ -47,52 +53,45 @@ fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, 
     val state = shown.takeIf { it.name == name }?.state ?: UiState.Loading
     var sort by rememberSaveable { mutableIntStateOf(0) }
 
-    Column(modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, Modifier.padding(horizontal = 4.dp)) { Text("‹ " + stringResource(R.string.projects_tab_contractors)) }
-        Text(name, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleMedium)
-        when (val s = state) {
-            UiState.Idle, UiState.Loading -> LoadingBox()
-            is UiState.Failure -> ErrorBox(s.error, vm::retry)
-            is UiState.Success -> {
-                val d = s.data
-                val total = remember(d) { d.projects.sumOf { it.cost ?: 0.0 } }
-                val sorted = remember(d, sort) {
-                    when (Sort.entries[sort]) {
-                        Sort.Cost -> d.projects.sortedByDescending { it.cost ?: 0.0 }
-                        Sort.Year -> d.projects.sortedByDescending { it.year.orEmpty() }
-                        Sort.Name -> d.projects.sortedBy { it.description.lowercase() }
-                    }
+    val loaded = (state as? UiState.Success)?.data
+    val total = remember(loaded) { loaded?.projects?.sumOf { it.cost ?: 0.0 } ?: 0.0 }
+    val sorted = remember(loaded, sort) {
+        val list = loaded?.projects.orEmpty()
+        when (Sort.entries[sort]) {
+            Sort.Cost -> list.sortedByDescending { it.cost ?: 0.0 }
+            Sort.Year -> list.sortedByDescending { it.year.orEmpty() }
+            Sort.Name -> list.sortedBy { it.description.lowercase() }
+        }
+    }
+    HeroList(
+        name,
+        modifier = modifier,
+        spacing = 8.dp,
+        hero = {
+            Pill("‹ " + stringResource(R.string.projects_tab_contractors), onClick = onBack)
+            if (loaded != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HeroStat(loaded.projects.size.toString(), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))
+                    HeroStat(pesosShort(total), stringResource(R.string.projects_stat_cost), Modifier.weight(1f))
                 }
-                LazyColumn(
-                    Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    item {
-                        Text(
-                            stringResource(R.string.projects_contractor_totals, d.projects.size, pesos(total)),
-                            Modifier.padding(horizontal = 4.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    d.profile?.takeIf { it.fields.isNotEmpty() || it.groups.isNotEmpty() }?.let { p ->
-                        item { Column(Modifier.padding(horizontal = 4.dp)) { DirItemBody(p) } }
-                    }
-                    item {
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Sort.entries.forEachIndexed { i, o ->
-                                FilterChip(sort == i, { sort = i }, label = { Text(stringResource(o.label)) })
-                            }
-                        }
-                    }
-                    items(sorted, key = { it.id }) { ProjectCard(it) }
-                    item {
-                        TextButton(onClick = {
-                            context.openUrl(SearchHitMapper.SITE + "/flood-control-projects/contractors/" + Flood.slug(name))
-                        }) { Text(stringResource(R.string.projects_open_site)) }
-                        Attribution(stringResource(R.string.projects_source))
-                    }
+                PillRow { Sort.entries.forEachIndexed { i, o -> Pill(stringResource(o.label), sort == i) { sort = i } } }
+            }
+        },
+    ) {
+        when (val s = state) {
+            UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
+            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
+            is UiState.Success -> {
+                s.data.profile?.takeIf { it.fields.isNotEmpty() || it.groups.isNotEmpty() }?.let { p ->
+                    item { Column(Modifier.padding(horizontal = 16.dp)) { DirItemBody(p) } }
+                }
+                items(sorted, key = { it.id }) { Box(Modifier.padding(horizontal = 12.dp)) { ProjectCard(it) } }
+                item {
+                    TextButton(
+                        onClick = { context.openUrl(SearchHitMapper.SITE + "/flood-control-projects/contractors/" + Flood.slug(name)) },
+                        Modifier.padding(horizontal = 4.dp),
+                    ) { Text(stringResource(R.string.projects_open_site)) }
+                    Attribution(stringResource(R.string.projects_source))
                 }
             }
         }

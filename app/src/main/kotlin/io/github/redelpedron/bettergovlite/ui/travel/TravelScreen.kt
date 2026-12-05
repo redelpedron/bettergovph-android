@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +35,7 @@ import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
@@ -46,92 +47,95 @@ fun TravelScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun TravelContent(data: Visa.Data, modifier: Modifier) {
+    val context = LocalContext.current
     var showTypes by rememberSaveable { mutableStateOf(false) }
+    // The visa check's search sits on the band with the tabs.
+    var query by rememberSaveable { mutableStateOf("") }
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val shown = remember(query) { Visa.filter(data.countries, query) }
 
-    Column(modifier.fillMaxSize()) {
-        // The visa check's search sits on the band with the tabs.
-        var query by rememberSaveable { mutableStateOf("") }
-        HeroBand(subtitle = stringResource(R.string.travel_hero_subtitle)) {
+    HeroList(
+        subtitle = stringResource(R.string.travel_hero_subtitle),
+        modifier = modifier,
+        hero = {
             PillRow {
                 Pill(stringResource(R.string.travel_check), !showTypes) { showTypes = false }
                 Pill(stringResource(R.string.travel_types), showTypes) { showTypes = true }
             }
             if (!showTypes) SearchField(query, { query = it }, stringResource(R.string.travel_search))
-        }
-        if (showTypes) VisaTypes(data) else VisaCheck(data, query)
-    }
-}
-
-@Composable
-private fun VisaCheck(data: Visa.Data, query: String) {
-    val context = LocalContext.current
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
-    val shown = remember(query) { Visa.filter(data.countries, query) }
-
-    Column {
-        LazyColumn(Modifier.fillMaxSize()) {
-            item {
-                Text(
-                    stringResource(R.string.travel_count, shown.size),
-                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            items(shown, key = { it.name }) { c ->
-                val expanded = open == c.name
-                Column(
-                    Modifier.fillMaxWidth().clickable { open = if (expanded) null else c.name }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(c.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                        StatusBadge(c)
-                    }
-                    if (expanded) {
-                        if (c.policy != null) {
-                            DirItemBody(c.policy, depth = 1)
-                        } else {
-                            Text(data.requiredNote, style = MaterialTheme.typography.bodyMedium)
-                            data.requiredUrl?.let { url ->
-                                TextButton(onClick = { context.openUrl(url) }) { Text(stringResource(R.string.travel_required_link)) }
-                            }
-                        }
-                    }
-                }
-                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-            }
-            item {
-                Text(
-                    stringResource(R.string.travel_not_listed),
-                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                SectionLabel(stringResource(R.string.travel_policies))
-            }
-            items(data.policies, key = { "policy-" + it.title }) { p -> ItemCard(p) }
-            item { Footer(data.disclaimer, data.policySource, data.policyUpdated) }
+        },
+    ) {
+        if (showTypes) {
+            visaTypes(data)
+        } else {
+            visaCheck(data, shown, open, onToggle = { name -> open = if (open == name) null else name }) { context.openUrl(it) }
         }
     }
 }
 
-@Composable
-private fun VisaTypes(data: Visa.Data) {
-    LazyColumn(Modifier.fillMaxSize()) {
-        data.categories.forEach { cat ->
-            item(key = "cat-" + cat.name) {
-                SectionLabel(cat.name)
-                cat.description?.let {
-                    Text(it, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun LazyListScope.visaCheck(
+    data: Visa.Data,
+    shown: List<Visa.Country>,
+    open: String?,
+    onToggle: (String) -> Unit,
+    openUrl: (String) -> Unit,
+) {
+    item {
+        Text(
+            stringResource(R.string.travel_count, shown.size),
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    items(shown, key = { it.name }) { c ->
+        val expanded = open == c.name
+        Column(
+            Modifier.fillMaxWidth().clickable { onToggle(c.name) }.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(c.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                StatusBadge(c)
+            }
+            if (expanded) {
+                if (c.policy != null) {
+                    DirItemBody(c.policy, depth = 1)
+                } else {
+                    Text(data.requiredNote, style = MaterialTheme.typography.bodyMedium)
+                    data.requiredUrl?.let { url ->
+                        TextButton(onClick = { openUrl(url) }) { Text(stringResource(R.string.travel_required_link)) }
+                    }
                 }
             }
-            items(cat.types, key = { cat.name + "/" + it.title }) { ItemCard(it, collapsed = true) }
         }
-        item { Footer(null, data.typesSource, data.typesUpdated) }
+        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
     }
+    item {
+        Text(
+            stringResource(R.string.travel_not_listed),
+            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SectionLabel(stringResource(R.string.travel_policies))
+    }
+    items(data.policies, key = { "policy-" + it.title }) { p -> ItemCard(p) }
+    item { Footer(data.disclaimer, data.policySource, data.policyUpdated) }
+}
+
+private fun LazyListScope.visaTypes(data: Visa.Data) {
+    data.categories.forEach { cat ->
+        item(key = "cat-" + cat.name) {
+            SectionLabel(cat.name)
+            cat.description?.let {
+                Text(it, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        items(cat.types, key = { cat.name + "/" + it.title }) { ItemCard(it, collapsed = true) }
+    }
+    item { Footer(null, data.typesSource, data.typesUpdated) }
 }
 
 /** A titled item; [collapsed] items show their body only after a tap. */

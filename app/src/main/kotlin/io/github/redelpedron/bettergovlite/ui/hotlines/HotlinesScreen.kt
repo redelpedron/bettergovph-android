@@ -35,7 +35,7 @@ import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.GlassCard
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
@@ -64,8 +64,11 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
                 e.hotline.numbers.any { it.contains(q) })
     }
 
-    Column(modifier.fillMaxSize()) {
-        HeroBand(stringResource(R.string.tab_hotlines), stringResource(R.string.hotlines_hero_subtitle)) {
+    HeroList(
+        stringResource(R.string.tab_hotlines),
+        stringResource(R.string.hotlines_hero_subtitle),
+        modifier,
+        hero = {
             GlassCard(Modifier.fillMaxWidth(), onClick = { context.openUrl("tel:911") }) {
                 Text(stringResource(R.string.hotlines_hero_911), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.hotlines_hero_911_note), style = MaterialTheme.typography.bodySmall)
@@ -75,20 +78,16 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
                 Pill(stringResource(R.string.hotlines_all), group == null) { group = null }
                 Hotlines.Group.entries.forEach { g -> Pill(g.label, g == group) { group = g } }
             }
+        },
+    ) {
+        if (shown.isEmpty()) item { Hint(stringResource(R.string.search_no_results, q)) }
+        items(shown, key = { it.group.name + it.hotline.name }) { e ->
+            HotlineRow(e) { context.openUrl(it) }
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
-        if (shown.isEmpty()) {
-            Hint(stringResource(R.string.search_no_results, q))
-        } else {
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(shown, key = { it.group.name + it.hotline.name }) { e ->
-                    HotlineRow(e) { context.openUrl(it) }
-                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                }
-                item {
-                    Hint(stringResource(R.string.hotlines_offline_note, Hotlines.SNAPSHOT))
-                    Attribution(source = null)
-                }
-            }
+        item {
+            Hint(stringResource(R.string.hotlines_offline_note, Hotlines.SNAPSHOT))
+            Attribution(source = null)
         }
     }
 }

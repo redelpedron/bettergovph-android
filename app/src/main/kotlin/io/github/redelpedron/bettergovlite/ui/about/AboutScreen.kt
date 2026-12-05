@@ -3,12 +3,11 @@ package io.github.redelpedron.bettergovlite.ui.about
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,7 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.ui.common.GlassCard
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
 private data class Credit(val title: String, val body: String, val url: String)
@@ -89,11 +88,11 @@ private val credits = listOf(
 @Composable
 fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        HeroBand(
-            stringResource(R.string.app_name),
-            stringResource(R.string.unofficial_tagline) + " · v" + BuildConfig.VERSION_NAME,
-        ) {
+    HeroList(
+        stringResource(R.string.app_name),
+        stringResource(R.string.unofficial_tagline) + " · v" + BuildConfig.VERSION_NAME,
+        modifier,
+        hero = {
             GlassCard(Modifier.fillMaxWidth()) {
                 Image(
                     painter = painterResource(R.drawable.bettergov_emblem),
@@ -101,16 +100,15 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
                     modifier = Modifier.size(72.dp).align(Alignment.CenterHorizontally),
                 )
             }
-        }
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            UpdateRow(updates)
-            credits.forEach { credit ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(credit.title, style = MaterialTheme.typography.titleSmall)
-                    Text(credit.body, style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = { context.openUrl(credit.url) }) {
-                        Text(credit.url.removePrefix("https://"))
-                    }
+        },
+    ) {
+        item { Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { UpdateRow(updates) } }
+        items(credits) { credit ->
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(credit.title, style = MaterialTheme.typography.titleSmall)
+                Text(credit.body, style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { context.openUrl(credit.url) }) {
+                    Text(credit.url.removePrefix("https://"))
                 }
             }
         }

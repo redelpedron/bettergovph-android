@@ -17,6 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +79,55 @@ fun HeroBand(
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = HeroSubtitle)
             content()
         }
+    }
+}
+
+/**
+ * A screen: the [HeroBand] as the first row of one scrolling list, then
+ * [content] on white. The band always scrolls away with the page (no screen
+ * pins it), so every screen behaves the same; see docs/DESIGN.md.
+ */
+@Composable
+fun HeroList(
+    title: String? = null,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    spacing: Dp = 0.dp,
+    hero: @Composable ColumnScope.() -> Unit = {},
+    content: LazyListScope.() -> Unit,
+) {
+    LazyColumn(
+        modifier.fillMaxSize(),
+        state = state,
+        contentPadding = PaddingValues(bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+    ) {
+        item(key = "__hero__", contentType = "hero") { HeroBand(title, subtitle, content = hero) }
+        content()
+    }
+}
+
+/**
+ * Loading and failure as list rows under the band, so a page keeps its band
+ * while it waits or fails instead of swapping to a bare spinner.
+ */
+fun LazyListScope.loadingRow() = item(key = "__loading__", contentType = "state") { LoadingBox(Modifier.height(200.dp)) }
+
+fun LazyListScope.errorRow(error: io.github.redelpedron.bettergovlite.data.ApiError, retry: () -> Unit) =
+    item(key = "__error__", contentType = "state") { ErrorBox(error, retry, Modifier.height(260.dp)) }
+
+/** A page's band over its spinner or error while the page itself is not ready yet. */
+@Composable
+fun HeroPending(
+    state: UiState<*>,
+    retry: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    subtitle: String? = null,
+) {
+    HeroList(title, subtitle, modifier) {
+        if (state is UiState.Failure) errorRow(state.error, retry) else loadingRow()
     }
 }
 

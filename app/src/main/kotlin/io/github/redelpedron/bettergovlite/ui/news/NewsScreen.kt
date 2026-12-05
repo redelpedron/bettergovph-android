@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,9 +46,10 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.News
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
+import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
@@ -72,18 +74,22 @@ fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: I
     }
     LaunchedEffect(nearEnd, state.canLoadMore) { if (nearEnd && state.canLoadMore) vm.loadMore() }
 
-    Column(modifier.fillMaxSize()) {
-        HeroBand(subtitle = stringResource(R.string.news_hero_subtitle)) {
+    val error = state.error
+    HeroList(
+        subtitle = stringResource(R.string.news_hero_subtitle),
+        modifier = modifier,
+        state = listState,
+        hero = {
             PillRow {
                 Pill(stringResource(R.string.news_all), state.categoryId == null) { vm.select(null) }
                 News.categories.forEach { c -> Pill(c.label, state.categoryId == c.id) { vm.select(c.id) } }
             }
-        }
-        val error = state.error
+        },
+    ) {
         when {
-            state.items.isEmpty() && error != null -> ErrorBox(error, vm::retry)
-            state.items.isEmpty() -> LoadingBox()
-            else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
+            state.items.isEmpty() && error != null -> item { ErrorBox(error, vm::retry, Modifier.height(240.dp)) }
+            state.items.isEmpty() -> item { LoadingBox(Modifier.height(160.dp)) }
+            else -> {
                 items(state.items, key = { it.id }) { item ->
                     NewsRow(item) { openId = item.id }
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -131,10 +137,9 @@ private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
     // Until the view model switches over, it may still hold the last article.
     val state = open?.takeIf { it.id == id }?.state ?: UiState.Loading
     when (val s = state) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, vm::retryArticle, modifier)
+        UiState.Idle, UiState.Loading, is UiState.Failure -> HeroPending(s, vm::retryArticle, modifier)
         is UiState.Success -> {
-            val item = s.data.item
+            val article = s.data.item
             val minutes = s.data.minutes
             val linkColor = MaterialTheme.colorScheme.primary
             val body = remember(s.data, linkColor) {
@@ -145,23 +150,22 @@ private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
                     linkInteractionListener = { link -> (link as? LinkAnnotation.Url)?.let { context.openUrl(it.url) } },
                 )
             }
-            Column(
-                modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+            HeroList(
+                article.title,
+                meta(article) + if (minutes > 0) "  ·  " + stringResource(R.string.news_minutes, minutes) else "",
+                modifier,
             ) {
-                Text(
-                    meta(item) + if (minutes > 0) "  ·  " + stringResource(R.string.news_minutes, minutes) else "",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(item.title, style = MaterialTheme.typography.titleLarge)
-                Text(body, style = MaterialTheme.typography.bodyLarge)
-                listOfNotNull(item.videoUrl, item.redirectUrl).distinct().forEach { url ->
-                    TextButton(onClick = { context.openUrl(url) }) {
-                        Text(url.removePrefix("https://").removePrefix("http://"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                item {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(body, style = MaterialTheme.typography.bodyLarge)
+                        listOfNotNull(article.videoUrl, article.redirectUrl).distinct().forEach { url ->
+                            TextButton(onClick = { context.openUrl(url) }) {
+                                Text(url.removePrefix("https://").removePrefix("http://"), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        NewsCredit()
                     }
                 }
-                NewsCredit()
             }
         }
     }

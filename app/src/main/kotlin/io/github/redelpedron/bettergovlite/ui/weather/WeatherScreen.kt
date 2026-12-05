@@ -3,12 +3,9 @@ package io.github.redelpedron.bettergovlite.ui.weather
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.OutlinedCard
@@ -25,29 +22,26 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.CityWeather
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
-import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
-import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.intl.Locale
 import kotlin.math.roundToInt
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
 
 @Composable
 fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    when (val s = state) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, viewModel::refresh, modifier)
-        is UiState.Success -> LazyColumn(
-            modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item { HeroBand(subtitle = stringResource(R.string.weather_hero_subtitle)) }
-            items(s.data, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp)) { CityCard(it) } }
-            item { Attribution(stringResource(R.string.weather_source)) }
+    HeroList(subtitle = stringResource(R.string.weather_hero_subtitle), modifier = modifier, spacing = 8.dp) {
+        when (val s = state) {
+            UiState.Idle, UiState.Loading -> loadingRow()
+            is UiState.Failure -> errorRow(s.error, viewModel::refresh)
+            is UiState.Success -> {
+                items(s.data, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp)) { CityCard(it) } }
+                item { Attribution(stringResource(R.string.weather_source)) }
+            }
         }
     }
 }

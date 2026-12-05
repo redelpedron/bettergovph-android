@@ -3,10 +3,8 @@ package io.github.redelpedron.bettergovlite.ui.forex
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -22,44 +20,43 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.ForexRate
 import io.github.redelpedron.bettergovlite.data.ForexResponse
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
-import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
-import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import java.text.NumberFormat
 import java.util.Locale
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
 import io.github.redelpedron.bettergovlite.ui.common.HeroStat
 
 @Composable
 fun ForexScreen(viewModel: LoaderViewModel<ForexResponse>, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    when (val s = state) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, viewModel::refresh, modifier)
-        is UiState.Success -> RateList(s.data, modifier)
-    }
-}
-
-@Composable
-private fun RateList(data: ForexResponse, modifier: Modifier) {
-    LazyColumn(modifier.fillMaxSize()) {
-        item {
-            HeroBand(subtitle = stringResource(R.string.forex_hero_subtitle, data.metadata.source)) {
-                // The most-asked rates as figures on the band.
-                val top = listOf("USD", "EUR", "JPY").mapNotNull { s -> data.rates.firstOrNull { it.symbol == s && it.phpEquivalent != null } }
-                if (top.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        top.forEach { r -> HeroStat("₱" + pesoFormat.format(r.phpEquivalent), "1 ${r.symbol}", Modifier.weight(1f)) }
-                    }
+    val data = (state as? UiState.Success)?.data
+    HeroList(
+        subtitle = data?.let { stringResource(R.string.forex_hero_subtitle, it.metadata.source) },
+        modifier = modifier,
+        hero = {
+            // The most-asked rates as figures on the band.
+            val top = listOf("USD", "EUR", "JPY").mapNotNull { s -> data?.rates?.firstOrNull { it.symbol == s && it.phpEquivalent != null } }
+            if (top.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    top.forEach { r -> HeroStat("₱" + pesoFormat.format(r.phpEquivalent), "1 ${r.symbol}", Modifier.weight(1f)) }
                 }
             }
+        },
+    ) {
+        when (val s = state) {
+            UiState.Idle, UiState.Loading -> loadingRow()
+            is UiState.Failure -> errorRow(s.error, viewModel::refresh)
+            is UiState.Success -> {
+                items(s.data.rates) { rate ->
+                    RateRow(rate)
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                item { Attribution(stringResource(R.string.forex_source, s.data.metadata.source)) }
+            }
         }
-        items(data.rates) { rate ->
-            RateRow(rate)
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        item { Attribution(stringResource(R.string.forex_source, data.metadata.source)) }
     }
 }
 

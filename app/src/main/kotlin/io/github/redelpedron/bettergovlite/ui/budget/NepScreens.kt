@@ -28,12 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Budget
-import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 import io.github.redelpedron.bettergovlite.ui.common.HeroStat
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
-import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.SectionCard
+import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.util.Locale
@@ -46,8 +45,7 @@ private val Down = Color(0xFFB3121F)
 fun NepScreen(vm: LoaderViewModel<Budget.NepOverview>, openDepartment: (String) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     when (val s = vm.state.collectAsStateWithLifecycle().value) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, vm::refresh, modifier)
+        UiState.Idle, UiState.Loading, is UiState.Failure -> HeroPending(s, vm::refresh, modifier, title = stringResource(R.string.nep_title), subtitle = stringResource(R.string.nep_subtitle))
         is UiState.Success -> {
             val o = s.data
             LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -74,8 +72,7 @@ fun NepScreen(vm: LoaderViewModel<Budget.NepOverview>, openDepartment: (String) 
 fun NepDepartmentScreen(vm: LoaderViewModel<Budget.NepDepartment>, id: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     when (val s = vm.state.collectAsStateWithLifecycle().value) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, vm::refresh, modifier)
+        UiState.Idle, UiState.Loading, is UiState.Failure -> HeroPending(s, vm::refresh, modifier, subtitle = stringResource(R.string.nep_department_subtitle))
         is UiState.Success -> {
             val d = s.data
             LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

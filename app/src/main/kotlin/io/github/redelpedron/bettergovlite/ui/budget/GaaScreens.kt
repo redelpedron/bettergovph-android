@@ -46,6 +46,7 @@ import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.SectionCard
+import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.util.Locale
@@ -169,8 +170,7 @@ fun GaaDepartmentScreen(vm: GaaDepartmentViewModel, id: String, modifier: Modifi
     LaunchedEffect(nearEnd, programs.next) { if (nearEnd) vm.loadMore() }
 
     when (val d = detail) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(d.error, vm::loadDetail, modifier)
+        UiState.Idle, UiState.Loading, is UiState.Failure -> HeroPending(d, vm::loadDetail, modifier, subtitle = stringResource(R.string.gaa_department_subtitle))
         is UiState.Success -> {
             val dept = d.data
             LazyColumn(modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

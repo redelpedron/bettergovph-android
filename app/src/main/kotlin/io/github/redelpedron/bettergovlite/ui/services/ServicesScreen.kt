@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,7 +33,7 @@ import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
@@ -40,7 +41,8 @@ import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.rememberOffline
 import io.github.redelpedron.bettergovlite.ui.guides.GuideDetail
 import io.github.redelpedron.bettergovlite.ui.guides.GuideRow
-import io.github.redelpedron.bettergovlite.ui.search.ResultList
+import io.github.redelpedron.bettergovlite.ui.search.queryResults
+import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
 /**
  * Services directory: categories first, then the services in one category,
@@ -79,14 +81,16 @@ private fun CategoryList(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Guides are bundled, so they show even when the service list can't load.
-    LazyColumn(modifier.fillMaxSize()) {
-        item {
-            HeroBand(stringResource(R.string.services_hero_title), stringResource(R.string.services_hero_subtitle)) {
-                // The busiest categories as quick picks, like Home's popular services.
-                val top = (state as? UiState.Success)?.data.orEmpty().sortedByDescending { it.count }.take(6)
-                if (top.isNotEmpty()) PillRow { top.forEach { c -> Pill(c.name) { onPick(c.name) } } }
-            }
-        }
+    HeroList(
+        stringResource(R.string.services_hero_title),
+        stringResource(R.string.services_hero_subtitle),
+        modifier,
+        hero = {
+            // The busiest categories as quick picks, like Home's popular services.
+            val top = (state as? UiState.Success)?.data.orEmpty().sortedByDescending { it.count }.take(6)
+            if (top.isNotEmpty()) PillRow { top.forEach { c -> Pill(c.name) { onPick(c.name) } } }
+        },
+    ) {
         item { SectionLabel(stringResource(R.string.guides_title)) }
         items(guides, key = { "guide-" + it.id }) { g ->
             GuideRow(g) { onGuide(g.id) }
@@ -138,16 +142,15 @@ private fun ServiceList(
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val state by viewModel.results.collectAsStateWithLifecycle()
-    Column(modifier.fillMaxSize()) {
-        HeroBand(category) {
+    val context = LocalContext.current
+    HeroList(
+        category,
+        modifier = modifier,
+        hero = {
             Pill("‹ " + stringResource(R.string.services_all), onClick = onBack)
             SearchField(query, viewModel::onQueryChange, stringResource(R.string.services_filter_hint))
-        }
-        when (val s = state) {
-            UiState.Idle, UiState.Loading -> LoadingBox()
-            is UiState.Failure -> ErrorBox(s.error, onRetry = viewModel::retry)
-            is UiState.Success ->
-                if (s.data.isEmpty()) Hint(stringResource(R.string.search_no_results, query.trim())) else ResultList(s.data)
-        }
+        },
+    ) {
+        queryResults(state, query, viewModel::retry, idlePrompt = null) { context.openUrl(it.url) }
     }
 }

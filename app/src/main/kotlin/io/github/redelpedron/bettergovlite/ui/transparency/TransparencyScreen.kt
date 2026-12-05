@@ -3,10 +3,8 @@ package io.github.redelpedron.bettergovlite.ui.transparency
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 
 private data class Portal(val label: String, val url: String, val blurb: String)
 
@@ -36,8 +34,7 @@ private const val BUDGET_PORTAL = "https://budget.bettergov.ph"
 @Composable
 fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Unit = {}) {
     val context = LocalContext.current
-    LazyColumn(modifier.fillMaxSize()) {
-        item { HeroBand(subtitle = stringResource(R.string.transparency_intro)) }
+    HeroList(subtitle = stringResource(R.string.transparency_intro), modifier = modifier) {
         items(portals, key = { it.url }) { p ->
             Column(
                 Modifier.fillMaxWidth().clickable { if (p.url == BUDGET_PORTAL) onPeoplesBudget() else context.openUrl(p.url) }.padding(horizontal = 16.dp, vertical = 12.dp),

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,14 +32,13 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.OfflineDirectory
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
-import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
-import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
+import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 
 /**
@@ -49,8 +49,7 @@ import io.github.redelpedron.bettergovlite.ui.common.UiState
 fun GovernmentScreen(viewModel: LoaderViewModel<List<OfflineDirectory.Section>>, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when (val s = state) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, viewModel::refresh, modifier)
+        UiState.Idle, UiState.Loading, is UiState.Failure -> HeroPending(s, viewModel::refresh, modifier, title = stringResource(R.string.tab_government), subtitle = stringResource(R.string.government_hero_subtitle))
         is UiState.Success -> Browser(s.data, modifier)
     }
 }
@@ -71,31 +70,27 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
         }
         else -> {
             if (section != null) BackHandler { sectionId = null; query = "" }
-            Column(modifier.fillMaxSize()) {
-                HeroBand(
-                    section?.label ?: stringResource(R.string.tab_government),
-                    if (section == null) stringResource(R.string.government_hero_subtitle) else null,
-                ) {
+            val q = query.trim().lowercase()
+            HeroList(
+                section?.label ?: stringResource(R.string.tab_government),
+                if (section == null) stringResource(R.string.government_hero_subtitle) else null,
+                modifier,
+                hero = {
                     if (section != null) Pill("‹ " + stringResource(R.string.government_all)) { sectionId = null; query = "" }
                     SearchField(query, { query = it }, stringResource(R.string.government_hint))
                     // Branches as quick picks on the band; the full list is below.
                     if (section == null) PillRow { sections.forEach { s -> Pill(s.label) { sectionId = s.id } } }
-                }
-                val q = query.trim().lowercase()
+                },
+            ) {
                 if (section == null && q.isEmpty()) {
-                    SectionList(sections) { sectionId = it }
+                    sectionList(sections) { sectionId = it }
                 } else {
                     val pool = section?.let { listOf(it) } ?: sections
                     val hits = pool.flatMap { s -> s.records.filter { q.isEmpty() || q in it.searchText }.map { s to it } }
-                    if (hits.isEmpty()) {
-                        Hint(stringResource(R.string.search_no_results, query.trim()))
-                    } else {
-                        LazyColumn(Modifier.fillMaxSize()) {
-                            items(hits.take(300), key = { it.second.id }) { (s, r) ->
-                                RecordRow(r, sectionLabel = if (section == null) s.label else null) { recordId = r.id }
-                                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                            }
-                        }
+                    if (hits.isEmpty()) item { Hint(stringResource(R.string.search_no_results, query.trim())) }
+                    items(hits.take(300), key = { it.second.id }) { (s, r) ->
+                        RecordRow(r, sectionLabel = if (section == null) s.label else null) { recordId = r.id }
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -103,14 +98,8 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
     }
 }
 
-@Composable
-private fun BackLink(label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.padding(start = 4.dp)) { Text("‹ $label") }
-}
-
-@Composable
-private fun SectionList(sections: List<OfflineDirectory.Section>, onPick: (String) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize()) {
+private fun LazyListScope.sectionList(sections: List<OfflineDirectory.Section>, onPick: (String) -> Unit) {
+    run {
         items(sections, key = { it.id }) { s ->
             Row(
                 Modifier.fillMaxWidth().clickable { onPick(s.id) }.padding(horizontal = 16.dp, vertical = 13.dp),
@@ -150,15 +139,10 @@ private fun RecordRow(r: OfflineDirectory.Record, sectionLabel: String?, onClick
 
 @Composable
 private fun RecordDetail(r: OfflineDirectory.Record, onBack: () -> Unit, modifier: Modifier) {
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        BackLink(stringResource(R.string.back), onBack)
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            r.subtitle?.let {
-                Text(it.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(r.title, style = MaterialTheme.typography.titleLarge)
-            DirItemBody(r.item)
+    HeroList(r.title, r.subtitle, modifier, hero = { Pill("‹ " + stringResource(R.string.back), onClick = onBack) }) {
+        item {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { DirItemBody(r.item) }
+            Attribution(source = null)
         }
-        Attribution(source = null)
     }
 }

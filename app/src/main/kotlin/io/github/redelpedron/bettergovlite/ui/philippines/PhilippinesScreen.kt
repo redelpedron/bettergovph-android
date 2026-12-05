@@ -30,7 +30,7 @@ import io.github.redelpedron.bettergovlite.data.Philippines
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
@@ -47,19 +47,18 @@ private fun PhilippinesContent(data: Philippines.Data, modifier: Modifier) {
     val context = LocalContext.current
     var page by rememberSaveable { mutableIntStateOf(0) }
 
-    Column(modifier.fillMaxSize()) {
-        HeroBand(subtitle = stringResource(R.string.ph_hero_subtitle)) {
-            PillRow { pages.forEachIndexed { i, label -> Pill(stringResource(label), page == i) { page = i } } }
+    HeroList(
+        subtitle = stringResource(R.string.ph_hero_subtitle),
+        modifier = modifier,
+        hero = { PillRow { pages.forEachIndexed { i, label -> Pill(stringResource(label), page == i) { page = i } } } },
+    ) {
+        when (page) {
+            0 -> about(data)
+            1 -> history(data) { context.openUrl(it) }
+            2 -> regions(data)
+            else -> culture(data) { context.openUrl(it) }
         }
-        LazyColumn(Modifier.fillMaxSize()) {
-            when (page) {
-                0 -> about(data)
-                1 -> history(data) { context.openUrl(it) }
-                2 -> regions(data)
-                else -> culture(data) { context.openUrl(it) }
-            }
-            item(key = "footer") { Attribution(source = stringResource(R.string.ph_offline)) }
-        }
+        item(key = "footer") { Attribution(source = stringResource(R.string.ph_offline)) }
     }
 }
 

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -32,38 +34,45 @@ import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.TypeFlag
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 
 @Composable
 fun SearchScreen(viewModel: QueryViewModel<Unit, SearchResult>, modifier: Modifier = Modifier) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val state by viewModel.results.collectAsStateWithLifecycle()
 
-    Column(modifier.fillMaxSize()) {
-        HeroBand { SearchField(query, viewModel::onQueryChange, stringResource(R.string.search_hint)) }
-        when (val s = state) {
-            UiState.Idle -> Hint(stringResource(R.string.search_empty_prompt))
-            UiState.Loading -> LoadingBox()
-            is UiState.Failure -> ErrorBox(s.error, onRetry = viewModel::retry)
-            is UiState.Success ->
-                if (s.data.isEmpty()) {
-                    Hint(stringResource(R.string.search_no_results, query.trim()))
-                } else {
-                    ResultList(s.data)
-                }
-        }
+    val context = LocalContext.current
+    val prompt = stringResource(R.string.search_empty_prompt)
+    HeroList(modifier = modifier, hero = { SearchField(query, viewModel::onQueryChange, stringResource(R.string.search_hint)) }) {
+        queryResults(state, query, viewModel::retry, prompt) { context.openUrl(it.url) }
     }
 }
 
-@Composable
-fun ResultList(results: List<SearchResult>, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    LazyColumn(modifier.fillMaxSize()) {
-        items(results, key = { it.id }) { result ->
-            ResultRow(result, onClick = { context.openUrl(result.url) })
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        item { Attribution(source = null) }
+/**
+ * A search's results as list rows: a prompt while idle, a spinner, a retry,
+ * "no results", or the rows with the credit line.
+ */
+fun LazyListScope.queryResults(
+    state: UiState<List<SearchResult>>,
+    query: String,
+    retry: () -> Unit,
+    idlePrompt: String?,
+    open: (SearchResult) -> Unit,
+) {
+    when (state) {
+        UiState.Idle -> if (idlePrompt != null) item { Hint(idlePrompt) }
+        UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
+        is UiState.Failure -> item { ErrorBox(state.error, onRetry = retry, modifier = Modifier.height(240.dp)) }
+        is UiState.Success ->
+            if (state.data.isEmpty()) {
+                item { Hint(stringResource(R.string.search_no_results, query.trim())) }
+            } else {
+                items(state.data, key = { it.id }) { result ->
+                    ResultRow(result, onClick = { open(result) })
+                    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                item { Attribution(source = null) }
+            }
     }
 }
 

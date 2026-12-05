@@ -51,7 +51,7 @@ import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
@@ -105,17 +105,6 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
     }
     LaunchedEffect(nearEnd, list) { if (nearEnd) vm.loadMore() }
 
-    HeroBand(stringResource(R.string.projects_hero_title), stringResource(R.string.projects_hero_subtitle)) {
-        tabs()
-        SearchField(query, vm::onQueryChange, stringResource(R.string.projects_hint))
-        PillRow {
-            Flood.Field.entries.forEach { f ->
-                val value = filters.values[f]
-                Pill(value ?: f.label, selected = value != null) { picking = f }
-            }
-            if (filters.active) Pill("✕ " + stringResource(R.string.projects_clear), onClick = vm::clearFilters)
-        }
-    }
     picking?.let { field ->
         OptionPicker(field, vm.lookups.options(field, filters), filters.values[field], onDismiss = { picking = null }) {
             vm.setFilter(field, it)
@@ -123,13 +112,24 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
         }
     }
 
-    LazyColumn(
-        Modifier.fillMaxSize(),
+    HeroList(
+        stringResource(R.string.projects_hero_title),
+        stringResource(R.string.projects_hero_subtitle),
         state = listState,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        spacing = 8.dp,
+        hero = {
+            tabs()
+            SearchField(query, vm::onQueryChange, stringResource(R.string.projects_hint))
+            PillRow {
+                Flood.Field.entries.forEach { f ->
+                    val value = filters.values[f]
+                    Pill(value ?: f.label, selected = value != null) { picking = f }
+                }
+                if (filters.active) Pill("✕ " + stringResource(R.string.projects_clear), onClick = vm::clearFilters)
+            }
+        },
     ) {
-        item(key = "stats") { StatsCard(stats, vm::retry, openContractor) }
+        item(key = "stats") { Inset { StatsCard(stats, vm::retry, openContractor) } }
         when (val s = list) {
             UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
             is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
@@ -140,11 +140,12 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
                     item {
                         Text(
                             stringResource(R.string.projects_count, whole.format(s.data.total)),
+                            Modifier.padding(horizontal = 12.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    items(s.data.items, key = { it.id }) { ProjectCard(it, openContractor) }
+                    items(s.data.items, key = { it.id }) { Inset { ProjectCard(it, openContractor) } }
                     if (s.data.loadingMore) {
                         item {
                             Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
@@ -162,7 +163,7 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
             }
         }
         item {
-            TextButton(onClick = { context.openUrl(SearchHitMapper.SITE + "/flood-control-projects") }) {
+            TextButton(onClick = { context.openUrl(SearchHitMapper.SITE + "/flood-control-projects") }, Modifier.padding(horizontal = 4.dp)) {
                 Text(stringResource(R.string.projects_open_site))
             }
             Attribution(stringResource(R.string.projects_source))
@@ -297,11 +298,14 @@ private fun ContractorList(all: List<Flood.Count>, openContractor: (String) -> U
     var query by rememberSaveable { mutableStateOf("") }
     val sorted = remember(all) { all.sortedByDescending { it.count } }
     val shown = remember(query, sorted) { sorted.filter { it.value.contains(query.trim(), ignoreCase = true) } }
-    HeroBand(stringResource(R.string.projects_hero_title), stringResource(R.string.projects_hero_subtitle)) {
-        tabs()
-        SearchField(query, { query = it }, stringResource(R.string.projects_contractor_hint))
-    }
-    LazyColumn(Modifier.fillMaxSize()) {
+    HeroList(
+        stringResource(R.string.projects_hero_title),
+        stringResource(R.string.projects_hero_subtitle),
+        hero = {
+            tabs()
+            SearchField(query, { query = it }, stringResource(R.string.projects_contractor_hint))
+        },
+    ) {
         item {
             Text(
                 stringResource(R.string.projects_contractor_count, whole.format(shown.size)),
@@ -369,4 +373,10 @@ fun ProjectsTab(vm: ProjectsViewModel, contractorVm: ContractorViewModel, modifi
     } else {
         ProjectsScreen(vm, { contractor = it }, modifier)
     }
+}
+
+/** Cards below the band sit 12dp in from the edges, like Home's sections. */
+@Composable
+private fun Inset(content: @Composable () -> Unit) {
+    Box(Modifier.padding(horizontal = 12.dp)) { content() }
 }

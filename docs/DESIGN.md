@@ -44,3 +44,16 @@ bands, so a change to the look is made once.
 - Menu screens leave the title to the header and show only a subtitle.
 - Home has search in its band, so the header leaves out its search icon there.
 - Campaign pages (such as "We are not ignorant") keep their own look.
+
+### One scroll rule
+
+The band always scrolls away with the page. No screen pins it above its
+content, and sub-pages (a department, a record, an article, a contractor)
+follow the same rule as top-level ones.
+
+- Pages are built with `HeroList`: a `LazyColumn` whose first row is the band.
+  A page that needs its own list setup (spacing, saved scroll state) may put
+  `HeroBand` in its first `item` instead; never put it above the list.
+- While a page loads or fails, it still shows its band: `HeroPending` for a
+  whole page, `loadingRow()` / `errorRow()` for a part under the band.
+- Back on a sub-page is a "‹ Back" pill on the band, not a separate row.

@@ -4,11 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -41,7 +39,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
-import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
@@ -64,12 +62,11 @@ private fun HolidaysContent(file: HolidayFile, modifier: Modifier) {
     val next = file.years.flatMap { it.holidays }.filter(Holidays::isDayOff)
         .map { it to LocalDate.parse(it.date) }.filter { !it.second.isBefore(today) }.minByOrNull { it.second }
 
-    LazyColumn(modifier.fillMaxSize()) {
-        item {
-            HeroBand(subtitle = stringResource(R.string.holidays_hero_subtitle)) {
-                PillRow { years.forEach { y -> Pill("$y", y == year) { year = y } } }
-            }
-        }
+    HeroList(
+        subtitle = stringResource(R.string.holidays_hero_subtitle),
+        modifier = modifier,
+        hero = { PillRow { years.forEach { y -> Pill("$y", y == year) { year = y } } } },
+    ) {
         next?.let { (h, date) ->
             item { NextHoliday(h, date, ChronoUnit.DAYS.between(today, date), file.typeLabels[h.type]) }
         }
