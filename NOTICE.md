@@ -43,6 +43,13 @@ rules, type labels), with no change to its content.
 articles (`src/data/guides`), copied unchanged from the same commit and
 rendered as written.
 
+`app/src/main/assets/bettergov/home/trending.json` is the "Most requested this
+week" list from BetterGov.ph's home page (`src/components/v2/home/data.ts` and
+`public/locales/en/home.json`, commit 6e32b76, 1 December 2026), its text
+copied unchanged. `app/src/main/res/drawable-nodpi/bettergov_passport_guide.webp`
+is the site's `public/assets/guides/passport-guide.webp`, unchanged. The list is
+the site's editorial pick, not live search counts, and the app says so.
+
 `app/src/main/assets/bettergov/visa/` holds BetterGov.ph's
 `src/data/visa/philippines_visa_policy.json` and `philippines_visa_types.json`,
 copied unchanged from the same commit. The list of visa-required nationals and

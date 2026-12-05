@@ -46,8 +46,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.redelpedron.bettergovlite.data.Budget
+import io.github.redelpedron.bettergovlite.data.DatedHoliday
+import io.github.redelpedron.bettergovlite.data.Guide
+import io.github.redelpedron.bettergovlite.data.HolidayFile
+import io.github.redelpedron.bettergovlite.data.Trending
+import io.github.redelpedron.bettergovlite.data.upcoming
+import io.github.redelpedron.bettergovlite.ui.guides.GuideDetail
 import io.github.redelpedron.bettergovlite.data.Flood
-import io.github.redelpedron.bettergovlite.data.Holiday
 import io.github.redelpedron.bettergovlite.data.Holidays
 import io.github.redelpedron.bettergovlite.data.Hotlines
 import io.github.redelpedron.bettergovlite.data.News
@@ -61,8 +71,6 @@ import io.github.redelpedron.bettergovlite.ui.projects.pesosShort
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** Where Home's previews lead. */
@@ -82,9 +90,15 @@ interface HomeNav {
 }
 
 /** What Home shows from the bundled files. */
-private class Bundled(val emergency: List<Hotlines.Entry>, val holiday: Pair<Holiday, LocalDate>?, val summary: Flood.Summary)
-
-private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
+private class Bundled(
+    val emergency: List<Hotlines.Entry>,
+    val hotlineCount: Int,
+    val upcoming: List<DatedHoliday>,
+    val holidays: HolidayFile,
+    val summary: Flood.Summary,
+    val trending: Trending.Data,
+    val guides: List<Guide>,
+)
 
 /**
  * The start screen: a few items from each section, each leading to the
@@ -95,6 +109,7 @@ private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
 fun HomeScreen(
     news: NewsViewModel,
     categories: LoaderViewModel<List<ServiceCategory>>,
+    budget: LoaderViewModel<List<Budget.GaaYearTotal>>,
     nav: HomeNav,
     modifier: Modifier = Modifier,
 ) {
@@ -102,10 +117,28 @@ fun HomeScreen(
     val today = remember { LocalDate.now(ZoneId.of("Asia/Manila")) }
     // Bundled sections appear once read; the rest of Home doesn't wait for them.
     val bundled = rememberOffline {
-        Bundled(Hotlines.essentials(hotlines()), Holidays.next(holidays(), today), floodSummary())
+        val all = hotlines()
+        val file = holidays()
+        Bundled(
+            Hotlines.essentials(all), all.size, Holidays.upcoming(file, today, 4), file,
+            floodSummary(), trending(), guides(),
+        )
     }.let { (it as? UiState.Success)?.data }
+    // The directory is the largest file, so its count fills in on its own.
+    val officeCount = (rememberOffline { directory().sumOf { it.records.size } } as? UiState.Success)?.data
     val newsState by news.state.collectAsStateWithLifecycle()
     val categoryState by categories.state.collectAsStateWithLifecycle()
+    val budgetState by budget.state.collectAsStateWithLifecycle()
+    val servicesCount = (categoryState as? UiState.Success)?.data?.sumOf { it.count }?.takeIf { it > 0 }
+
+    // A trending item with a bundled guide opens it right here.
+    var guideId by rememberSaveable { mutableStateOf<String?>(null) }
+    val guide = bundled?.guides?.firstOrNull { it.id == guideId }
+    if (guide != null) {
+        BackHandler { guideId = null }
+        GuideDetail(guide, onBack = { guideId = null }, modifier = modifier)
+        return
+    }
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -113,6 +146,10 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Hero(nav) }
+
+        if (bundled != null) item(key = "trending") {
+            MostRequested(bundled.trending, servicesCount, openGuide = { guideId = it }, openServices = { nav.services(null) })
+        }
 
         if (bundled != null) item {
             SectionCard(stringResource(R.string.home_emergency), seeAll = stringResource(R.string.home_all_hotlines), onSeeAll = nav::hotlines) {
@@ -144,22 +181,10 @@ fun HomeScreen(
             }
         }
 
-        bundled?.holiday?.let { (h, date) ->
-            item {
-                val days = ChronoUnit.DAYS.between(today, date)
-                SectionCard(stringResource(R.string.holidays_next), seeAll = stringResource(R.string.home_all_holidays), onSeeAll = nav::holidays) {
-                    Text(h.name, style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        date.format(dayFormat) + " · " + when (days) {
-                            0L -> stringResource(R.string.holidays_today)
-                            1L -> stringResource(R.string.holidays_tomorrow)
-                            else -> stringResource(R.string.holidays_in_days, days.toInt())
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+        if (bundled != null && bundled.upcoming.isNotEmpty()) item(key = "holidays") {
+            val year = bundled.upcoming.first().date.year
+            val inYear = bundled.holidays.years.firstOrNull { it.year == year }?.holidays.orEmpty().count(Holidays::isDayOff)
+            UpcomingHolidays(bundled.upcoming, bundled.holidays.typeLabels, inYear, year, nav::holidays)
         }
 
         item {
@@ -194,16 +219,21 @@ fun HomeScreen(
             }
         }
 
-        if (bundled != null) item {
-            SectionCard(stringResource(R.string.home_projects), seeAll = stringResource(R.string.home_all_projects), onSeeAll = nav::projects) {
-                val summary = bundled.summary
-                val whole = NumberFormat.getIntegerInstance(Locale.US)
-                Row(Modifier.fillMaxWidth()) {
-                    Stat(whole.format(summary.totalProjects), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))
-                    Stat(pesosShort(summary.totalCost), stringResource(R.string.projects_stat_cost), Modifier.weight(1f))
-                    Stat(whole.format(summary.uniqueContractors), stringResource(R.string.projects_stat_contractors), Modifier.weight(1f))
-                }
-            }
+        if (bundled != null) item(key = "overview") {
+            val whole = NumberFormat.getIntegerInstance(Locale.US)
+            val summary = bundled.summary
+            val gaa = (budgetState as? UiState.Success)?.data?.maxByOrNull { it.year }?.takeIf { it.amount > 0 }
+            val figures = listOfNotNull(
+                servicesCount?.let { Figure(whole.format(it), stringResource(R.string.home_fig_services), { nav.services(null) }) },
+                Figure(whole.format(bundled.guides.size), stringResource(R.string.home_fig_guides), { nav.services(null) }),
+                gaa?.let { Figure(Budget.shortPeso(it.amount), stringResource(R.string.home_fig_budget, it.year), nav::budget) },
+                Figure(whole.format(summary.totalProjects), stringResource(R.string.home_fig_projects), nav::projects),
+                Figure(pesosShort(summary.totalCost), stringResource(R.string.home_fig_project_cost), nav::projects),
+                Figure(whole.format(summary.uniqueContractors), stringResource(R.string.projects_stat_contractors), nav::projects),
+                Figure(whole.format(bundled.hotlineCount), stringResource(R.string.home_fig_hotlines), nav::hotlines),
+                officeCount?.let { Figure(whole.format(it), stringResource(R.string.home_fig_offices), nav::government) },
+            )
+            Overview(figures, stringResource(R.string.home_overview_note))
         }
 
         item {
@@ -290,14 +320,6 @@ private fun Hero(nav: HomeNav) {
 @Composable
 private fun Quiet(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
-private fun Stat(value: String, label: String, modifier: Modifier) {
-    Column(modifier) {
-        Text(value, style = MaterialTheme.typography.titleMedium)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.data.Budget
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.CityWeather
 import io.github.redelpedron.bettergovlite.data.ForexResponse
@@ -97,6 +98,10 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
     // results. Minor screens load only when first opened.
     val categoriesVm = viewModel(key = "categories") {
         LoaderViewModel<List<ServiceCategory>> { api.serviceCategories() }
+    }
+    // Home's overview shows the latest enacted budget from People's Budget.
+    val gaaTotalsVm = viewModel(key = "gaaTotals") {
+        LoaderViewModel<List<Budget.GaaYearTotal>> { api.gaaNational() }
     }
     val servicesVm = viewModel(key = "services") {
         QueryViewModel<String?, SearchResult>(null, 0) { q, c -> if (c == null) emptyList() else api.services(c, q) }
@@ -198,6 +203,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 Tab.Home -> HomeScreen(
                     newsVm,
                     categoriesVm,
+                    gaaTotalsVm,
                     object : HomeNav {
                         override fun search() { extra = Extra.Search }
                         override fun searchFor(query: String) {

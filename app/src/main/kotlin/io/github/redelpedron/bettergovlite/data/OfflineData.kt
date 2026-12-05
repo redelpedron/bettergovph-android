@@ -23,6 +23,7 @@ class OfflineData(context: Context) {
     private val visa = Cached { Visa.load(app) }
     private val philippines = Cached { Philippines.load(app) }
     private val budgetStages = Cached { Budget.loadStages(app) }
+    private val trending = Cached { Trending.load(app) }
 
     suspend fun hotlines(): List<Hotlines.Entry> = hotlines.get()
     suspend fun holidays(): HolidayFile = holidays.get()
@@ -33,6 +34,7 @@ class OfflineData(context: Context) {
     suspend fun visa(): Visa.Data = visa.get()
     suspend fun philippines(): Philippines.Data = philippines.get()
     suspend fun budgetStages(): Budget.Stages = budgetStages.get()
+    suspend fun trending(): Trending.Data = trending.get()
 
     /** One guide's article; not kept, since each is read only while open. */
     suspend fun guide(id: String): List<Markdown.Block> = withContext(Dispatchers.IO) { Guides.article(app, id) }

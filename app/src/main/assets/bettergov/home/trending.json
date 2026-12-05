@@ -1,0 +1,69 @@
+{
+ "_source": "bettergov.ph home page: src/components/v2/home/data.ts and public/locales/en/home.json (mostRequested), commit 6e32b76 of github.com/bettergovph/bettergov, 2026-12-01. Text copied unchanged.",
+ "asOf": "2026-12-01",
+ "featured": {
+  "guide": "passport",
+  "flag": "Most Searched",
+  "agency": "Department of Foreign Affairs",
+  "meta": "14-step guide",
+  "title": "Renew or apply for a Philippine passport.",
+  "lede": "The plain-language walkthrough for every passport situation — first-time, renewal, lost, minor, senior, and OFW. Updated April 2026.",
+  "facts": [
+   "10–15 days",
+   "₱950 base fee",
+   "Appointment required"
+  ],
+  "image": "bettergov_passport_guide",
+  "imageAlt": "A burgundy Philippine passport with gold lettering on a light stone surface"
+ },
+ "cards": [
+  {
+   "guide": "nbi",
+   "agency": "NBI",
+   "title": "NBI Clearance",
+   "lede": "Apply, renew, or reprint for employment, travel, or local use.",
+   "time": "Same day",
+   "cost": "₱155"
+  },
+  {
+   "guide": null,
+   "agency": "SSS",
+   "title": "Register for an SSS Number",
+   "lede": "Get your SSS number as employee, self-employed, or voluntary member.",
+   "time": "15 minutes",
+   "cost": "Free"
+  }
+ ],
+ "also": [
+  {
+   "agency": "PhilHealth",
+   "title": "Register with PhilHealth",
+   "guide": "philhealth"
+  },
+  {
+   "agency": "BIR",
+   "title": "Apply for a TIN (Tax ID Number)",
+   "guide": "tin"
+  },
+  {
+   "agency": "LTO",
+   "title": "Driver's License — New or Renewal",
+   "guide": "drivers"
+  },
+  {
+   "agency": "DTI",
+   "title": "Business Name Registration",
+   "guide": "dti"
+  },
+  {
+   "agency": "Pag-IBIG",
+   "title": "Pag-IBIG Membership & MID",
+   "guide": "pagibig"
+  },
+  {
+   "agency": "PSA",
+   "title": "PSA Birth Certificate",
+   "guide": "psa"
+  }
+ ]
+}

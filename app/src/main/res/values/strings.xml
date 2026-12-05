@@ -289,4 +289,20 @@
     <string name="about_credits">Credits and licenses</string>
     <string name="government_sections">Branches and offices</string>
     <string name="news_latest">Latest news</string>
+    <string name="home_trending">Most requested this week</string>
+    <string name="home_also_trending">Also trending</string>
+    <string name="home_browse_n_services">Browse all %1$d services</string>
+    <string name="home_trending_note">Picked by bettergov.ph, as listed on its home page on %1$s.</string>
+    <string name="home_calendar_eyebrow">The calendar · %1$d</string>
+    <string name="home_upcoming_holidays">Upcoming holidays</string>
+    <string name="home_see_all_holidays">See all %1$d holidays</string>
+    <string name="home_overview">BetterGov.ph in numbers</string>
+    <string name="home_overview_note">Counts from the bettergov.ph data in this app. The budget is the latest enacted one on budget.bettergov.ph.</string>
+    <string name="home_fig_services">government services listed</string>
+    <string name="home_fig_guides">step-by-step guides</string>
+    <string name="home_fig_budget">national budget, FY %1$d</string>
+    <string name="home_fig_projects">flood control projects</string>
+    <string name="home_fig_project_cost">in flood control contracts</string>
+    <string name="home_fig_hotlines">national hotlines</string>
+    <string name="home_fig_offices">government directory entries</string>
 </resources>

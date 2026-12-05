@@ -4,6 +4,10 @@ Each release's notes are its section below. The release workflow publishes
 the section as the GitHub release notes, and the app shows it once as
 "What's new" after updating.
 
+## 1.3.0
+
+- **Home, closer to bettergov.ph**: "Most requested this week" with the passport guide up front, NBI and SSS cards and an "also trending" list (guides open right on Home); the next four holidays in a blue calendar panel; and **BetterGov.ph in numbers**, with services, guides, the latest enacted budget, flood control projects and their cost, contractors, hotlines and the government directory, each opening its section.
+
 ## 1.2.0
 
 - **People's Budget**: a new screen (menu, Home and Transparency) for budget.bettergov.ph, with where the 2027 budget is now, and **We are not ignorant**: every inserted and adjusted project in the 2027 House budget bill in one list you can search and filter by kind and program. The list is kept for offline reading.

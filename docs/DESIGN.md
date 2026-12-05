@@ -53,6 +53,16 @@ part (a hotline group, the rates, the portals, a result count), and every
 `SectionCard` is topped by the same strip. Screens don't draw their own
 section labels; they call `SectionHeader`, so the look changes in one place.
 
+### Home's copied lists
+
+"Most requested this week" is an editorial list kept in bettergov.ph's code,
+not live search counts. The app bundles it unchanged
+(`assets/bettergov/home/trending.json`) and always shows whose pick it is and
+the date it was copied, never "updated today". Refresh it by copying the
+site's `src/components/v2/home/data.ts` and `home.json` again. Figures in
+"BetterGov.ph in numbers" appear only once their data has loaded; a figure
+whose source fails is left out rather than shown as zero.
+
 ### One scroll rule
 
 The band always scrolls away with the page. No screen pins it above its
