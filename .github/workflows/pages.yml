@@ -1,7 +1,9 @@
 name: Pages
 
-# Publishes site/ to GitHub Pages. The download button always points at the
-# latest release, so the site only needs a redeploy when site/ changes.
+# Publishes site/ to GitHub Pages, with the latest release's version and APK
+# size written into the page, so visitors' browsers never call GitHub's API
+# (which allows 60 calls an hour per address, often shared on mobile data).
+# The release job in android.yml starts this after each release.
 on:
   push:
     branches: [main]
@@ -26,6 +28,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      - name: Write the latest version into the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # No release yet (or the API fails): keep the page's generic text.
+          rel=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" 2>/dev/null) || exit 0
+          version=$(jq -r '.tag_name | ltrimstr("v")' <<<"$rel")
+          url=$(jq -r '.html_url' <<<"$rel")
+          size=$(jq -r '[.assets[] | select(.name == "BetterGovPH-lite.apk") | .size][0] // empty' <<<"$rel")
+          label="Version $version"
+          if [ -n "$size" ]; then label="$label · $(awk -v s="$size" 'BEGIN { printf "%.1f MB", s / 1048576 }')"; fi
+          sed -i -e "s|<span id=\"version\">[^<]*</span>|<span id=\"version\">$label</span>|" \
+                 -e "s|id=\"notes\" href=\"[^\"]*\"|id=\"notes\" href=\"$url\"|" site/index.html
+          grep -o '<span id="version">[^<]*</span>' site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

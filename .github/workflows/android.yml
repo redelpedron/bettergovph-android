@@ -145,6 +145,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # start the Pages workflow afterwards
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -178,3 +179,9 @@ jobs:
             gh release create "$GITHUB_REF_NAME" dist/*.apk --repo "$GITHUB_REPOSITORY" \
               --title "BetterGov.PH Lite $VERSION" --notes-file notes.md
           fi
+      # Releases made with this workflow's token start no other workflows, so
+      # ask Pages to rebuild the download page with the new version baked in.
+      - name: Refresh the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
