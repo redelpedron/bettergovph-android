@@ -85,6 +85,7 @@ icon, About screen) and wordmark (top bar), taken unchanged from
 | --- | --- |
 | Emblem (converted from SVG to a vector drawable) | `res/drawable/ic_launcher_foreground.xml`, `res/drawable/bettergov_emblem.xml` |
 | Wordmark (primary, from `public/logos/png/bettergov-primary.png`) | `res/drawable-nodpi/bettergov_wordmark.png` |
+| Wordmark (white, from `public/logos/png/bettergov-inverse.png`), dark theme | `res/drawable-nodpi/bettergov_wordmark_inverse.png` |
 
 BetterGov.ph states that neither its MIT nor its CC BY-NC-ND license covers
 its name and logos. They remain BetterGov.ph's, and are used here to identify

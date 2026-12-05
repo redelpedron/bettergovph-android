@@ -145,7 +145,7 @@ fun Disclaimers(list: List<Budget.Disclaimer>) {
     val context = LocalContext.current
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-            .background(Color(0xFFFFF8E1), MaterialTheme.shapes.medium)
+            .background(io.github.redelpedron.bettergovlite.ui.theme.LocalEd.current.noticeBg, MaterialTheme.shapes.medium)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

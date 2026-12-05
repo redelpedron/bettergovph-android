@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
+import io.github.redelpedron.bettergovlite.ui.theme.LocalThemePrefs
+import io.github.redelpedron.bettergovlite.ui.theme.ThemeDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -93,6 +95,9 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
     var newsArticle by rememberSaveable { mutableStateOf<Int?>(null) }
     var extra by rememberSaveable { mutableStateOf<Extra?>(null) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var themeDialog by rememberSaveable { mutableStateOf(false) }
+    val themePrefs = LocalThemePrefs.current
+    if (themeDialog && themePrefs != null) ThemeDialog(themePrefs) { themeDialog = false }
 
     // View models live as long as the activity, so switching tabs keeps
     // results. Minor screens load only when first opened.
@@ -153,6 +158,17 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                                     menuOpen = false
                                     newsArticle = null
                                     extra = e
+                                },
+                            )
+                        }
+                        // Display, last: the theme choice opens a small dialog.
+                        if (themePrefs != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_theme), style = MaterialTheme.typography.bodyLarge) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_contrast), contentDescription = null, Modifier.size(20.dp)) },
+                                onClick = {
+                                    menuOpen = false
+                                    themeDialog = true
                                 },
                             )
                         }

@@ -57,7 +57,7 @@ fun SearchField(
                     .fillMaxWidth()
                     .height(if (onHero) 44.dp else 40.dp)
                     .background(
-                        if (onHero) Color.White else colors.surfaceContainerHigh,
+                        if (onHero) colors.surface else colors.surfaceContainerHigh,
                         if (onHero) MaterialTheme.shapes.small else MaterialTheme.shapes.medium,
                     )
                     .padding(horizontal = 12.dp),

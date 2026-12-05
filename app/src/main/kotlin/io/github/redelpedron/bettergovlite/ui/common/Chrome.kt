@@ -39,6 +39,7 @@ import io.github.redelpedron.bettergovlite.ui.theme.EdInk
 import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
 import io.github.redelpedron.bettergovlite.ui.theme.EdNavyTint
 import io.github.redelpedron.bettergovlite.ui.theme.EdPaper
+import io.github.redelpedron.bettergovlite.ui.theme.LocalEd
 import io.github.redelpedron.bettergovlite.ui.theme.Figtree
 
 /**
@@ -67,7 +68,8 @@ fun AppHeader(
             }
             if (title == null) {
                 Image(
-                    painter = painterResource(R.drawable.bettergov_wordmark),
+                    // The site's white wordmark on the dark header.
+                    painter = painterResource(if (LocalEd.current.isDark) R.drawable.bettergov_wordmark_inverse else R.drawable.bettergov_wordmark),
                     contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier.height(36.dp),
                 )

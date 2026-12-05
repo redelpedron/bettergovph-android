@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
-import io.github.redelpedron.bettergovlite.ui.theme.EdNavy2
+import io.github.redelpedron.bettergovlite.ui.theme.LocalEd
 import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
 
 /*
@@ -72,7 +72,7 @@ fun HeroBand(
 ) {
     CompositionLocalProvider(LocalOnHero provides true) {
         Column(
-            modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(EdNavy, EdNavy2))).padding(contentPadding),
+            modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(LocalEd.current.bandTop, LocalEd.current.bandBottom))).padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (title != null) Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
@@ -137,7 +137,7 @@ fun HeroSearchButton(text: String, onClick: () -> Unit, modifier: Modifier = Mod
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.small,
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         modifier = modifier.fillMaxWidth().height(44.dp),
     ) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {

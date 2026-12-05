@@ -53,6 +53,16 @@ part (a hotline group, the rates, the portals, a result count), and every
 `SectionCard` is topped by the same strip. Screens don't draw their own
 section labels; they call `SectionHeader`, so the look changes in one place.
 
+### Light and dark
+
+bettergov.ph is light only; the app's Dark theme is derived from its blues
+(`DarkEd` in `ui/theme/Color.kt`): deep navy paper, pale blue-grey text, the
+band and section strips still blue with white text, the site's white wordmark
+in the header. Screens use `MaterialTheme.colorScheme` or the `Ed*` colors,
+which follow the theme; never a fixed white or ink. The campaign page keeps
+its own poster colors in both. The choice (Same as phone, Light, Dark; Light
+by default) is kept in SharedPreferences by `ThemePrefs`.
+
 ### Home's copied lists
 
 "Most requested this week" is an editorial list kept in bettergov.ph's code,
