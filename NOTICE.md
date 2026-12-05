@@ -40,6 +40,11 @@ rules, type labels), with no change to its content.
 articles (`src/data/guides`), copied unchanged from the same commit and
 rendered as written.
 
+`app/src/main/assets/bettergov/visa/` holds BetterGov.ph's
+`src/data/visa/philippines_visa_policy.json` and `philippines_visa_types.json`,
+copied unchanged from the same commit. The list of visa-required nationals and
+the India/China durations follow BetterGov.ph's travel page code (MIT).
+
 Refresh these only by copying (or re-exporting) the newer files unchanged.
 
 Exchange rates originate from Bangko Sentral ng Pilipinas and weather from

@@ -1,0 +1,99 @@
+package io.github.redelpedron.bettergovlite.ui.common
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import io.github.redelpedron.bettergovlite.data.DirField
+import io.github.redelpedron.bettergovlite.data.DirItem
+
+/** Fields, then groups of child items; big nested groups start collapsed. */
+@Composable
+fun DirItemBody(item: DirItem, depth: Int = 0) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        item.fields.forEach { FieldView(it) }
+        item.groups.forEach { g ->
+            var open by rememberSaveable(g.label, g.items.size) { mutableStateOf(depth == 0 && g.items.size <= 12) }
+            Text(
+                g.label.uppercase() + "  ·  " + g.items.size + if (open) "  ▾" else "  ▸",
+                modifier = Modifier.fillMaxWidth().clickable { open = !open }.padding(top = 10.dp, bottom = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            if (open) {
+                g.items.forEach { child ->
+                    Column(
+                        Modifier.padding(start = if (depth == 0) 0.dp else 8.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        child.title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+                        if (depth < 3) DirItemBody(child, depth + 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FieldView(f: DirField) {
+    val context = LocalContext.current
+    when (f.kind) {
+        DirField.Kind.Role -> Text(f.value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DirField.Kind.Phone -> {
+            val dial = f.dialable
+            if (dial.isEmpty()) {
+                LabeledText(f)
+            } else {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    dial.forEach { (text, digits) ->
+                        AssistChip(onClick = { context.openUrl("tel:$digits") }, label = { Text(text) })
+                    }
+                }
+                val rest = f.value.split(';', ',').map { it.trim() }.filter { p -> p.isNotEmpty() && dial.none { it.first == p } }
+                if (rest.isNotEmpty()) LabeledText(f.copy(value = rest.joinToString("; ")))
+            }
+        }
+        DirField.Kind.Email -> AssistChip(onClick = { context.openUrl("mailto:${f.value}") }, label = { Text(f.value) })
+        DirField.Kind.Web -> AssistChip(
+            onClick = { context.openUrl(if (f.value.startsWith("http")) f.value else "https://${f.value}") },
+            label = { Text(f.value.removePrefix("https://").removePrefix("http://")) },
+        )
+        DirField.Kind.Text -> LabeledText(f)
+        DirField.Kind.Bullets -> {
+            val lines = f.value.split('\n')
+            Column {
+                Text(f.label.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Long lists (like 157 countries) read better as one paragraph.
+                if (lines.size > 12) {
+                    Text(lines.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LabeledText(f: DirField) {
+    Column {
+        Text(f.label.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(f.value, style = MaterialTheme.typography.bodyMedium)
+    }
+}

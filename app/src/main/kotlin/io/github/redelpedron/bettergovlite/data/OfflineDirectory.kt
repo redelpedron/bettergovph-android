@@ -96,10 +96,11 @@ object OfflineDirectory {
         "name", "office_name", "organization_name", "office", "chamber", "country", "city", "municipality",
         "province", "region", "office_division",
     )
-    private val hiddenKeys = setOf("slug", "officials_source")
+    private val hiddenKeys = setOf("slug", "officials_source", "id")
 
-    internal fun toItem(obj: JsonObject, parentKey: String): DirItem {
-        val titleKey = titleKeys.firstOrNull { obj.str(it) != null }
+    /** [titleKey] overrides which field names the item (e.g. "title" for visa policies). */
+    fun toItem(obj: JsonObject, parentKey: String = "", titleKey: String? = null): DirItem {
+        val titleKey = titleKey ?: titleKeys.firstOrNull { obj.str(it) != null }
         val fields = mutableListOf<DirField>()
         val groups = mutableListOf<DirGroup>()
         for ((key, value) in obj) {
@@ -113,7 +114,14 @@ object OfflineDirectory {
                         groups += DirGroup(humanize(key), objects.map { toItem(it, key) })
                     } else {
                         val texts = value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull() }
-                        if (texts.isNotEmpty()) fields += DirField.of(key, texts.joinToString("; "))
+                        if (texts.isNotEmpty()) {
+                            val field = DirField.of(key, texts.joinToString("; "))
+                            // Phone lists stay one dialable field; other lists become bullets.
+                            fields += if (field.kind == DirField.Kind.Phone) field else field.copy(
+                                value = texts.joinToString("\n"),
+                                kind = DirField.Kind.Bullets,
+                            )
+                        }
                     }
                 }
             }
@@ -127,8 +135,10 @@ object OfflineDirectory {
         return DirItem(titleKey?.let { obj.str(it) }, fields, groups)
     }
 
+    // "office_name" and "minimumRequirements" both read as plain words.
     internal fun humanize(key: String): String =
-        key.replace('_', ' ').trim().replaceFirstChar { it.uppercase() }
+        key.replace(Regex("([a-z])([A-Z])")) { "${it.groupValues[1]} ${it.groupValues[2].lowercase()}" }
+            .replace('_', ' ').trim().replaceFirstChar { it.uppercase() }
 
     private fun JsonPrimitive.contentOrNull(): String? = content.trim().takeIf { it.isNotEmpty() && it != "null" }
 
@@ -141,7 +151,7 @@ data class DirItem(val title: String?, val fields: List<DirField>, val groups: L
 data class DirGroup(val label: String, val items: List<DirItem>)
 
 data class DirField(val label: String, val value: String, val kind: Kind) {
-    enum class Kind { Text, Role, Phone, Email, Web }
+    enum class Kind { Text, Role, Phone, Email, Web, Bullets }
 
     /** Parts of a phone field that can be dialed: skips fax ("F") and extension-only parts. */
     val dialable: List<Pair<String, String>>

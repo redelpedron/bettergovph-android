@@ -12,6 +12,7 @@
 
     <string name="menu_more">More</string>
     <string name="menu_holidays">Holidays</string>
+    <string name="menu_travel">Travel and visa</string>
     <string name="menu_forex">Exchange rates</string>
     <string name="menu_weather">Weather</string>
     <string name="menu_about">About</string>
@@ -67,4 +68,16 @@
     <string name="error_unknown">Something went wrong reading the data.</string>
 
     <string name="data_attribution">Data from BetterGov.ph, shared under CC BY-NC-ND 4.0.</string>
+    <string name="travel_check">Visa check</string>
+    <string name="travel_types">Visa types</string>
+    <string name="travel_search">Your nationality</string>
+    <string name="travel_count">%1$d countries</string>
+    <string name="travel_free">Visa-free</string>
+    <string name="travel_special">Special conditions</string>
+    <string name="travel_required">Visa required</string>
+    <string name="travel_required_link">Visa application (DFA e-Visa)</string>
+    <string name="travel_not_listed">Not listed here? Check the policies below or the DFA e-Visa site.</string>
+    <string name="travel_policies">Entry policies</string>
+    <string name="travel_official">Official page</string>
+    <string name="travel_source">Source: %1$s, updated %2$s. Built into the app, works offline.</string>
 </resources>
