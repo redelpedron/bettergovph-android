@@ -18,6 +18,7 @@ the section as the GitHub release notes, and the app shows it once as
 - Home opens with the emergency numbers on the first screen. Projects says how many of the total it is showing.
 - Dark theme: the holiday panel, status colors and small notes are easier to read.
 - One look everywhere: the same links, call and email chips, cards and loading rows on every page, and the menu button sits at the right edge on every page.
+- Behind the scenes: the screenshots on the download page are now taken from the app itself, and builds for testing are made only on request, so every release is checked by the full test suite first.
 
 ## 1.3.1
 
