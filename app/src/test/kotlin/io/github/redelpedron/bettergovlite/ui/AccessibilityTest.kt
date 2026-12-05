@@ -34,6 +34,7 @@ import io.github.redelpedron.bettergovlite.ui.philippines.PhilippinesScreen
 import io.github.redelpedron.bettergovlite.ui.theme.BetterGovLiteTheme
 import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
 import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
+import io.github.redelpedron.bettergovlite.ui.more.MoreScreen
 import io.github.redelpedron.bettergovlite.R
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -126,5 +127,6 @@ class AccessibilityTest {
     @Test fun hotlinesDark() = check(ThemeMode.Dark, waitFor = loaded) { Page("Hotlines") { HotlinesScreen() } }
     @Test fun holidays() = check(ThemeMode.Light, waitFor = loaded) { Page("Holidays") { HolidaysScreen() } }
     @Test fun philippines() = check(ThemeMode.Dark, waitFor = loaded) { Page("The Philippines") { PhilippinesScreen() } }
+    @Test fun moreFromBetterGov() = check(ThemeMode.Dark) { Page("More from BetterGov") { MoreScreen() } }
     @Test fun transparency() = check(ThemeMode.Light, fontScale = 1f) { Page("Transparency") { TransparencyScreen() } }
 }

@@ -33,10 +33,21 @@ private val portals = listOf(
 private const val BUDGET_PORTAL = "https://budget.bettergov.ph"
 
 @Composable
-fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Unit = {}) {
+fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Unit = {}, onMore: () -> Unit = {}) {
     val context = LocalContext.current
     HeroList(subtitle = stringResource(R.string.transparency_intro), modifier = modifier) {
         item(key = "__section__") { SectionHeader(stringResource(R.string.transparency_portals)) }
+        // BetterGov's own charts first; they open in the More from BetterGov list.
+        item(key = "__more__") {
+            Column(
+                Modifier.fillMaxWidth().clickable(onClick = onMore).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(stringResource(R.string.transparency_more) + "  ›", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.transparency_more_blurb), style = MaterialTheme.typography.bodyMedium)
+            }
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        }
         items(portals, key = { it.url }) { p ->
             Column(
                 Modifier.fillMaxWidth().clickable { if (p.url == BUDGET_PORTAL) onPeoplesBudget() else context.openUrl(p.url) }.padding(horizontal = 16.dp, vertical = 12.dp),

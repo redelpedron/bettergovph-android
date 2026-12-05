@@ -328,4 +328,11 @@
     <string name="a11y_call_number">Call %1$s</string>
     <string name="a11y_text_number">Text %1$s</string>
     <string name="a11y_view_photo">View photo</string>
+    <string name="menu_more_sites">More from BetterGov</string>
+    <string name="more_title">More from BetterGov</string>
+    <string name="more_intro">Other BetterGov.ph sites. Each topic opens on the site itself, in your browser.</string>
+    <string name="more_open">Open in browser</string>
+    <string name="more_note">These pages are made and kept up to date by BetterGov.ph\'s volunteers, not by this app. They need a connection.</string>
+    <string name="transparency_more">Visualizations from BetterGov.ph</string>
+    <string name="transparency_more_blurb">Charts on public works, budgets and procurement, on visualizations.bettergov.ph.</string>
 </resources>

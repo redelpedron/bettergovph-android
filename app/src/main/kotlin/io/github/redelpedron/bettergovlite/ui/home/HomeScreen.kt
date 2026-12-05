@@ -87,6 +87,7 @@ interface HomeNav {
     fun travel()
     fun transparency()
     fun budget()
+    fun more()
 }
 
 /** What Home shows from the bundled files. */
@@ -342,6 +343,7 @@ private fun Explore(nav: HomeNav) {
         Link(R.string.menu_holidays, R.drawable.ic_event, nav::holidays),
         Link(R.string.menu_budget, R.drawable.ic_money, nav::budget),
         Link(R.string.menu_transparency, R.drawable.ic_visibility, nav::transparency),
+        Link(R.string.menu_more_sites, R.drawable.ic_chart, nav::more),
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         links.forEach { l ->

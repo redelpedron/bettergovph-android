@@ -109,6 +109,14 @@ follow the same rule as top-level ones.
   whole page, `loadingRow()` / `errorRow()` for a part under the band.
 - Back on a sub-page is a "‹ Back" pill on the band, not a separate row.
 
+## Other BetterGov sites are links, not copies
+
+"More from BetterGov" (data/MoreSites.kt) lists other BetterGov.ph sites, each
+topic opening in a Custom Tab. The visualizations site's repo has no license,
+so the app copies none of its charts, data or text; descriptions are written
+for the app. A site becomes native only when its license allows it and the
+feature is worth carrying offline. To list a new site, add it to `MoreSites`.
+
 ## Accessible by default
 
 The shared pieces carry the accessibility rules, so screens get them for free:

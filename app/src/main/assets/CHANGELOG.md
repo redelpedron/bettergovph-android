@@ -10,6 +10,7 @@ the section as the GitHub release notes, and the app shows it once as
 - **Accessibility**: text and links meet WCAG AA contrast in light and dark; section titles are headings for TalkBack; small links, filters and the search clear button have full-size touch targets; call buttons say "Call 911" instead of the bare number; strips, search boxes and the header grow with large text instead of cutting it off.
 - **Bigger official photos**: the head of an office shows a large portrait and everyone else a medium one, instead of a small thumbnail.
 - Dialogs use plain labels: Close, Not now, View source.
+- **More from BetterGov**: BetterGov.ph's visualizations (multi-purpose buildings, roads and bridges, farm-to-market roads, flood control, connectivity, PhilGEPS) in one list from Home, the menu and Transparency; each opens on the site in an in-app browser tab.
 
 ## 1.3.0
 
