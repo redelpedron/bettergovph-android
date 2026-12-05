@@ -79,6 +79,10 @@ Locally, with Android Studio or the Android SDK installed:
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
+## Roadmap
+
+What may come next, and why in that order: [ROADMAP.md](ROADMAP.md).
+
 ## AI disclosure
 
 This app was built with help from AI: Claude, an AI model by Anthropic, wrote
