@@ -29,7 +29,7 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.CityWeather
 import io.github.redelpedron.bettergovlite.data.OfflineDirectory
-import io.github.redelpedron.bettergovlite.data.FloodProject
+import io.github.redelpedron.bettergovlite.data.Flood
 import io.github.redelpedron.bettergovlite.data.ForexResponse
 import io.github.redelpedron.bettergovlite.data.SearchResult
 import io.github.redelpedron.bettergovlite.data.ServiceCategory
@@ -48,7 +48,9 @@ import io.github.redelpedron.bettergovlite.ui.news.NewsViewModel
 import io.github.redelpedron.bettergovlite.ui.travel.TravelScreen
 import io.github.redelpedron.bettergovlite.ui.hotlines.HotlinesScreen
 import io.github.redelpedron.bettergovlite.ui.forex.ForexScreen
-import io.github.redelpedron.bettergovlite.ui.projects.ProjectsScreen
+import io.github.redelpedron.bettergovlite.ui.projects.ContractorViewModel
+import io.github.redelpedron.bettergovlite.ui.projects.ProjectsTab
+import io.github.redelpedron.bettergovlite.ui.projects.ProjectsViewModel
 import io.github.redelpedron.bettergovlite.ui.search.SearchScreen
 import io.github.redelpedron.bettergovlite.ui.services.ServicesScreen
 import io.github.redelpedron.bettergovlite.ui.weather.WeatherScreen
@@ -95,9 +97,6 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
         LoaderViewModel<List<OfflineDirectory.Section>> {
             withContext(Dispatchers.Default) { OfflineDirectory.loadAssets(context) }
         }
-    }
-    val projectsVm = viewModel(key = "projects") {
-        QueryViewModel<Unit, FloodProject>(Unit, 0) { q, _ -> api.floodProjects(q) }
     }
     val searchVm = viewModel(key = "search") {
         QueryViewModel<Unit, SearchResult>(Unit, 2) { q, _ -> api.search(q) }
@@ -167,7 +166,12 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
                 Tab.Hotlines -> HotlinesScreen(modifier)
                 Tab.Government -> GovernmentScreen(governmentVm, modifier)
-                Tab.Projects -> ProjectsScreen(projectsVm, modifier)
+                // Created on first visit: reading the bundled filter lists takes a moment.
+                Tab.Projects -> ProjectsTab(
+                    viewModel(key = "projects") { ProjectsViewModel(api, Flood.loadLookups(context)) },
+                    { name -> viewModel(key = "contractor-$name") { ContractorViewModel(api, name) } },
+                    modifier,
+                )
                 Tab.Search -> SearchScreen(searchVm, modifier)
             }
         }

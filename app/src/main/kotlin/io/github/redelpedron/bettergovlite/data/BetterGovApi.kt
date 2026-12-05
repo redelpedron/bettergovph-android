@@ -92,8 +92,65 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
             sort = if (query.isEmpty()) "service:asc" else null,
         ).mapNotNull(SearchHitMapper::map).distinctBy { it.id }
 
-    suspend fun floodProjects(query: String): List<FloodProject> =
-        hits(INDEX_FLOOD, query, 50, crop = false).mapNotNull(RecordMappers::floodProject).distinctBy { it.id }
+    data class FloodPage(val items: List<FloodProject>, val total: Int)
+
+    /** Flood control projects matching [query] and [filters], as listed on the site. */
+    suspend fun floodSearch(query: String, filters: Flood.Filters, offset: Int = 0, limit: Int = 30): FloodPage {
+        val body = searchRaw(
+            INDEX_FLOOD,
+            buildJsonObject {
+                put("q", query)
+                put("filter", filters.toFilter())
+                put("offset", offset)
+                put("limit", limit)
+            },
+        )
+        return FloodPage(
+            items = body.hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id },
+            total = body.totalHits(),
+        )
+    }
+
+    /** Statistics for a filtered view: the site reads up to 10,000 hits for these, so this asks for only the fields it sums. */
+    suspend fun floodStats(query: String, filters: Flood.Filters): Flood.Stats {
+        val body = searchRaw(
+            INDEX_FLOOD,
+            buildJsonObject {
+                put("q", query)
+                put("filter", filters.toFilter())
+                put("limit", 10_000)
+                putJsonArray("attributesToRetrieve") { Flood.statsAttributes.forEach { add(it) } }
+            },
+        )
+        return Flood.aggregate(body.hitObjects(), body.totalHits())
+    }
+
+    /** Every project of one contractor (the site reads up to 1,000). */
+    suspend fun contractorProjects(name: String): List<FloodProject> =
+        searchRaw(
+            INDEX_FLOOD,
+            buildJsonObject {
+                put("q", "")
+                put("filter", Flood.Filters().toFilter("Contractor = ${Flood.quote(name)}"))
+                put("limit", 1000)
+            },
+        ).hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id }
+
+    /** The contractor's profile from the contractors index, when there is one. */
+    suspend fun contractorProfile(name: String): JsonObject? =
+        searchRaw(
+            INDEX_CONTRACTORS,
+            buildJsonObject {
+                put("q", "")
+                put("filter", "slug = ${Flood.quote(Flood.slug(name))}")
+                put("limit", 1)
+            },
+        ).hitObjects().firstOrNull()
+
+    private fun JsonObject.hitObjects(): List<JsonObject> = this["hits"]?.jsonArray.orEmpty().filterIsInstance<JsonObject>()
+
+    private fun JsonObject.totalHits(): Int =
+        ((this["estimatedTotalHits"] ?: this["totalHits"]) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0
 
     /** One page of the e.gov.ph news feed that bettergov.ph/news shows. */
     suspend fun news(page: Int, categoryId: Int?): News.Page =
@@ -141,6 +198,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
     companion object {
         const val INDEX_MAIN = "bettergov"
         const val INDEX_FLOOD = "bettergov_flood_control"
+        const val INDEX_CONTRACTORS = "contractors"
     }
 
     private suspend fun get(path: String): String =

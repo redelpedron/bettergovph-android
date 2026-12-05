@@ -52,6 +52,10 @@ BetterGov.ph's English text for its Philippines pages
 source links from the same pages' code, exported with no change to their
 content.
 
+`app/src/main/assets/bettergov/flood_control/` holds BetterGov.ph's flood
+control lookup files (`src/data/flood_control/lookups`: filter values with
+counts and the overall totals), copied unchanged from the same commit.
+
 Refresh these only by copying (or re-exporting) the newer files unchanged.
 
 News comes live from the public e.gov.ph news feed (ws.e.gov.ph/pub/news),

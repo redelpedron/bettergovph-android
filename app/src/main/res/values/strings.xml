@@ -98,4 +98,32 @@
     <string name="ph_region_meta">Capital %1$s · Population %2$s · Provinces %3$s</string>
     <string name="ph_offline">From bettergov.ph/philippines. Built into the app, works offline.</string>
     <string name="transparency_intro">Official portals for the budget, public works and records requests, as listed on bettergov.ph. Each opens in your browser. Flood control projects are in the Projects tab.</string>
+    <string name="projects_tab_projects">Projects</string>
+    <string name="projects_tab_contractors">Contractors</string>
+    <string name="projects_clear">Clear</string>
+    <string name="projects_none">No projects match this search and these filters.</string>
+    <string name="projects_count">%1$s projects</string>
+    <string name="projects_stats_failed">Couldn\'t load the totals. Tap to retry.</string>
+    <string name="projects_stat_projects">Projects</string>
+    <string name="projects_stat_cost">Contract cost</string>
+    <string name="projects_stat_contractors">Contractors</string>
+    <string name="projects_show_charts">Show charts ▸</string>
+    <string name="projects_hide_charts">Hide charts ▾</string>
+    <string name="projects_by_year">Projects by year</string>
+    <string name="projects_by_region">Top regions</string>
+    <string name="projects_by_type">Type of work</string>
+    <string name="projects_top_contractors">Top contractors</string>
+    <string name="projects_filter_hint">Filter this list</string>
+    <string name="projects_any">Any</string>
+    <string name="projects_close">Close</string>
+    <string name="projects_contractor_hint">Search contractors</string>
+    <string name="projects_contractor_count">%1$s contractors</string>
+    <plurals name="projects_n_projects">
+        <item quantity="one">%1$d project</item>
+        <item quantity="other">%1$d projects</item>
+    </plurals>
+    <string name="projects_contractor_totals">%1$d projects · %2$s total</string>
+    <string name="projects_sort_cost">Highest cost</string>
+    <string name="projects_sort_year">Newest</string>
+    <string name="projects_sort_name">A to Z</string>
 </resources>

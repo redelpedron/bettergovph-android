@@ -1,34 +1,59 @@
 package io.github.redelpedron.bettergovlite.ui.projects
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.data.Flood
 import io.github.redelpedron.bettergovlite.data.FloodProject
 import io.github.redelpedron.bettergovlite.data.SearchHitMapper
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
-import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.TypeFlag
 import io.github.redelpedron.bettergovlite.ui.common.UiState
@@ -36,44 +61,263 @@ import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.text.NumberFormat
 import java.util.Locale
 
-private val pesos: NumberFormat = NumberFormat.getNumberInstance(Locale.US).apply { maximumFractionDigits = 0 }
+private val whole: NumberFormat = NumberFormat.getNumberInstance(Locale.US).apply { maximumFractionDigits = 0 }
+
+internal fun pesos(v: Double): String = "₱" + whole.format(v)
+
+/** ₱547.6B style, for the big totals. */
+internal fun pesosShort(v: Double): String = when {
+    v >= 1e9 -> "₱%.1fB".format(Locale.US, v / 1e9)
+    v >= 1e6 -> "₱%.1fM".format(Locale.US, v / 1e6)
+    else -> pesos(v)
+}
 
 /** Flood control projects, as on bettergov.ph/flood-control-projects. */
 @Composable
-fun ProjectsScreen(viewModel: QueryViewModel<Unit, FloodProject>, modifier: Modifier = Modifier) {
-    val query by viewModel.query.collectAsStateWithLifecycle()
-    val state by viewModel.results.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-
+fun ProjectsScreen(vm: ProjectsViewModel, openContractor: (String) -> Unit, modifier: Modifier = Modifier) {
+    var contractors by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize()) {
-        SearchField(query, viewModel::onQueryChange, stringResource(R.string.projects_hint))
-        when (val s = state) {
-            UiState.Idle, UiState.Loading -> LoadingBox()
-            is UiState.Failure -> ErrorBox(s.error, onRetry = viewModel::retry)
-            is UiState.Success ->
-                if (s.data.isEmpty()) {
-                    Hint(stringResource(R.string.search_no_results, query.trim()))
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(!contractors, { contractors = false }, label = { Text(stringResource(R.string.projects_tab_projects)) })
+            FilterChip(contractors, { contractors = true }, label = { Text(stringResource(R.string.projects_tab_contractors)) })
+        }
+        if (contractors) ContractorList(vm.lookups.contractors, openContractor) else ProjectList(vm, openContractor)
+    }
+}
+
+@Composable
+private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit) {
+    val context = LocalContext.current
+    val query by vm.query.collectAsStateWithLifecycle()
+    val filters by vm.filters.collectAsStateWithLifecycle()
+    val list by vm.list.collectAsStateWithLifecycle()
+    val stats by vm.stats.collectAsStateWithLifecycle()
+    var picking by remember { mutableStateOf<Flood.Field?>(null) }
+    val listState = rememberLazyListState()
+    val nearEnd by remember {
+        derivedStateOf {
+            val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            last >= listState.layoutInfo.totalItemsCount - 4
+        }
+    }
+    LaunchedEffect(nearEnd, list) { if (nearEnd) vm.loadMore() }
+
+    SearchField(query, vm::onQueryChange, stringResource(R.string.projects_hint))
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Flood.Field.entries.forEach { f ->
+            val value = filters.values[f]
+            FilterChip(
+                selected = value != null,
+                onClick = { picking = f },
+                label = { Text(value ?: f.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            )
+        }
+        if (filters.active) {
+            TextButton(onClick = vm::clearFilters) { Text(stringResource(R.string.projects_clear)) }
+        }
+    }
+    picking?.let { field ->
+        OptionPicker(field, vm.lookups.options(field, filters), filters.values[field], onDismiss = { picking = null }) {
+            vm.setFilter(field, it)
+            picking = null
+        }
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "stats") { StatsCard(stats, vm::retry, openContractor) }
+        when (val s = list) {
+            UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
+            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.height(240.dp)) }
+            is UiState.Success -> {
+                if (s.data.items.isEmpty()) {
+                    item { Hint(stringResource(R.string.projects_none)) }
                 } else {
-                    LazyColumn(
-                        Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(s.data, key = { it.id }) { ProjectCard(it) }
+                    item {
+                        Text(
+                            stringResource(R.string.projects_count, whole.format(s.data.total)),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    items(s.data.items, key = { it.id }) { ProjectCard(it, openContractor) }
+                    if (s.data.loadingMore) {
                         item {
-                            TextButton(onClick = { context.openUrl(SearchHitMapper.SITE + "/flood-control-projects") }) {
-                                Text(stringResource(R.string.projects_open_site))
+                            Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                             }
-                            Attribution(stringResource(R.string.projects_source))
                         }
                     }
                 }
+            }
+        }
+        item {
+            TextButton(onClick = { context.openUrl(SearchHitMapper.SITE + "/flood-control-projects") }) {
+                Text(stringResource(R.string.projects_open_site))
+            }
+            Attribution(stringResource(R.string.projects_source))
         }
     }
 }
 
 @Composable
-private fun ProjectCard(p: FloodProject) {
+private fun StatsCard(state: UiState<Flood.Stats>, retry: () -> Unit, openContractor: (String) -> Unit) {
+    var charts by rememberSaveable { mutableStateOf(false) }
+    OutlinedCard(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        when (state) {
+            UiState.Idle, UiState.Loading -> Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            }
+            is UiState.Failure -> TextButton(onClick = retry, Modifier.padding(4.dp)) {
+                Text(stringResource(R.string.projects_stats_failed))
+            }
+            is UiState.Success -> {
+                val st = state.data
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Stat(whole.format(st.totalProjects), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))
+                        Stat(pesosShort(st.totalCost), stringResource(R.string.projects_stat_cost), Modifier.weight(1f))
+                        Stat(whole.format(st.uniqueContractors), stringResource(R.string.projects_stat_contractors), Modifier.weight(1f))
+                    }
+                    Text(
+                        stringResource(if (charts) R.string.projects_hide_charts else R.string.projects_show_charts),
+                        Modifier.clickable { charts = !charts }.padding(vertical = 2.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    if (charts) {
+                        Bars(stringResource(R.string.projects_by_year), st.byYear)
+                        Bars(stringResource(R.string.projects_by_region), st.byRegion)
+                        Bars(stringResource(R.string.projects_by_type), st.byType)
+                        Bars(stringResource(R.string.projects_top_contractors), st.topContractors, openContractor)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stat(value: String, label: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+    }
+}
+
+/** A simple horizontal bar list: label, bar scaled to the largest count, count. */
+@Composable
+private fun Bars(title: String, data: List<Flood.Count>, onClick: ((String) -> Unit)? = null) {
+    if (data.isEmpty()) return
+    val max = data.maxOf { it.count }.coerceAtLeast(1)
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        data.forEach { c ->
+            Row(
+                Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick(c.value) } else Modifier),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(c.value, Modifier.width(132.dp), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box(Modifier.weight(1f).padding(horizontal = 6.dp)) {
+                    Box(
+                        Modifier.fillMaxWidth(c.count / max.toFloat()).height(8.dp)
+                            .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraSmall),
+                    )
+                }
+                Text(whole.format(c.count), style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionPicker(
+    field: Flood.Field,
+    options: List<Flood.Count>,
+    selected: String?,
+    onDismiss: () -> Unit,
+    onPick: (String?) -> Unit,
+) {
+    var filter by remember { mutableStateOf("") }
+    val shown = remember(filter, options) { options.filter { it.value.contains(filter.trim(), ignoreCase = true) } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(field.label) },
+        text = {
+            Column {
+                if (options.size > 12) SearchField(filter, { filter = it }, stringResource(R.string.projects_filter_hint))
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    item { Option(stringResource(R.string.projects_any), null, selected == null) { onPick(null) } }
+                    items(shown, key = { it.value }) { o -> Option(o.value, o.count, o.value == selected) { onPick(o.value) } }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.projects_close)) } },
+    )
+}
+
+@Composable
+private fun Option(label: String, count: Int?, selected: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+        count?.let { Text(whole.format(it), style = MaterialTheme.typography.labelSmall) }
+    }
+    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@Composable
+private fun ContractorList(all: List<Flood.Count>, openContractor: (String) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val sorted = remember(all) { all.sortedByDescending { it.count } }
+    val shown = remember(query, sorted) { sorted.filter { it.value.contains(query.trim(), ignoreCase = true) } }
+    SearchField(query, { query = it }, stringResource(R.string.projects_contractor_hint))
+    LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            Text(
+                stringResource(R.string.projects_contractor_count, whole.format(shown.size)),
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        items(shown, key = { it.value }) { c ->
+            Row(
+                Modifier.fillMaxWidth().clickable { openContractor(c.value) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(c.value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    pluralStringResource(R.plurals.projects_n_projects, c.count, c.count),
+                    Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        item { Attribution(stringResource(R.string.projects_source)) }
+    }
+}
+
+@Composable
+internal fun ProjectCard(p: FloodProject, openContractor: ((String) -> Unit)? = null) {
     OutlinedCard(
         Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -82,20 +326,34 @@ private fun ProjectCard(p: FloodProject) {
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             listOfNotNull(p.typeOfWork, p.year).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { TypeFlag(it) }
-            Text(p.description, style = MaterialTheme.typography.titleMedium)
+            Text(p.description, style = MaterialTheme.typography.titleSmall)
             p.location?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            p.contractor?.let {
-                Text(stringResource(R.string.projects_contractor, it), style = MaterialTheme.typography.bodySmall)
-            }
-            p.cost?.let {
+            p.contractor?.let { name ->
                 Text(
-                    "₱" + pesos.format(it),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    stringResource(R.string.projects_contractor, name),
+                    Modifier.then(if (openContractor != null) Modifier.clickable { openContractor(name) } else Modifier),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (openContractor != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 )
             }
+            p.cost?.let {
+                Text(pesos(it), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            }
         }
+    }
+}
+
+/** Keeps the system back gesture inside the Projects tab while a contractor is open. */
+@Composable
+fun ProjectsTab(vm: ProjectsViewModel, contractorVm: @Composable (String) -> ContractorViewModel, modifier: Modifier = Modifier) {
+    var contractor by rememberSaveable { mutableStateOf<String?>(null) }
+    val open = contractor
+    if (open != null) {
+        BackHandler { contractor = null }
+        ContractorScreen(open, contractorVm(open), onBack = { contractor = null }, modifier)
+    } else {
+        ProjectsScreen(vm, { contractor = it }, modifier)
     }
 }
