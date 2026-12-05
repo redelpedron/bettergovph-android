@@ -38,6 +38,11 @@ All paths are on `https://bettergov.ph`.
 BetterGov.ph rate-limits these to 120 requests per minute per IP, so search is
 debounced and nothing polls in the background.
 
+## Download
+
+Get the latest APK from https://redelpedron.github.io/bettergovph-android/
+(the site is `site/`, published by `.github/workflows/pages.yml`).
+
 ## Building
 
 Every push to `main` and every `v*` tag builds a **signed release APK** in

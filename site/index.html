@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetterGovPH lite: Android app for BetterGov.ph public data</title>
+<meta name="description" content="A lightweight Android app for BetterGov.ph public data: services, hotlines, the government directory and flood control projects, much of it offline.">
+<link rel="icon" href="assets/bettergov-emblem.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0B4FD9">
+<style>
+  @font-face { font-family: Figtree; src: url(assets/figtree.ttf) format("truetype"); font-weight: 300 900; font-display: swap; }
+  @font-face { font-family: Inter; src: url(assets/inter.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
+  :root { --navy: #0B4FD9; --ink: #0C1B33; --red: #C8102E; --line: #DCE3F0; --muted: #50607A; --bg: #F6F8FC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 Inter, system-ui, sans-serif; color: var(--ink); background: #fff; }
+  a { color: var(--navy); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header.top { background: var(--navy); color: #fff; }
+  header.top .bar { display: flex; align-items: center; gap: 10px; height: 56px; }
+  header.top img { height: 24px; }
+  .badge { font: 700 11px/1 Figtree, sans-serif; letter-spacing: .08em; padding: 4px 6px; border-radius: 4px; background: #fff; color: var(--navy); }
+  header.top nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+  header.top nav a { color: #fff; text-decoration: none; opacity: .9; }
+  .hero { background: linear-gradient(180deg, var(--navy) 0%, #0A3FB0 100%); color: #fff; padding: 56px 0 64px; }
+  .hero .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+  h1, h2, h3 { font-family: Figtree, Inter, sans-serif; line-height: 1.15; margin: 0 0 12px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -.01em; }
+  .hero p.lead { font-size: 18px; opacity: .92; margin: 0 0 28px; max-width: 34em; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: var(--navy); font: 700 17px Figtree, sans-serif;
+         padding: 14px 22px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .btn:hover { transform: translateY(-1px); }
+  .btn svg { width: 22px; height: 22px; }
+  .meta { margin-top: 14px; font-size: 14px; opacity: .85; }
+  .meta a { color: #fff; }
+  .emblem { justify-self: center; width: min(260px, 70%); filter: drop-shadow(0 12px 30px rgba(0,0,0,.25)); }
+  section { padding: 48px 0; }
+  section.alt { background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .eyebrow { font: 700 12px Figtree, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin-bottom: 8px; }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; background: #fff; }
+  .card h3 { font-size: 17px; margin-bottom: 4px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .tag { display: inline-block; font: 600 11px Inter, sans-serif; color: var(--navy); background: #E8EFFD; border-radius: 4px; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 6px 0; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; word-break: break-all; }
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: 13.5px; }
+  footer p { margin: 6px 0; }
+  @media (max-width: 760px) {
+    .hero .grid { grid-template-columns: 1fr; } .emblem { display: none; }
+    .features { grid-template-columns: 1fr; } header.top nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <img src="assets/bettergov-wordmark-white.png" alt="BetterGov.ph">
+    <span class="badge">LITE</span>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/redelpedron/bettergovph-android">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap grid">
+      <div>
+        <h1>BetterGovPH lite for Android</h1>
+        <p class="lead">Government services, hotlines, the full government directory and flood control projects from BetterGov.ph, in a small, fast app. Much of it works offline.</p>
+        <a class="btn" id="download" href="https://github.com/redelpedron/bettergovph-android/releases/latest/download/BetterGovPH-lite.apk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+          Download APK
+        </a>
+        <div class="meta"><span id="version">Latest release</span> · Android 8.0 or newer · <a id="notes" href="https://github.com/redelpedron/bettergovph-android/releases/latest">Release notes</a></div>
+      </div>
+      <img class="emblem" src="assets/bettergov-emblem.svg" alt="">
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="eyebrow">What's inside</div>
+      <h2>Public information, without the weight</h2>
+      <div class="features">
+        <div class="card"><h3>Services <span class="tag">guides offline</span></h3><p>Government services by category, with step-by-step guides.</p></div>
+        <div class="card"><h3>Hotlines <span class="tag">offline</span></h3><p>Emergency and agency hotlines. Tap to call or text.</p></div>
+        <div class="card"><h3>Government <span class="tag">offline</span></h3><p>Executive, departments, Senate, House, courts, constitutional bodies, embassies and local governments.</p></div>
+        <div class="card"><h3>Flood control projects</h3><p>Filters, totals, charts and contractor profiles, as on bettergov.ph.</p></div>
+        <div class="card"><h3>Holidays, travel and visa <span class="tag">offline</span></h3><p>Public holidays, visa rules by nationality and visa types.</p></div>
+        <div class="card"><h3>News and more</h3><p>Government news, the Philippines pages, transparency portals, exchange rates and weather.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="install">
+    <div class="wrap">
+      <div class="eyebrow">Install</div>
+      <h2>Installing the APK</h2>
+      <ol class="steps">
+        <li>Tap <strong>Download APK</strong> on your Android phone.</li>
+        <li>Open the downloaded file. If Android asks, allow your browser to install apps.</li>
+        <li>Tap <strong>Install</strong>. After that, the app tells you when a new version is out and updates itself, with your OK.</li>
+      </ol>
+      <p>Every release is signed with the same key. Its SHA-256 certificate fingerprint is<br>
+        <code>C9:08:94:E9:72:33:44:78:ED:EF:38:48:9C:43:86:D6:65:88:56:FE:D5:25:5E:F9:6D:94:5E:80:0C:DF:74:6D</code></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>BetterGovPH lite is a community app for BetterGov.ph public data. It is not an official BetterGov.ph app.</p>
+    <p>App code: MIT. Data from <a href="https://bettergov.ph">BetterGov.ph</a>, shared under CC BY-NC-ND 4.0. The BetterGov.ph name and logos belong to BetterGov.ph; see <a href="https://github.com/redelpedron/bettergovph-android/blob/main/NOTICE.md">NOTICE</a>.</p>
+  </div>
+</footer>
+
+<script>
+  // Fill in the version from the latest release; the links work without it.
+  fetch("https://api.github.com/repos/redelpedron/bettergovph-android/releases/latest")
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rel => {
+      const v = (rel.tag_name || "").replace(/^v/, "");
+      if (!v) return;
+      document.getElementById("version").textContent = "Version " + v;
+      document.getElementById("notes").href = rel.html_url;
+      const apk = (rel.assets || []).find(a => a.name === "BetterGovPH-lite.apk");
+      if (apk) document.getElementById("version").textContent += " · " + (apk.size / 1048576).toFixed(1) + " MB";
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>

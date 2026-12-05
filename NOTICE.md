@@ -82,4 +82,8 @@ the source of the data, by decision of this app's maintainer. Written
 permission from BetterGov.ph is recommended. The app says on its About screen
 that it is a community app, not an official BetterGov.ph app.
 
+The download site in `site/` (GitHub Pages) uses the same emblem
+(`site/assets/bettergov-emblem.svg`, the SVG itself) and wordmark, and the
+Figtree and Inter fonts (SIL OFL 1.1, see `licenses/`).
+
 The Bagong Pilipinas and eGovPH logos are not used.
