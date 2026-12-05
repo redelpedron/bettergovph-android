@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.audits
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -445,7 +446,10 @@ private fun LguScreen(vm: LguViewModel, slug: String, modifier: Modifier) {
                 val findings = op?.findings.orEmpty()
                 if (findings.isNotEmpty()) {
                     item(key = "findings-head") { SectionHeader(stringResource(R.string.audits_findings_year, f.year, findings.size)) }
-                    items(findings.size, key = { "finding-$it" }) { i -> FindingRow(findings[i].category, findings[i].text, findings[i].amount, findings[i].page) }
+                    items(findings.size, key = { "finding-$it" }) { i ->
+                        val x = findings[i]
+                        FindingRow(x.category, x.text, x.amount, x.page, pdf = op?.sourceFile?.let { Audits.lguPdf(it, x.page) })
+                    }
                 }
                 val trend = f.timeline.filter { it.assets != null }
                 if (trend.size > 1) {
@@ -563,12 +567,17 @@ private fun DepartmentScreen(vm: LoaderViewModel<Special.Snapshot<Audits.Departm
                     item(key = "findings-head-$year") { SectionHeader(stringResource(R.string.audits_findings_year, year, findings.size)) }
                     items(findings.size, key = { "dfinding-$year-$it" }) { i ->
                         val x = findings[i]
+                        // The observation is this agency's own line, often cut short in the
+                        // report's table; the category title is COA's government-wide finding.
+                        val own = x.observation?.trim()?.takeIf { it.isNotEmpty() }
                         FindingRow(
                             listOfNotNull(x.agencyName, x.projectOrFund).joinToString(" · ").ifEmpty { null },
-                            listOfNotNull(x.observation, x.categoryTitle).firstOrNull { it.isNotBlank() }.orEmpty(),
+                            own ?: x.categoryTitle.orEmpty(),
                             x.amount,
                             x.sourcePage,
-                            x.recommendation,
+                            recommendation = x.recommendation,
+                            context = if (own != null) x.categoryTitle else null,
+                            cut = own != null && own.last() !in ".!?)",
                         )
                     }
                 }
@@ -626,19 +635,100 @@ private fun Figure(label: String, value: String, note: String? = null) {
     }
 }
 
+/**
+ * One finding, laid out for reading (Audits.formatFinding): the lead, its
+ * "(a) … (b) …" parts as a hanging list, long ones folded behind "Show more",
+ * a note when the text lost words in extraction, then the amount it mentions
+ * and its page in the COA report.
+ */
 @Composable
-private fun FindingRow(label: String?, text: String, amount: Double?, page: Int?, recommendation: String? = null) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+private fun FindingRow(
+    label: String?,
+    text: String,
+    amount: Double?,
+    page: Int?,
+    pdf: String? = null,
+    recommendation: String? = null,
+    context: String? = null,
+    cut: Boolean = false,
+) {
+    val finding = remember(text) { Audits.formatFinding(text) }
+    val long = finding.lead.length + finding.items.sumOf { it.text.length } > FOLD_CHARS || finding.items.size > FOLD_ITEMS ||
+        (context?.length ?: 0) > 0
+    var open by rememberSaveable(text) { mutableStateOf(false) }
+    val folded = long && !open
+    val ctx = LocalContext.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         label?.let { Text(it.uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.primary) }
-        Text(text, style = MaterialTheme.typography.bodyMedium)
-        recommendation?.takeIf { it.isNotBlank() }?.let {
-            Text(stringResource(R.string.audits_recommendation, it.trim()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (finding.lead.isNotEmpty()) {
+            Text(
+                finding.lead + if (cut && finding.items.isEmpty()) "…" else "",
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = if (folded) 5 else Int.MAX_VALUE,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        val meta = listOfNotNull(amount?.let { Audits.peso(it) }, page?.let { "p. $it" })
-        if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val items = if (folded) finding.items.take(2) else finding.items
+        items.forEach { item ->
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp)) {
+                Text(item.marker, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                Text(item.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = if (folded) 3 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (!folded) {
+            context?.takeIf { it.isNotBlank() }?.let {
+                Text(stringResource(R.string.audits_finding_context, it.trim()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            recommendation?.takeIf { it.isNotBlank() }?.let {
+                Text(stringResource(R.string.audits_recommendation, it.trim()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (long) {
+            val more = finding.items.size - items.size
+            LinkText(
+                when {
+                    !folded -> stringResource(R.string.audits_show_less)
+                    more > 0 -> stringResource(R.string.audits_show_more_parts, more)
+                    else -> stringResource(R.string.audits_show_more)
+                },
+                if (folded) LinkKind.Expand else LinkKind.Collapse,
+                { open = !open },
+            )
+        }
+        if (finding.damaged) {
+            Text(
+                stringResource(R.string.audits_text_damaged),
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 10.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (amount != null) {
+                Text(
+                    stringResource(R.string.audits_amount_mentioned, Audits.peso(amount)),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            } else {
+                Box(Modifier.weight(1f))
+            }
+            if (page != null) {
+                if (pdf != null) {
+                    LinkText(stringResource(R.string.audits_report_page, page), LinkKind.External, { ctx.openUrl(pdf) })
+                } else {
+                    Text(stringResource(R.string.audits_report_page, page), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     }
     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
 }
+
+/** Findings longer than this, or with more parts than [FOLD_ITEMS], open folded. */
+private const val FOLD_CHARS = 420
+private const val FOLD_ITEMS = 3
 
 /** The source credit, with a link to the same page on audits.bettergov.ph. */
 @Composable

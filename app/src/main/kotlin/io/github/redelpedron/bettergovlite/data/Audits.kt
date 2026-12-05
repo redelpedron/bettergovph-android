@@ -306,6 +306,80 @@ object Audits {
 
     fun parseDepartment(text: String): DepartmentFile = lenientJson.decodeFromString(text)
 
+    // --- Finding text ---
+
+    /**
+     * A finding laid out for reading: the opening sentence, its lettered or
+     * numbered parts as a list, and whether the text looks damaged.
+     */
+    data class FindingText(val lead: String, val items: List<Item>, val damaged: Boolean) {
+        data class Item(val marker: String, val text: String)
+    }
+
+    private val LETTERS = ('a'..'h').map { it.toString() }
+    private val ROMANS = listOf("i", "ii", "iii", "iv", "v", "vi", "vii", "viii")
+    // "(a)", or "a)" / "a." after a space or colon; a run is only taken in order (a, b, c…).
+    private val MARKER = Regex("""\(([a-h]|i{1,3}|iv|vi{0,3})\)|(?<=^|[\s:;,])([a-h]|i{1,3}|iv|vi{0,3})[).](?=\s)""")
+
+    private fun MatchResult.label() = groupValues[1].ifEmpty { groupValues[2] }
+
+    // "P3.538 billion", "P10,164", "Php 1.2 million": COA's own peso signs, as ₱.
+    private val PESO = Regex("""(?<![A-Za-z₱])(?:Php ?|PHP ?|P)(?=\d{1,3}(?:[,.]\d|\s*(?:million|billion|thousand)\b))""")
+
+    // An amount whose number was lost: "of million", "totaling billion".
+    private val LOST_NUMBER = Regex("""\b(?:of|to|totaling|totalling|amounting to|aggregating)\s+(?:million|billion)\b""")
+
+    // A sentence that starts in the middle of a word: ". redit memos", ". on materials".
+    // Abbreviations ("Vol. I. thus", "No. 2", "pp.") and single capitals don't count.
+    private val LOWER_START = Regex("""(?<=[a-z0-9)%])(?<!\b(?i:[a-z]|e\.g|i\.e|vs|approx|par|pp|al|etc|cf|viz|esp|incl|resp|nos?|vol|sec|art|inc|co|rep|jr|sr|sq|bldgs?|brgy|govt|dept|mun|prov|est|ave|st|blk))\.\s+(?!(?:[a-h]|i{1,3}|iv|vi{0,3})[).]\s)[a-z]""")
+
+    // A finding copied out of a list in the opinion keeps the list's "; and," at its end.
+    private val LIST_TAIL = Regex("""\s*[;,]\s*(?:and|or)?\s*,?\s*$""")
+
+    /**
+     * Splits [raw] into a lead and its "(a) … (b) …" or "(i) … (ii) …" parts,
+     * writes COA's "P" amounts with the peso sign, drops a repeated marker
+     * ("(a) (a)"), and flags text that lost words when it was read from the
+     * PDF. The words themselves are never changed or guessed.
+     */
+    fun formatFinding(raw: String): FindingText {
+        var text = raw.replace(Regex("""\s+"""), " ").trim()
+        text = text.replace(Regex("""(\((?:[a-h]|i{1,3}|iv|vi{0,3})\))(?:\s*\1)+"""), "$1")
+        text = text.replace(PESO, "₱")
+        text = text.replace(LIST_TAIL, ".")
+        val damaged = LOST_NUMBER.containsMatchIn(text) || LOWER_START.containsMatchIn(text)
+        val markers = MARKER.findAll(text).filter { m ->
+            // A marker opens a part only at a clause boundary, not inside "Section 6(a)".
+            val before = text.substring(0, m.range.first).trimEnd()
+            before.isEmpty() || before.last() in ":;,." || before.endsWith(" and") || before.endsWith(" or") ||
+                before.endsWith(" to") || before.endsWith(" including") || before.endsWith(" due to")
+        }.toList()
+        val series = series(markers, LETTERS) ?: series(markers, ROMANS)
+        if (series == null) return FindingText(text, emptyList(), damaged)
+        val lead = text.substring(0, series.first().range.first).trim()
+        val items = series.mapIndexed { i, m ->
+            val end = if (i + 1 < series.size) series[i + 1].range.first else text.length
+            FindingText.Item("(" + m.label() + ")", tidyItem(text.substring(m.range.last + 1, end)))
+        }.filter { it.text.isNotEmpty() }
+        if (items.size < 2) return FindingText(text, emptyList(), damaged)
+        return FindingText(lead, items, damaged)
+    }
+
+    /** The longest run of markers in [order] starting at its first one: (a)(b)(c)… or (i)(ii)…. */
+    private fun series(markers: List<MatchResult>, order: List<String>): List<MatchResult>? {
+        val out = mutableListOf<MatchResult>()
+        for (m in markers) {
+            if (out.size < order.size && m.label() == order[out.size]) out += m
+        }
+        return out.takeIf { it.size >= 2 }
+    }
+
+    private fun tidyItem(s: String): String {
+        var t = s.trim()
+        t = t.replace(Regex("""(?:[;,]\s*)?(?:\band|\bor)?\s*[;,]?\s*$"""), "").trim()
+        return t.replaceFirstChar { it.uppercase() }
+    }
+
     // --- Display ---
 
     /** "₱4.89T", "−₱643M", "—" for a missing figure. */

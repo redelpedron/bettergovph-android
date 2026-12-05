@@ -490,6 +490,13 @@
     <string name="audits_op_adverse_means">The financial statements are not fairly presented.</string>
     <string name="audits_op_disclaimer_means">COA could not form an opinion, usually for lack of records.</string>
     <string name="audits_op_other_means">No opinion was issued for this year.</string>
+    <string name="audits_show_more">Show more</string>
+    <string name="audits_show_more_parts">Show all · %1$d more</string>
+    <string name="audits_show_less">Show less</string>
+    <string name="audits_finding_context">Across government: %1$s</string>
+    <string name="audits_text_damaged">Some words in this finding were lost when it was read from the COA report, so parts may not read right. The report page below has the full text.</string>
+    <string name="audits_amount_mentioned">%1$s mentioned</string>
+    <string name="audits_report_page">Report page %1$d</string>
     <string name="audits_open_site">Open on audits.bettergov.ph</string>
     <string name="audits_credit">Data: Commission on Audit annual financial reports, with PSA codes and populations, compiled by BetterGov.PH Public Audits (audits.bettergov.ph). Amounts as published; check the COA report before citing.</string>
     <string name="transparency_audits_blurb">COA audit opinions, findings and financial statements of local governments and national departments.</string>

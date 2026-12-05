@@ -156,4 +156,47 @@ class AuditsTest {
         assertTrue(runCatching { Audits.parseDepartment(html) }.isFailure)
         assertTrue(runCatching { Audits.parseDepartments(html) }.isFailure)
     }
+
+    @Test
+    fun `lettered parts become a list, with peso signs and no list tail`() {
+        val f = Audits.formatFinding(
+            "Cash-in-Bank balances of P3.538 billion as of December 31, 2018 was doubtful due to (a) reconciling items " +
+                "totalling P10.164 million; (b) closed bank accounts totalling P14.486 million were still carried in the books; " +
+                "and (c) discrepancies accumulated to P26.377 million; and,",
+        )
+        assertEquals("Cash-in-Bank balances of ₱3.538 billion as of December 31, 2018 was doubtful due to", f.lead)
+        assertEquals(listOf("(a)", "(b)", "(c)"), f.items.map { it.marker })
+        assertEquals("Reconciling items totalling ₱10.164 million", f.items[0].text)
+        assertEquals("Discrepancies accumulated to ₱26.377 million.", f.items[2].text)
+        assertFalse(f.damaged)
+    }
+
+    @Test
+    fun `a repeated marker is dropped and bare markers and roman parts are read`() {
+        val f = Audits.formatFinding("PPE was not validated, including: (a) (a) 925 items below threshold; (b) unidentified accounts; (c) a discrepancy.")
+        assertEquals(listOf("(a)", "(b)", "(c)"), f.items.map { it.marker })
+        assertEquals("925 items below threshold", f.items[0].text)
+
+        val bare = Audits.formatFinding("PPE is doubtful due to: a) Misclassification of accounts. b) Items below the threshold. c) Incomplete cleansing.")
+        assertEquals(3, bare.items.size)
+        assertFalse(bare.damaged)
+
+        val roman = Audits.formatFinding("Costs were not accounted for, including (i) materials not recorded and (ii) labor costs excluded from CIP.")
+        assertEquals(listOf("(i)", "(ii)"), roman.items.map { it.marker })
+    }
+
+    @Test
+    fun `references like Section 6(a) and single parts stay as text`() {
+        val f = Audits.formatFinding("Records were not kept, contrary to Section 6(a) of COA Circular 2020-006.")
+        assertTrue(f.items.isEmpty())
+        assertEquals("Records were not kept, contrary to Section 6(a) of COA Circular 2020-006.", f.lead)
+    }
+
+    @Test
+    fun `text that lost words in extraction is flagged, abbreviations are not`() {
+        assertTrue(Audits.formatFinding("PPEs with a reported year-end net book value of million; and PEs recorded.").damaged)
+        assertTrue(Audits.formatFinding("Cashbooks were not balanced. redit memos totaling ₱28.086 million were unrecorded.").damaged)
+        assertFalse(Audits.formatFinding("In violation of Section 124, MNGAS for LGU, Vol. I. thus the existence could not be ascertained.").damaged)
+        assertFalse(Audits.formatFinding("The 2,610 sq. meters parcel of land and Bldgs. and Other Structures were not recorded.").damaged)
+    }
 }
