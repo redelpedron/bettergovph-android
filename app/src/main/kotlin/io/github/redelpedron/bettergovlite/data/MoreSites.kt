@@ -1,7 +1,7 @@
 package io.github.redelpedron.bettergovlite.data
 
 /**
- * Other BetterGov.ph sites, listed in the app and opened in the browser:
+ * Other BetterGov.PH sites, listed in the app and opened in the browser:
  * visualizations.bettergov.ph and dynasties.bettergov.ph.
  *
  * Nothing from these sites is copied into the app: the visualizations repo
@@ -28,7 +28,7 @@ object MoreSites {
         id = "visualizations",
         title = "Visualizations",
         base = "https://visualizations.bettergov.ph",
-        blurb = "Charts and maps from BetterGov.ph's open data team on public works, budgets and procurement.",
+        blurb = "Charts and maps from BetterGov.PH's open data team on public works, budgets and procurement.",
         topics = listOf(
             Topic("Multi-purpose buildings", "/", "Where multi-purpose building funds went, by district and barangay."),
             Topic("Roads and bridges", "/roads-bridges", "DPWH road and bridge projects: coverage, allocations and progress."),
@@ -45,7 +45,7 @@ object MoreSites {
         id = "dynasties",
         title = "Dynasties",
         base = "https://dynasties.bettergov.ph",
-        blurb = "BetterGov.ph's tracker of elected officials who share a family name in the same province, from election results 2001 to 2025.",
+        blurb = "BetterGov.PH's tracker of elected officials who share a family name in the same province, from election results 2001 to 2025.",
         topics = listOf(
             Topic("Dynasty tracker", "/", "Search officials and see family groups by region, province and town, with each official's election history."),
         ),

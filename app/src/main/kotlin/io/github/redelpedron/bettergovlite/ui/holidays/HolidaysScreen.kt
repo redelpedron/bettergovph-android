@@ -68,6 +68,7 @@ private fun HolidaysContent(file: HolidayFile, modifier: Modifier) {
     HeroList(
         subtitle = stringResource(R.string.holidays_hero_subtitle),
         modifier = modifier,
+        offline = true,
         hero = { PillRow { years.forEach { y -> Pill("$y", y == year) { year = y } } } },
     ) {
         next?.let { (h, date) ->

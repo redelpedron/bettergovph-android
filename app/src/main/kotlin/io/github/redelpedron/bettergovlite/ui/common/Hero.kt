@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
@@ -84,6 +85,7 @@ fun HeroBand(
     subtitle: String? = null,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+    offline: Boolean = false,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     CompositionLocalProvider(LocalOnHero provides true) {
@@ -93,6 +95,7 @@ fun HeroBand(
         ) {
             if (title != null) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Color.White)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = HeroSubtitle)
+            if (offline) OfflineTag()
             content()
         }
     }
@@ -109,6 +112,7 @@ fun HeroList(
     subtitle: String? = null,
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
+    offline: Boolean = false,
     hero: @Composable ColumnScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
@@ -119,7 +123,7 @@ fun HeroList(
     ) {
         // No gap under the band: a first blue strip sits right against it on
         // every page. Rows that want air (cards) pad themselves.
-        item(key = "__hero__", contentType = "hero") { HeroBand(title, subtitle, content = hero) }
+        item(key = "__hero__", contentType = "hero") { HeroBand(title, subtitle, offline = offline, content = hero) }
         content()
     }
 }
@@ -157,6 +161,19 @@ fun HeroPending(
     HeroList(title, subtitle, modifier) {
         if (state is UiState.Failure) errorRow(state.error, retry) else loadingRow()
     }
+}
+
+/** "Works offline", one small tag on the band of pages whose data is built into the app. */
+@Composable
+private fun OfflineTag() {
+    Text(
+        stringResource(R.string.offline_tag).uppercase(),
+        Modifier.background(HeroGlass, MaterialTheme.shapes.extraSmall)
+            .border(1.dp, HeroGlassBorder, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        style = MaterialTheme.typography.labelSmall,
+        color = Color.White,
+    )
 }
 
 /** A white search box on the band that opens search elsewhere when tapped. */

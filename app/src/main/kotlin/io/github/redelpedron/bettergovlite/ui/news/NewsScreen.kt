@@ -151,7 +151,7 @@ private fun meta(item: News.Item): String = listOfNotNull(
     News.category(item.categoryId).label.uppercase(),
     item.date?.format(News.dateFormat),
     item.source,
-).joinToString("  ·  ")
+).joinToString(" · ")
 
 @Composable
 private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
@@ -180,7 +180,7 @@ private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
             }
             HeroList(
                 article.title,
-                meta(article) + if (minutes > 0) "  ·  " + stringResource(R.string.news_minutes, minutes) else "",
+                meta(article) + if (minutes > 0) " · " + stringResource(R.string.news_minutes, minutes) else "",
                 modifier,
             ) {
                 item { Spacer(Modifier.height(10.dp)) }

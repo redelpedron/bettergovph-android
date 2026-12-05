@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BetterGov.PH Lite</string>
-    <string name="unofficial_tagline">A lightweight community app for BetterGov.ph public data. Not an official BetterGov.ph app.</string>
+    <string name="unofficial_tagline">A lightweight community app for BetterGov.PH public data. Not an official BetterGov.PH app.</string>
     <string name="lite_suffix">lite</string>
     <!-- The name before the LITE badge wherever the app writes its own name. -->
     <string name="app_name_site" translatable="false">BetterGov.PH</string>
@@ -27,14 +27,14 @@
     <string name="services_title">Service categories</string>
     <string name="guides_title">Step-by-step guides</string>
     <string name="guides_steps">%1$d steps</string>
-    <string name="guides_reviewed">Reviewed by BetterGov.ph on %1$s. Built into the app, works offline.</string>
+    <string name="guides_reviewed">Reviewed by BetterGov.PH on %1$s. Built into the app, works offline.</string>
     <string name="services_all">All categories</string>
     <string name="services_filter_hint">Filter services</string>
 
 
     <string name="hotlines_hint">Search hotlines</string>
     <string name="hotlines_all">All</string>
-    <string name="hotlines_offline_note">Works offline: a copy of bettergov.ph/philippines/hotlines (BetterGov.ph data %1$s) is built into the app. Updates arrive with app updates.</string>
+    <string name="hotlines_offline_note">Works offline: a copy of bettergov.ph/philippines/hotlines (BetterGov.PH data %1$s) is built into the app. Updates arrive with app updates.</string>
 
     <string name="government_hint">Search offices, officials, LGUs, embassies</string>
     <string name="government_all">All branches</string>
@@ -47,34 +47,35 @@
     <string name="holidays_in_days">in %1$d days</string>
     <string name="holidays_pay">Holiday pay</string>
     <string name="holidays_sources">Proclamations</string>
-    <string name="holidays_verified">Verified by BetterGov.ph on %1$s. Built into the app, works offline.</string>
+    <string name="holidays_verified">Verified by BetterGov.PH on %1$s. Built into the app, works offline.</string>
 
     <string name="projects_hint">Search flood control projects, places, contractors</string>
     <string name="projects_contractor">Contractor: %1$s</string>
-    <string name="projects_open_site">Maps, contractors and full table on BetterGov.ph</string>
-    <string name="projects_source">Source: DPWH flood control project data, via BetterGov.ph</string>
+    <string name="projects_open_site">Maps, contractors and full table on BetterGov.PH</string>
+    <string name="projects_source">Source: DPWH flood control project data, via BetterGov.PH</string>
 
-    <string name="search_hint">Search services, agencies, officials</string>
+    <string name="search_hint">Search services, offices and officials</string>
     <string name="search_clear">Clear search</string>
     <string name="search_empty_prompt">Start typing to search government services and offices.</string>
     <string name="search_no_results">No results for “%1$s”.</string>
 
     <string name="forex_title">Exchange rates</string>
     <string name="forex_rate">1 %1$s = ₱%2$s</string>
-    <string name="forex_source">Source: %1$s, via BetterGov.ph</string>
+    <string name="forex_source">Source: %1$s, via BetterGov.PH</string>
 
     <string name="weather_title">Weather</string>
     <string name="weather_feels_like">Feels like %1$s°C</string>
     <string name="weather_details">Humidity %1$d%% · Wind %2$s m/s</string>
-    <string name="weather_source">Source: OpenWeather, via BetterGov.ph</string>
+    <string name="weather_source">Source: OpenWeather, via BetterGov.PH</string>
 
     <string name="retry">Retry</string>
-    <string name="error_network">Can\'t reach BetterGov.ph. Check your connection.</string>
+    <string name="offline_tag">Works offline</string>
+    <string name="error_network">Can\'t reach BetterGov.PH. Check your connection.</string>
     <string name="error_rate_limited">Too many requests. Try again in a minute.</string>
-    <string name="error_unavailable">BetterGov.ph couldn\'t answer right now (%1$d).</string>
+    <string name="error_unavailable">BetterGov.PH couldn\'t answer right now (%1$d).</string>
     <string name="error_unknown">Something went wrong reading the data.</string>
 
-    <string name="data_attribution">Data from BetterGov.ph, shared under CC BY-NC-ND 4.0.</string>
+    <string name="data_attribution">Data from BetterGov.PH, shared under CC BY-NC-ND 4.0.</string>
     <string name="travel_check">Visa check</string>
     <string name="travel_types">Visa types</string>
     <string name="travel_search">Your nationality</string>
@@ -149,29 +150,26 @@
     <string name="update_up_to_date">You have the latest version.</string>
     <string name="update_check_failed">Couldn\'t check for updates.</string>
     <string name="update_get">Update to %1$s</string>
-    <string name="home_search">Search services, offices, projects</string>
+    <string name="home_search">Search services, offices and officials</string>
     <string name="home_emergency">Emergency and key hotlines</string>
-    <string name="home_all_hotlines">All hotlines</string>
+    <string name="home_all_hotlines">See all hotlines</string>
     <string name="home_call">Call %1$s</string>
-    <string name="home_all_holidays">Calendar</string>
     <string name="home_news">Latest news</string>
-    <string name="home_all_news">All news</string>
+    <string name="home_all_news">See all news</string>
     <string name="home_services">Services by category</string>
-    <string name="home_all_services">All services</string>
+    <string name="home_all_services">See all services</string>
     <string name="home_services_offline">Services need a connection. Step-by-step guides work offline.</string>
-    <string name="home_projects">Flood control projects</string>
-    <string name="home_all_projects">Explore</string>
-    <string name="home_explore">More</string>
+    <string name="home_explore">Explore</string>
     <string name="home_offline">News needs a connection.</string>
     <string name="home_loading">Loading…</string>
     <string name="home_q_national_id">National ID</string>
-    <string name="home_q_birth_certificate">Birth Certificate</string>
-    <string name="home_q_business">Business Registration</string>
+    <string name="home_q_birth_certificate">Birth certificate</string>
+    <string name="home_q_business">Business registration</string>
     <string name="home_pop_id">Citizenship and ID</string>
     <string name="home_pop_business">Business</string>
     <string name="home_pop_education">Education</string>
     <string name="home_pop_health">Health</string>
-    <string name="home_view_all_services">View all services</string>
+    <string name="home_view_all_services">All services</string>
     <string name="menu_budget">People\'s Budget</string>
     <string name="budget_intro">The national budget from the People\'s Budget portal, budget.bettergov.ph: where the budget is now, and the sections of the site.</string>
     <string name="budget_campaign_strip">We are not ignorant</string>
@@ -197,19 +195,19 @@
     <string name="special_archived">Archived as of %1$s. The site no longer serves this page; this is the last copy the app kept.</string>
     <string name="special_offline">Offline copy from %1$s. It refreshes the next time you open it online.</string>
     <string name="services_hero_title">Government services</string>
-    <string name="services_hero_subtitle">Guides and services from BetterGov.ph, by category.</string>
-    <string name="hotlines_hero_subtitle">Emergency and government hotlines. Works offline.</string>
+    <string name="services_hero_subtitle">Guides and services from BetterGov.PH, by category.</string>
+    <string name="hotlines_hero_subtitle">Emergency and government hotlines.</string>
     <string name="hotlines_hero_911">Emergency: call 911</string>
     <string name="hotlines_hero_911_note">Police, fire and ambulance, anywhere in the Philippines.</string>
-    <string name="government_hero_subtitle">Departments, agencies, local governments and officials. Works offline.</string>
+    <string name="government_hero_subtitle">Departments, agencies, local governments and officials.</string>
     <string name="projects_hero_title">Flood control projects</string>
-    <string name="projects_hero_subtitle">DPWH projects, contractors and totals from BetterGov.ph.</string>
+    <string name="projects_hero_subtitle">DPWH projects, contractors and totals from BetterGov.PH.</string>
     <string name="news_hero_subtitle">News and releases from the e.gov.ph feed, as on bettergov.ph/news.</string>
-    <string name="holidays_hero_subtitle">Regular and special days, with pay rules. Works offline.</string>
-    <string name="ph_hero_subtitle">The country at a glance, its history, regions and culture. Works offline.</string>
-    <string name="travel_hero_subtitle">Visa rules for visiting the Philippines. Works offline.</string>
-    <string name="forex_hero_subtitle">Peso exchange rates from %1$s, via BetterGov.ph.</string>
-    <string name="weather_hero_subtitle">Current weather in major cities, via BetterGov.ph.</string>
+    <string name="holidays_hero_subtitle">Regular and special days, with pay rules.</string>
+    <string name="ph_hero_subtitle">The country at a glance, its history, regions and culture.</string>
+    <string name="travel_hero_subtitle">Visa rules for visiting the Philippines.</string>
+    <string name="forex_hero_subtitle">Peso exchange rates from %1$s, via BetterGov.PH.</string>
+    <string name="weather_hero_subtitle">Current weather in major cities, via BetterGov.PH.</string>
     <string name="budget_section_browse">Browse the budget</string>
     <string name="budget_open_site">Open on budget.bettergov.ph</string>
     <string name="gaa_title">Enacted budgets (GAA)</string>
@@ -248,7 +246,7 @@
     <string name="nep_top_funds">Largest funds</string>
     <string name="nep_top_programs">Largest programs</string>
     <string name="nep_objects">Largest line items</string>
-    <string name="nep_show_all">Show all %1$d</string>
+    <string name="nep_show_all">See all %1$d</string>
     <string name="house_title">House bill 2027</string>
     <string name="house_blurb">House Bill 10858 against the NEP, project by project, for DPWH, farm-to-market roads, health facilities and irrigation, and by district.</string>
     <string name="house_districts">By district</string>
@@ -294,12 +292,12 @@
     <string name="news_latest">Latest news</string>
     <string name="home_trending">Most requested this week</string>
     <string name="home_also_trending">Also trending</string>
-    <string name="home_browse_n_services">Browse all %1$d services</string>
+    <string name="home_browse_n_services">See all %1$d services</string>
     <string name="home_trending_note">Picked by bettergov.ph, as listed on its home page on %1$s.</string>
     <string name="home_calendar_eyebrow">The calendar · %1$d</string>
     <string name="home_upcoming_holidays">Upcoming holidays</string>
     <string name="home_see_all_holidays">See all %1$d holidays</string>
-    <string name="home_overview">BetterGov.ph in numbers</string>
+    <string name="home_overview">BetterGov.PH in numbers</string>
     <string name="home_overview_note">Counts from the bettergov.ph data in this app. The budget is the latest enacted one on budget.bettergov.ph.</string>
     <string name="home_fig_services">government services listed</string>
     <string name="home_fig_guides">step-by-step guides</string>
@@ -348,9 +346,9 @@
     <string name="charts_more_sub">visualizations.bettergov.ph has many more charts. They open on the site itself.</string>
     <string name="charts_more_open">More from BetterGov</string>
     <string name="menu_more_sites">More from BetterGov</string>
-    <string name="more_intro">Other BetterGov.ph sites. Each topic opens on the site itself, in your browser.</string>
+    <string name="more_intro">Other BetterGov.PH sites. Each topic opens on the site itself, in your browser.</string>
     <string name="more_open">Open in browser</string>
-    <string name="more_note">These pages are made and kept up to date by BetterGov.ph\'s volunteers, not by this app. They need a connection.</string>
-    <string name="transparency_more">Visualizations from BetterGov.ph</string>
+    <string name="more_note">These pages are made and kept up to date by BetterGov.PH\'s volunteers, not by this app. They need a connection.</string>
+    <string name="transparency_more">Visualizations from BetterGov.PH</string>
     <string name="transparency_more_blurb">Charts on public works, budgets and procurement, on visualizations.bettergov.ph.</string>
 </resources>

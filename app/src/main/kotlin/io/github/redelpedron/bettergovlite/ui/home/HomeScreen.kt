@@ -219,7 +219,7 @@ private fun HomeList(
                         Column(Modifier.fillMaxWidth().clickable { nav.news(n.id) }.padding(vertical = 6.dp)) {
                             Text(
                                 listOfNotNull(News.category(n.categoryId).label.uppercase(), n.date?.format(News.dateFormat))
-                                    .joinToString("  ·  "),
+                                    .joinToString(" · "),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )

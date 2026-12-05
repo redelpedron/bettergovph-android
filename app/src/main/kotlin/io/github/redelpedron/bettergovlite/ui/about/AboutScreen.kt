@@ -44,7 +44,7 @@ private val credits = listOf(
             "the code, documentation and design under the maintainer's direction. The maintainer " +
             "decides what is built and reviews each change, and every change is built and tested " +
             "automatically before it ships. The government data in the app is not written by AI: " +
-            "it comes from BetterGov.ph and the sources it names, shown as published.",
+            "it comes from BetterGov.PH and the sources it names, shown as published.",
         "https://github.com/redelpedron/bettergovph-android#ai-disclosure",
     ),
     Credit(
@@ -61,23 +61,23 @@ private val credits = listOf(
         "https://github.com/redelpedron/bettergovph-android",
     ),
     Credit(
-        "BetterGov.ph",
+        "BetterGov.PH",
         "Services, hotlines, the government directory, flood control projects, search, exchange " +
-            "rates and weather all come from BetterGov.ph. The hotlines list is a copy built " +
-            "into the app so it works offline. BetterGov.ph content is " +
+            "rates and weather all come from BetterGov.PH. The hotlines list is a copy built " +
+            "into the app so it works offline. BetterGov.PH content is " +
             "licensed CC BY-NC-ND 4.0 and is shown here unchanged, for non-commercial use. " +
-            "The BetterGov.ph name and logo belong to BetterGov.ph. This is a community " +
-            "app, not an official BetterGov.ph app.",
+            "The BetterGov.PH name and logo belong to BetterGov.PH. This is a community " +
+            "app, not an official BetterGov.PH app.",
         "https://bettergov.ph",
     ),
     Credit(
         "CC BY-NC-ND 4.0",
-        "License of the BetterGov.ph content shown in this app.",
+        "License of the BetterGov.PH content shown in this app.",
         "https://creativecommons.org/licenses/by-nc-nd/4.0/",
     ),
     Credit(
-        "BetterGov.ph source code (MIT)",
-        "The color palette and search-result link rules are adapted from the BetterGov.ph " +
+        "BetterGov.PH source code (MIT)",
+        "The color palette and search-result link rules are adapted from the BetterGov.PH " +
             "source code. Copyright (c) 2025-2026 BetterGov.ph contributors.",
         "https://github.com/bettergovph/bettergov",
     ),

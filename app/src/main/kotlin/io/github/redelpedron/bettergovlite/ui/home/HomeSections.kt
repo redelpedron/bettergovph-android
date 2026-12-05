@@ -40,7 +40,7 @@ import io.github.redelpedron.bettergovlite.ui.theme.EdNavyTint
 import io.github.redelpedron.bettergovlite.ui.theme.EdPaper2
 import io.github.redelpedron.bettergovlite.ui.theme.EdRed
 import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
-import io.github.redelpedron.bettergovlite.ui.theme.JetBrainsMono
+import io.github.redelpedron.bettergovlite.ui.theme.Inter
 import io.github.redelpedron.bettergovlite.ui.theme.LocalEd
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -48,11 +48,12 @@ import java.util.Locale
 import io.github.redelpedron.bettergovlite.ui.common.LinkKind
 import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 
-/** Small mono capitals, as bettergov.ph sets its eyebrows and facts. */
-private fun mono(color: Color, size: Int = 11) = TextStyle(
-    fontFamily = JetBrainsMono,
+/** Small capitals for eyebrows and facts: the app's one eyebrow style (Inter, like labelSmall). */
+private fun eyebrow(color: Color, size: Int = 11) = TextStyle(
+    fontFamily = Inter,
+    fontWeight = FontWeight.Medium,
     fontSize = size.sp,
-    letterSpacing = 1.4.sp,
+    letterSpacing = 0.8.sp,
     color = color,
 )
 
@@ -77,7 +78,7 @@ internal fun MostRequested(
             Text(
                 f.flag.uppercase(),
                 Modifier.background(EdRed).padding(horizontal = 8.dp, vertical = 3.dp),
-                style = mono(Color.White, 11),
+                style = eyebrow(Color.White, 11),
             )
             Image(
                 painterResource(R.drawable.bettergov_passport_guide),
@@ -85,21 +86,21 @@ internal fun MostRequested(
                 modifier = Modifier.fillMaxWidth().aspectRatio(2f),
                 contentScale = ContentScale.Crop,
             )
-            Text((f.agency + " · " + f.meta).uppercase(), style = mono(EdInk2))
+            Text((f.agency + " · " + f.meta).uppercase(), style = eyebrow(EdInk2))
             Text(f.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = EdInk)
             Text(f.lede, style = MaterialTheme.typography.bodyMedium, color = EdInk2)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                f.facts.forEach { Text(it.uppercase(), style = mono(EdInk2)) }
+                f.facts.forEach { Text(it.uppercase(), style = eyebrow(EdInk2)) }
             }
         }
         data.cards.forEach { c ->
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             Column(Modifier.fillMaxWidth().clickable { open(c.guide) }.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(c.agency.uppercase(), style = mono(EdInk2))
+                Text(c.agency.uppercase(), style = eyebrow(EdInk2))
                 Text(c.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = EdInk)
                 Text(c.lede, style = MaterialTheme.typography.bodySmall, color = EdInk2)
                 val facts = listOfNotNull(c.time, c.cost)
-                if (facts.isNotEmpty()) Text(facts.joinToString("  ·  ").uppercase(), style = mono(EdInk2))
+                if (facts.isNotEmpty()) Text(facts.joinToString(" · ").uppercase(), style = eyebrow(EdInk2))
             }
         }
         if (data.also.isNotEmpty()) {
@@ -107,11 +108,11 @@ internal fun MostRequested(
                 Modifier.fillMaxWidth().padding(top = 6.dp).background(EdPaper2).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(stringResource(R.string.home_also_trending).uppercase(), style = mono(EdInk2, 11))
+                Text(stringResource(R.string.home_also_trending).uppercase(), style = eyebrow(EdInk2, 11))
                 data.also.forEachIndexed { i, a ->
                     if (i > 0) HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                     Column(Modifier.fillMaxWidth().clickable { open(a.guide) }.padding(vertical = 7.dp)) {
-                        Text(a.agency.uppercase(), style = mono(EdInk2))
+                        Text(a.agency.uppercase(), style = eyebrow(EdInk2))
                         Text(a.title, style = MaterialTheme.typography.bodyLarge, color = EdInk)
                     }
                 }
@@ -152,7 +153,7 @@ internal fun UpcomingHolidays(
         contentColor = Color.White,
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.home_calendar_eyebrow, year).uppercase(), style = mono(HeroSubtitle, 11))
+            Text(stringResource(R.string.home_calendar_eyebrow, year).uppercase(), style = eyebrow(HeroSubtitle, 11))
             Text(
                 stringResource(R.string.home_upcoming_holidays),
                 Modifier.padding(top = 4.dp, bottom = 10.dp),
@@ -163,14 +164,14 @@ internal fun UpcomingHolidays(
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.width(72.dp)) {
                         Text(d.date.format(monthDay), style = MaterialTheme.typography.titleMedium)
-                        Text(d.date.format(weekday).uppercase(), style = mono(HeroSubtitle))
+                        Text(d.date.format(weekday).uppercase(), style = eyebrow(HeroSubtitle))
                     }
                     Text(
                         d.holiday.name,
                         Modifier.weight(1f).padding(horizontal = 8.dp),
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    Text((typeLabels[d.holiday.type] ?: d.holiday.type).uppercase(), Modifier.padding(top = 3.dp), style = mono(HeroSubtitle))
+                    Text((typeLabels[d.holiday.type] ?: d.holiday.type).uppercase(), Modifier.padding(top = 3.dp), style = eyebrow(HeroSubtitle))
                 }
             }
             HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.25f))

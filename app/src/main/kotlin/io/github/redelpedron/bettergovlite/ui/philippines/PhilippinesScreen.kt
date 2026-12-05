@@ -51,6 +51,7 @@ private fun PhilippinesContent(data: Philippines.Data, modifier: Modifier) {
     HeroList(
         subtitle = stringResource(R.string.ph_hero_subtitle),
         modifier = modifier,
+        offline = true,
         hero = { PillRow { pages.forEachIndexed { i, label -> Pill(stringResource(label), page == i) { page = i } } } },
     ) {
         when (page) {
@@ -80,7 +81,7 @@ private fun LazyListScope.about(data: Philippines.Data) {
         a.overview.paragraphs.forEach { Body(it) }
         Label(a.symbols.title)
     }
-    items(a.symbols.items.values.toList()) { s -> Card(s.label.uppercase() + "  ·  " + s.title, s.desc) }
+    items(a.symbols.items.values.toList()) { s -> Card(s.label.uppercase() + " · " + s.title, s.desc) }
     item {
         Label(a.keyInformation.title)
         a.keyInformation.items.values.forEach { KeyValue(it.label, it.value) }
@@ -96,7 +97,7 @@ private fun LazyListScope.history(data: Philippines.Data, open: (String) -> Unit
     }
     h.eras.forEach { era ->
         item(key = "era-" + era.id) {
-            Label(era.yr + "  ·  " + era.title)
+            Label(era.yr + " · " + era.title)
             Body(era.blurb, small = true)
         }
         items(data.entries(era), key = { it.id }) { e ->
@@ -130,7 +131,7 @@ private fun LazyListScope.regions(data: Philippines.Data) {
         data.quickFacts.forEach { KeyValue(it.label, it.value) }
     }
     data.regionGroups.forEach { (island, list) ->
-        item(key = "island-$island") { Label(island + "  ·  " + list.size) }
+        item(key = "island-$island") { Label(island + " · " + list.size) }
         items(list, key = { it.code }) { reg ->
             Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row {
@@ -160,7 +161,7 @@ private fun LazyListScope.culture(data: Philippines.Data, open: (String) -> Unit
     item { Label(stringResource(R.string.ph_languages)) }
     items(c.languages) { (name, where) -> KeyValue(name, where) }
     item { Label(stringResource(R.string.ph_festivals)) }
-    items(c.festivals, key = { it.name }) { f -> Card(f.name + "  ·  " + f.month + ", " + f.place, f.body) }
+    items(c.festivals, key = { it.name }) { f -> Card(f.name + " · " + f.month + ", " + f.place, f.body) }
     item { Label(stringResource(R.string.ph_food)) }
     items(c.foods) { (name, body) -> Card(name, body) }
     item {

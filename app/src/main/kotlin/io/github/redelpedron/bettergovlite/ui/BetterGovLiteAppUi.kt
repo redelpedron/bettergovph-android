@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
 import io.github.redelpedron.bettergovlite.ui.theme.LocalThemePrefs
 import io.github.redelpedron.bettergovlite.ui.theme.ThemeDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -88,20 +89,24 @@ private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Projects(R.string.tab_projects, R.drawable.ic_projects),
 }
 
-/** Screens over the tabs: search (header icon) and the overflow menu's minor screens. */
-private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int, val inMenu: Boolean = true) {
-    Search(R.string.tab_search, R.drawable.ic_search, inMenu = false),
-    News(R.string.menu_news, R.drawable.ic_news),
-    Holidays(R.string.menu_holidays, R.drawable.ic_event),
-    Philippines(R.string.menu_philippines, R.drawable.ic_flag),
-    Travel(R.string.menu_travel, R.drawable.ic_flight),
-    Budget(R.string.menu_budget, R.drawable.ic_money),
-    Transparency(R.string.menu_transparency, R.drawable.ic_visibility),
-    Charts(R.string.menu_charts, R.drawable.ic_chart),
-    More(R.string.menu_more_sites, R.drawable.ic_open_in_new),
-    Forex(R.string.menu_forex, R.drawable.ic_money),
-    Weather(R.string.menu_weather, R.drawable.ic_cloud),
-    About(R.string.menu_about, R.drawable.ic_info),
+/**
+ * Screens over the tabs: search (header icon) and the overflow menu's minor
+ * screens. [group] splits the menu with dividers: reading, public money,
+ * daily figures, the app.
+ */
+private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int, val group: Int, val inMenu: Boolean = true) {
+    Search(R.string.tab_search, R.drawable.ic_search, 0, inMenu = false),
+    News(R.string.menu_news, R.drawable.ic_news, 0),
+    Holidays(R.string.menu_holidays, R.drawable.ic_event, 0),
+    Philippines(R.string.menu_philippines, R.drawable.ic_flag, 0),
+    Travel(R.string.menu_travel, R.drawable.ic_flight, 0),
+    Budget(R.string.menu_budget, R.drawable.ic_money, 1),
+    Transparency(R.string.menu_transparency, R.drawable.ic_visibility, 1),
+    Charts(R.string.menu_charts, R.drawable.ic_chart, 1),
+    More(R.string.menu_more_sites, R.drawable.ic_open_in_new, 1),
+    Forex(R.string.menu_forex, R.drawable.ic_currency_exchange, 2),
+    Weather(R.string.menu_weather, R.drawable.ic_cloud, 2),
+    About(R.string.menu_about, R.drawable.ic_info, 3),
 }
 
 @Composable
@@ -189,7 +194,9 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                         Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.menu_more))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        Extra.entries.filter { it.inMenu }.forEach { e ->
+                        val menu = Extra.entries.filter { it.inMenu }
+                        menu.forEachIndexed { i, e ->
+                            if (i > 0 && menu[i - 1].group != e.group) HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text(stringResource(e.label), style = MaterialTheme.typography.bodyLarge) },
                                 leadingIcon = {

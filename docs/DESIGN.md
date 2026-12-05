@@ -80,6 +80,15 @@ Screens build from the same few pieces, so a change is made once:
 - **Web links** open in a Custom Tab (`openUrl`); calls, texts and e-mail go to
   their apps.
 
+### Words
+
+- The name is **BetterGov.PH**; **bettergov.ph** is only the web address.
+- Sentence case everywhere ("Birth certificate"), formal and plain.
+- Links to a full list read "See all …" ("See all hotlines", "See all 19 holidays").
+- Pages whose data is built into the app show one "Works offline" tag on the
+  band (`HeroList(offline = true)`) instead of saying so in the subtitle.
+- Parts of a line are joined with " · ", one space each side.
+
 ### Light and dark
 
 bettergov.ph is light only; the app's Dark theme is derived from its blues

@@ -82,6 +82,7 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
                 section?.label ?: stringResource(R.string.tab_government),
                 if (section == null) stringResource(R.string.government_hero_subtitle) else null,
                 modifier,
+                offline = section == null,
                 hero = {
                     SearchField(query, { query = it }, stringResource(R.string.government_hint))
                     // Branches as quick picks on the band; the full list is below.
