@@ -29,8 +29,11 @@ private val portals = listOf(
     Portal("Freedom of Information", "https://www.foi.gov.ph", "Request records from any national government agency."),
 )
 
+/** Opens in the app's People's Budget screen rather than the browser. */
+private const val BUDGET_PORTAL = "https://budget.bettergov.ph"
+
 @Composable
-fun TransparencyScreen(modifier: Modifier = Modifier) {
+fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Unit = {}) {
     val context = LocalContext.current
     LazyColumn(modifier.fillMaxSize()) {
         item {
@@ -43,10 +46,10 @@ fun TransparencyScreen(modifier: Modifier = Modifier) {
         }
         items(portals, key = { it.url }) { p ->
             Column(
-                Modifier.fillMaxWidth().clickable { context.openUrl(p.url) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().clickable { if (p.url == BUDGET_PORTAL) onPeoplesBudget() else context.openUrl(p.url) }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(p.label + "  ↗", style = MaterialTheme.typography.titleSmall)
+                Text(p.label + if (p.url == BUDGET_PORTAL) "  ›" else "  ↗", style = MaterialTheme.typography.titleSmall)
                 Text(p.blurb, style = MaterialTheme.typography.bodyMedium)
                 Text(p.url.removePrefix("https://"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }

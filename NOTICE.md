@@ -8,6 +8,9 @@ includes or depends on the following, each under its own terms.
 | BetterGov.ph color palette and search-link rules, adapted from [bettergovph/bettergov](https://github.com/bettergovph/bettergov) | `ui/theme/Color.kt`, `data/SearchHitMapper.kt` | MIT, Copyright (c) 2025-2026 BetterGov.ph contributors (`licenses/MIT-BetterGov.ph.txt`) |
 | Figtree font | `app/src/main/res/font/figtree.ttf` | SIL OFL 1.1 (`licenses/OFL-Figtree.txt`) |
 | Inter font | `app/src/main/res/font/inter.ttf` | SIL OFL 1.1 (`licenses/OFL-Inter.txt`) |
+| Anton font | `app/src/main/res/font/anton.ttf` | SIL OFL 1.1 (`licenses/OFL-Anton.txt`) |
+| JetBrains Mono font | `app/src/main/res/font/jetbrains_mono.ttf` | SIL OFL 1.1 (`licenses/OFL-JetBrainsMono.txt`) |
+| People's Budget display rules (region labels, office names, list order), stage list parser, campaign page palette, adapted from [bettergovph/ai-budget](https://github.com/bettergovph/ai-budget) | `data/Budget.kt`, `ui/budget/` | MIT, Copyright (c) 2026 BetterGov.ph (`licenses/MIT-BetterGov-budget.txt`) |
 | Material icon shapes | `app/src/main/res/drawable/ic_*.xml` | Apache 2.0 |
 | AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines, kotlinx.serialization, OkHttp | Gradle dependencies | Apache 2.0 |
 
@@ -87,3 +90,21 @@ The download site in `site/` (GitHub Pages) uses the same emblem
 Figtree and Inter fonts (SIL OFL 1.1, see `licenses/`).
 
 The Bagong Pilipinas and eGovPH logos are not used.
+
+## People's Budget (budget.bettergov.ph)
+
+The People's Budget screen reads data from the People's Budget portal by the
+People's Budget Coalition and BetterGov.PH. Its API and datasets are licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the app credits
+"People's Budget Coalition × BetterGov.PH" wherever it shows them and does not
+change the amounts.
+
+- "We are not ignorant" list: fetched at run time from
+  `https://budget-assets.bettergov.ph/hgab/2027/changes-list.json` and kept on
+  the phone for offline reading. Its footnote is the site's, unchanged.
+- Stage tracker: `app/src/main/assets/budget/stages.json` is
+  `BUDGET_2027_STAGES` from bettergovph/ai-budget `src/lib/budget-stage.ts`
+  at commit 644c360, unchanged (`tools/budgetstages2json.mjs`). The app also
+  reads that file from GitHub at run time so the tracker follows the site.
+- Campaign art: `app/src/main/res/drawable-nodpi/budget_campaign_fist.webp` is
+  the site's `public/campaign/fist.webp`, unchanged, credited to BetterGov.ph.

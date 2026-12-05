@@ -1,0 +1,115 @@
+package io.github.redelpedron.bettergovlite.data
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BudgetTest {
+
+    // As in bettergovph/ai-budget src/lib/budget-stage.ts at 644c360 (trimmed to the array).
+    private val stageSource = """
+        export const BUDGET_2027_STAGES: readonly BudgetStage[] = [
+          { name: 'NEP', short: 'NEP', when: 'Aug 2026', meta: 'Submitted by the President to Congress', to: '/2027', state: 'done' },
+          { name: 'House hearings', short: 'Hearings', when: 'Aug–Sep 2026', meta: 'Agencies answer questions on their budgets', to: '/hearings', state: 'done' },
+          { name: 'House bill', short: 'House bill', when: 'Approved', meta: 'HB 10858, approved on 3rd reading', to: '/hgab/2027/overview', state: 'done' },
+          { name: 'Senate', short: 'Senate', when: 'Now', meta: "Finance Committee's report (Nov 2026); floor vote next", to: '/senate/2027/overview', state: 'current' },
+          { name: 'Bicameral', short: 'Bicameral', when: 'Then', meta: 'Both chambers settle on one text', state: 'future' },
+          { name: 'Enacted budget (GAA)', short: 'GAA', when: 'Last', meta: 'Signed into law; FY2020–2026 so far', to: '/gaa', state: 'future' },
+        ];
+    """.trimIndent()
+
+    @Test
+    fun readsTheSitesStageSource() {
+        val s = Budget.parseStagesSource(stageSource)!!
+        assertEquals(2027, s.year)
+        assertEquals(6, s.stages.size)
+        assertEquals("Senate", s.current!!.name)
+        assertEquals("Finance Committee's report (Nov 2026); floor vote next", s.current!!.meta)
+        assertNull(s.stages[4].to)
+    }
+
+    @Test
+    fun bundledStagesMatchTheSource() {
+        val bundled = Budget.parseStages(File("src/main/assets/budget/stages.json").readText())
+        assertEquals(Budget.parseStagesSource(stageSource)!!.stages, bundled.stages)
+        assertEquals(2027, bundled.year)
+    }
+
+    @Test
+    fun reshapedSourceFallsBack() {
+        assertNull(Budget.parseStagesSource("export const STAGES = []"))
+        assertNull(Budget.parseStagesSource(stageSource.replace("state: 'future'", "state: 'later'")))
+    }
+
+    @Test
+    fun regionsAndOffices() {
+        assertEquals("Region V", Budget.regionShort("REGION V - BICOL"))
+        assertEquals("Region IV-A", Budget.regionShort("Region IVA - CALABARZON"))
+        assertEquals("MIMAROPA", Budget.regionShort("REGION IVB - MIMAROPA"))
+        assertEquals("NIR", Budget.regionShort("NEGROS ISLAND REGION (NIR)"))
+        assertEquals("Nationwide", Budget.regionShort("Nationwide"))
+        assertEquals("Batangas 2nd DEO", Budget.shortOffice("Batangas 2nd District Engineering Office"))
+        assertEquals("1st DEO", Budget.deoBadge("Davao de Oro 1st District Engineering Office", "Davao de Oro"))
+        assertEquals("Ifugao 1st DEO", Budget.deoBadge("Ifugao 1st District Engineering Office", "Benguet"))
+        assertEquals("Reps. A · B", Budget.seatHolders(listOf("A", "B")))
+    }
+
+    private val sample = """
+        {"schema":1,"fiscal_year":2027,"built_at":"2026-10-27T10:00:00.000Z","source_commit":"abc",
+         "legend":{},"programs":[{"key":"dpwh","label":"DPWH","house_stage":"hgab3","kinds":{"inserted":{"rows":2,"records":2,"nep_php":0,"house_php":3418571000,"delta_php":0,"unconfirmed_rows":0,"unconfirmed_php":0}}}],
+         "totals":{"rows":3,"records":3,"inserted_records":2,"adjusted_rows":1},
+         "rows":[
+          {"i":"a1","p":"dpwh","k":"inserted","s":"Inserted","t":"Daang Maharlika Road Development Project - Package B3-A","n":null,"h":1845741000,"d":null,"r":"REGION V - BICOL","o":"Central Office","w":"central","tr":null,"ds":null,"rp":null,"x":"/hgab/2027/dpwh/p/a1"},
+          {"i":"a2","p":"dpwh","k":"inserted","u":1,"s":"Inserted","t":"Road in Davao de Oro","n":null,"h":1572830000,"d":null,"m":2,"r":"Region XI","o":"Davao de Oro 1st District Engineering Office","w":"office","tr":"A","ds":"Davao de Oro 2nd","rp":["Rep. One"],"x":"/hgab/2027/dpwh/p/a2"},
+          {"i":"b1","p":"fmr","k":"increased","s":"Increased","t":"Farm road","n":1000,"h":1500,"d":500,"r":"CAR","pa":"FMR","o":null,"w":null,"tr":null,"ds":null,"rp":null,"x":"/hgab/2027/fmr/p/b1","future_field":true}
+         ]}
+    """.trimIndent()
+
+    @Test
+    fun parsesAndDescribesRows() {
+        val list = Budget.parseChanges(sample)
+        assertEquals(3, list.rows.size)
+        assertEquals(3, list.totals.records)
+        assertEquals(1845741000L, list.rows[0].h)
+        assertTrue(list.rows[1].unconfirmed)
+
+        assertEquals("DPWH · Region V · No district (Central Office)", Budget.meta(list.rows[0]).lead)
+        val m = Budget.meta(list.rows[1])
+        assertEquals("DPWH · Region XI · Davao de Oro 2nd", m.lead)
+        assertEquals("1st DEO", m.badge)
+        assertEquals("Rep. Rep. One", m.reps)
+        assertEquals("Farm-to-Market Roads · FMR · CAR", Budget.meta(list.rows[2]).lead)
+    }
+
+    @Test
+    fun filtersByKindProgramAndWords() {
+        val rows = Budget.parseChanges(sample).rows
+        val texts = rows.map(Budget::searchText)
+        assertEquals(2, Budget.filter(rows, texts, Budget.KIND_INSERTED, null, "").size)
+        assertEquals(listOf(2), Budget.filter(rows, texts, null, "fmr", "").map { it.index })
+        assertEquals(listOf(1), Budget.filter(rows, texts, null, null, "davao one").map { it.index })
+        assertEquals(0, Budget.filter(rows, texts, Budget.KIND_DECREASED, null, "").size)
+    }
+
+    @Test
+    fun amounts() {
+        assertEquals("₱1,845,741,000", Budget.peso(1845741000))
+        assertEquals("−₱500", Budget.signedPeso(-500))
+        assertEquals("+₱500", Budget.signedPeso(500))
+    }
+
+    @Test
+    fun specialSectionsDegrade() {
+        assertEquals(Special.Availability.Live, Special.availability(served = true, hasCopy = false))
+        assertEquals(Special.Availability.Archived, Special.availability(served = false, hasCopy = true))
+        assertEquals(Special.Availability.Hidden, Special.availability(served = false, hasCopy = false))
+        assertEquals(Special.Availability.Offline, Special.availability(served = null, hasCopy = true))
+        assertEquals(Special.Availability.Hidden, Special.availability(served = null, hasCopy = false))
+        assertEquals(Special.Status.Archived, Special.statusAfter(ApiError.Http(410)))
+        assertEquals(Special.Status.Offline, Special.statusAfter(ApiError.Http(503)))
+        assertEquals(Special.Status.Offline, Special.statusAfter(ApiError.Network))
+        assertNull(Special.statusAfter(ApiError.Parse))
+    }
+}

@@ -30,6 +30,15 @@ val Inter = FontFamily(
     variable(R.font.inter, FontWeight.SemiBold),
 )
 
+// The People's Budget campaign pages' faces: Anton for the stacked
+// headline, JetBrains Mono for labels and amounts (both SIL OFL 1.1).
+val Anton = FontFamily(Font(R.font.anton, FontWeight.Normal))
+
+val JetBrainsMono = FontFamily(
+    variable(R.font.jetbrains_mono, FontWeight.Medium),
+    variable(R.font.jetbrains_mono, FontWeight.Bold),
+)
+
 private val base = Typography()
 
 val AppTypography = Typography(

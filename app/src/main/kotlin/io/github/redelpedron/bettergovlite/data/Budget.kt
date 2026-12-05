@@ -1,0 +1,312 @@
+package io.github.redelpedron.bettergovlite.data
+
+import android.content.Context
+import java.text.NumberFormat
+import java.util.Locale
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * The People's Budget site (budget.bettergov.ph, bettergovph/ai-budget).
+ *
+ * Its API and datasets are CC BY 4.0, credited as "People's Budget Coalition ×
+ * BetterGov.PH"; its own pages are CC BY-NC-ND 4.0. Display rules below
+ * (labels, office names, the order of the parts of a line) follow the site's
+ * code (MIT, see licenses/MIT-BetterGov-budget.txt).
+ */
+object Budget {
+    const val SITE = "https://budget.bettergov.ph"
+    const val API = "$SITE/api/v1"
+    const val ASSETS = "https://budget-assets.bettergov.ph"
+    const val CREDIT = "People's Budget Coalition × BetterGov.PH"
+
+    // --- Where the 2027 budget is (src/lib/budget-stage.ts, exported by tools/budgetstages2json.mjs) ---
+
+    @Serializable
+    data class Stage(
+        val name: String,
+        val short: String,
+        val `when`: String,
+        val meta: String,
+        val to: String? = null,
+        val state: String,
+    ) {
+        val done get() = state == "done"
+        val current get() = state == "current"
+    }
+
+    @Serializable
+    data class Stages(val year: Int? = null, val commit: String? = null, val stages: List<Stage>) {
+        val current: Stage? get() = stages.firstOrNull { it.current }
+    }
+
+    fun parseStages(text: String): Stages = lenientJson.decodeFromString(text)
+
+    /** The site's stage list at the tip of its default branch, read by [parseStagesSource]. */
+    const val STAGES_SOURCE = "https://raw.githubusercontent.com/bettergovph/ai-budget/main/src/lib/budget-stage.ts"
+
+    private val STATES = setOf("done", "current", "future")
+
+    /**
+     * Reads `export const BUDGET_<year>_STAGES = [ { name: '…', … }, … ]`
+     * from the site's TypeScript source. Null unless every entry has the
+     * fields the tracker needs, so a reshaped file falls back to the bundled
+     * copy instead of drawing a wrong tracker.
+     */
+    fun parseStagesSource(source: String): Stages? {
+        val head = Regex("BUDGET_(\\d{4})_STAGES[^=]*=\\s*\\[").find(source) ?: return null
+        val end = source.indexOf("];", head.range.last)
+        if (end < 0) return null
+        val body = source.substring(head.range.last + 1, end)
+        val field = Regex("(\\w+)\\s*:\\s*('((?:[^'\\\\]|\\\\.)*)'|\"((?:[^\"\\\\]|\\\\.)*)\")")
+        val stages = Regex("\\{([^{}]*)\\}").findAll(body).toList().map { obj ->
+            val f = field.findAll(obj.groupValues[1]).associate { m ->
+                val raw = m.groupValues[3].ifEmpty { m.groupValues[4] }
+                m.groupValues[1] to raw.replace(Regex("\\\\(.)"), "$1")
+            }
+            val state = f["state"]?.takeIf { it in STATES } ?: return null
+            Stage(
+                name = f["name"] ?: return null,
+                short = f["short"] ?: f["name"]!!,
+                `when` = f["when"].orEmpty(),
+                meta = f["meta"].orEmpty(),
+                to = f["to"],
+                state = state,
+            )
+        }
+        if (stages.size < 3) return null
+        return Stages(year = head.groupValues[1].toInt(), stages = stages)
+    }
+
+    fun loadStages(context: Context): Stages =
+        context.assets.open("budget/stages.json").bufferedReader().use { parseStages(it.readText()) }
+
+    // --- "We are not ignorant": every inserted and adjusted project in the FY2027 House bill ---
+    // (src/lib/hgab-changes-list.ts: data/hgab/2027/changes-list.json on the data host)
+
+    const val CHANGES_PAGE = "$SITE/hgab/2027/we-are-not-ignorant"
+    const val CHANGES_JSON = "$ASSETS/hgab/2027/changes-list.json"
+    const val CHANGES_CSV = "$ASSETS/hgab/2027/changes-list.csv"
+
+    @Serializable
+    data class ChangeRow(
+        /** Record id in the program's projects. */
+        val i: String,
+        /** Program: dpwh, fmr, hfep or nia. */
+        val p: String,
+        /** inserted, increased or decreased. */
+        val k: String,
+        /** 1 = unconfirmed match, counted with the insertions. */
+        val u: Int? = null,
+        val s: String = "",
+        val t: String,
+        /** NEP amount in pesos; null = no NEP record. */
+        val n: Long? = null,
+        /** House bill amount in pesos; null = no House record. */
+        val h: Long? = null,
+        /** House minus NEP, adjusted rows only. */
+        val d: Long? = null,
+        /** Lines the House bill lists for this row, when more than one. */
+        val m: Int? = null,
+        val r: String? = null,
+        val pv: String? = null,
+        val pa: String? = null,
+        val o: String? = null,
+        val w: String? = null,
+        val tr: String? = null,
+        val ds: String? = null,
+        val rp: List<String>? = null,
+        /** Record page path on budget.bettergov.ph. */
+        val x: String = "",
+    ) {
+        val inserted get() = k == KIND_INSERTED
+        val unconfirmed get() = u == 1
+    }
+
+    @Serializable
+    data class KindTotals(
+        val rows: Int = 0,
+        val records: Int = 0,
+        @SerialName("nep_php") val nep: Long = 0,
+        @SerialName("house_php") val house: Long = 0,
+        @SerialName("delta_php") val delta: Long = 0,
+    )
+
+    @Serializable
+    data class ChangeProgram(val key: String, val label: String, val kinds: Map<String, KindTotals> = emptyMap())
+
+    @Serializable
+    data class ChangeTotals(
+        val rows: Int = 0,
+        val records: Int = 0,
+        @SerialName("inserted_records") val insertedRecords: Int = 0,
+        @SerialName("adjusted_rows") val adjustedRows: Int = 0,
+    )
+
+    @Serializable
+    data class ChangesList(
+        @SerialName("fiscal_year") val fiscalYear: Int = 2027,
+        @SerialName("built_at") val builtAt: String? = null,
+        @SerialName("source_commit") val sourceCommit: String? = null,
+        val programs: List<ChangeProgram> = emptyList(),
+        val totals: ChangeTotals = ChangeTotals(),
+        val rows: List<ChangeRow>,
+    )
+
+    fun parseChanges(text: String): ChangesList = lenientJson.decodeFromString(text)
+
+    const val KIND_INSERTED = "inserted"
+    const val KIND_INCREASED = "increased"
+    const val KIND_DECREASED = "decreased"
+    val KINDS = listOf(KIND_INSERTED, KIND_INCREASED, KIND_DECREASED)
+
+    /** Program names as the site's tabs show them. */
+    val PROGRAM_LABELS = linkedMapOf(
+        "dpwh" to "DPWH",
+        "fmr" to "Farm-to-Market Roads",
+        "hfep" to "Health Facilities",
+        "nia" to "Irrigation",
+    )
+
+    /** What a DPWH line with no district says instead. */
+    val NO_DISTRICT_TEXT = mapOf(
+        "central" to "No district (Central Office)",
+        "regional" to "No district (regional office)",
+        "office_change" to "No district (office changed from the NEP)",
+        "no_office" to "No district (grouped lines name no office)",
+    )
+
+    const val DEO_MEANING = "DEO: district engineering office, the DPWH unit that carries out projects in its area. " +
+        "Its number is its own and need not match the legislative district it serves."
+
+    private val REGION_SHORT = mapOf(
+        "NCR" to "NCR", "CAR" to "CAR", "I" to "Region I", "II" to "Region II", "III" to "Region III",
+        "IV-A" to "Region IV-A", "MIMAROPA" to "MIMAROPA", "V" to "Region V", "VI" to "Region VI", "NIR" to "NIR",
+        "VII" to "Region VII", "VIII" to "Region VIII", "IX" to "Region IX", "X" to "Region X", "XI" to "Region XI",
+        "XII" to "Region XII", "XIII" to "Region XIII", "BARMM" to "BARMM",
+    )
+
+    /** One key for every way the documents print a region; null when unrecognised (regionKeyOf). */
+    fun regionKey(label: String?): String? {
+        if (label.isNullOrBlank()) return null
+        val s = label.uppercase(Locale.ROOT).replace(Regex("[‐-―]"), "-")
+        return when {
+            Regex("\\bNCR\\b|NATIONAL CAPITAL|METRO MANILA").containsMatchIn(s) -> "NCR"
+            Regex("\\bCAR\\b|CORDILLERA").containsMatchIn(s) -> "CAR"
+            Regex("\\bBARMM\\b|BANGSAMORO|\\bARMM\\b").containsMatchIn(s) -> "BARMM"
+            Regex("\\bNIR\\b|NEGROS ISLAND").containsMatchIn(s) -> "NIR"
+            Regex("MIMAROPA|\\bIV-?B\\b").containsMatchIn(s) -> "MIMAROPA"
+            Regex("CALABARZON|\\bIV-?A\\b").containsMatchIn(s) -> "IV-A"
+            s.contains("CARAGA") -> "XIII"
+            else -> Regex("\\bREGION\\s+([IVX]+)\\b").find(s)?.groupValues?.get(1)?.takeIf { it in REGION_SHORT }
+        }
+    }
+
+    /** "Region V" for "REGION V - BICOL"; the label as published when unrecognised. */
+    fun regionShort(label: String?): String? {
+        if (label.isNullOrBlank()) return null
+        return regionKey(label)?.let(REGION_SHORT::get) ?: label
+    }
+
+    /** "Batangas 2nd District Engineering Office" → "Batangas 2nd DEO". */
+    fun shortOffice(label: String): String = label
+        .replace(Regex("\\bSub[\\s-]*District Engineering Office\\b", RegexOption.IGNORE_CASE), "Sub-DEO")
+        .replace(Regex("\\bDistrict Engineering Office\\b", RegexOption.IGNORE_CASE), "DEO")
+
+    /** The office beside the district it serves: "1st DEO" when it shares the district's province, else the full name. */
+    fun deoBadge(office: String, jurisdiction: String?): String {
+        val name = office.replace(Regex("\\bDistrict Engineering Office\\b", RegexOption.IGNORE_CASE), "DEO").trim()
+        val j = jurisdiction?.trim().orEmpty()
+        if (j.isNotEmpty() && name.lowercase().startsWith(j.lowercase() + " ")) {
+            val rest = name.substring(j.length + 1)
+            if (Regex("^\\d+(st|nd|rd|th)\\b", RegexOption.IGNORE_CASE).containsMatchIn(rest) ||
+                Regex("^sub-deo$", RegexOption.IGNORE_CASE).matches(rest)
+            ) {
+                return rest
+            }
+        }
+        return name
+    }
+
+    /** "Rep. JB Bernos" / "Reps. A · B". */
+    fun seatHolders(names: List<String>?): String? {
+        if (names.isNullOrEmpty()) return null
+        return (if (names.size > 1) "Reps. " else "Rep. ") + names.joinToString(" · ")
+    }
+
+    /** The muted line under a title: [lead], then a DEO [badge] when the office serves one district, then [reps]. */
+    data class Meta(val lead: String, val badge: String?, val reps: String?)
+
+    fun meta(r: ChangeRow): Meta {
+        val parts = mutableListOf(PROGRAM_LABELS[r.p] ?: r.p)
+        r.pa?.let(parts::add)
+        regionShort(r.r)?.let(parts::add)
+        r.pv?.let(parts::add)
+        var badge: String? = null
+        if (r.w == "office" && r.ds != null && r.o != null) {
+            val office = shortOffice(r.o)
+            val n = r.rp?.size ?: 1
+            if (r.tr == "B") {
+                parts += listOf("DPWH $office", "shared by $n districts, not split", "serves ${r.ds}")
+            } else {
+                val jurisdiction = r.ds.replace(Regex("\\s+(\\d+(st|nd|rd|th)|\\(lone\\))$", RegexOption.IGNORE_CASE), "")
+                parts += r.ds
+                badge = deoBadge(office, jurisdiction)
+            }
+        } else {
+            if (r.o != null && r.w != "central") parts += "DPWH ${shortOffice(r.o)}"
+            if (r.w != null && r.w != "office") NO_DISTRICT_TEXT[r.w]?.let(parts::add)
+        }
+        val reps = if (r.w == "office") seatHolders(r.rp) else null
+        return Meta(parts.joinToString(" · "), badge, reps)
+    }
+
+    /**
+     * Rows whose kind and program match and whose [texts] (from [searchText],
+     * same order) contain every word of [query], with their place in the list.
+     */
+    fun filter(
+        rows: List<ChangeRow>,
+        texts: List<String>,
+        kind: String?,
+        program: String?,
+        query: String,
+    ): List<IndexedValue<ChangeRow>> {
+        val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return rows.withIndex().filter { (i, r) ->
+            (kind == null || r.k == kind) &&
+                (program == null || r.p == program) &&
+                (words.isEmpty() || words.all(texts[i]::contains))
+        }
+    }
+
+    /** What the list's search looks in: title, office, districts, region, program and representatives. */
+    fun searchText(r: ChangeRow): String = listOfNotNull(
+        r.t, r.o, r.ds, r.r, regionShort(r.r), r.pv, r.pa, PROGRAM_LABELS[r.p], r.rp?.joinToString(" "),
+    ).joinToString(" ").lowercase()
+
+    /** The campaign page's footnote, as published. */
+    const val CHANGES_FOOTNOTE = "Amounts are as published in the NEP and House Bill 10858 (third reading). " +
+        "Projects are listed by the DPWH office that carries them out; the documents do not say who asked for any project. " +
+        "Matches are candidates, not findings."
+
+    private val pesoFormat = NumberFormat.getIntegerInstance(Locale.US)
+
+    fun peso(n: Long): String = "₱" + pesoFormat.format(n)
+
+    fun signedPeso(n: Long): String = (if (n < 0) "−" else "+") + peso(kotlin.math.abs(n))
+
+    /** "₱1.85B", "₱302.1M": short amounts for totals. */
+    fun shortPeso(n: Long): String {
+        val a = kotlin.math.abs(n).toDouble()
+        val sign = if (n < 0) "−" else ""
+        return when {
+            a >= 1e12 -> sign + "₱" + trim(a / 1e12) + "T"
+            a >= 1e9 -> sign + "₱" + trim(a / 1e9) + "B"
+            a >= 1e6 -> sign + "₱" + trim(a / 1e6) + "M"
+            else -> sign + peso(kotlin.math.abs(n))
+        }
+    }
+
+    private fun trim(v: Double): String = String.format(Locale.US, if (v >= 100) "%.0f" else if (v >= 10) "%.1f" else "%.2f", v)
+}

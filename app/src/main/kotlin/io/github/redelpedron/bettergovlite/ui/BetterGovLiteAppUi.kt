@@ -57,6 +57,8 @@ import io.github.redelpedron.bettergovlite.ui.search.SearchScreen
 import io.github.redelpedron.bettergovlite.ui.services.ServicesScreen
 import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
 import io.github.redelpedron.bettergovlite.ui.travel.TravelScreen
+import io.github.redelpedron.bettergovlite.ui.budget.BudgetScreen
+import io.github.redelpedron.bettergovlite.ui.budget.BudgetViewModel
 import io.github.redelpedron.bettergovlite.ui.weather.WeatherScreen
 import io.github.redelpedron.bettergovlite.update.UpdateDialogs
 import io.github.redelpedron.bettergovlite.update.UpdateViewModel
@@ -77,6 +79,7 @@ private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int, 
     Holidays(R.string.menu_holidays, R.drawable.ic_event),
     Philippines(R.string.menu_philippines, R.drawable.ic_flag),
     Travel(R.string.menu_travel, R.drawable.ic_flight),
+    Budget(R.string.menu_budget, R.drawable.ic_money),
     Transparency(R.string.menu_transparency, R.drawable.ic_visibility),
     Forex(R.string.menu_forex, R.drawable.ic_money),
     Weather(R.string.menu_weather, R.drawable.ic_cloud),
@@ -176,7 +179,8 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             Extra.Holidays -> HolidaysScreen(modifier)
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
-            Extra.Transparency -> TransparencyScreen(modifier)
+            Extra.Budget -> BudgetScreen(viewModel(key = "budget") { BudgetViewModel(api, offline) }, modifier)
+            Extra.Transparency -> TransparencyScreen(modifier, onPeoplesBudget = { extra = Extra.Budget })
             Extra.About -> AboutScreen(updateVm, modifier)
             null -> when (tab) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
@@ -214,6 +218,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                         override fun philippines() { extra = Extra.Philippines }
                         override fun travel() { extra = Extra.Travel }
                         override fun transparency() { extra = Extra.Transparency }
+                        override fun budget() { extra = Extra.Budget }
                     },
                     modifier,
                 )

@@ -40,7 +40,7 @@ class ApiException(val error: ApiError, cause: Throwable? = null) : Exception(er
  * The Worker allows requests without an Origin header (native clients) and
  * rate-limits them to 120 per minute per IP, so the app never polls.
  */
-class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper.SITE) {
+class BetterGovApi(private val cacheDir: File, private val baseUrl: String = SearchHitMapper.SITE) {
 
     private val json = lenientJson
     private val jsonType = "application/json".toMediaType()
@@ -52,7 +52,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
         .addInterceptor { chain ->
             chain.proceed(
                 chain.request().newBuilder()
-                    .header("User-Agent", "BetterGovPHLite-Android/${BuildConfig.VERSION_NAME}")
+                    .header("User-Agent", USER_AGENT)
                     .header("Accept", "application/json")
                     .build(),
             )
@@ -245,6 +245,10 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
         post("/api/search/indexes/$index/search", request.toString()) { map(json.parseToJsonElement(it).jsonObject) }
 
     companion object {
+        /** Sent with every request; the People's Budget API asks clients to say who they are. */
+        val USER_AGENT = "BetterGovPHLite-Android/${BuildConfig.VERSION_NAME} (+https://github.com/redelpedron/bettergovph-android)"
+        private const val HOUR = 60L * 60 * 1000
+
         const val INDEX_MAIN = "bettergov"
         const val INDEX_FLOOD = "bettergov_flood_control"
         const val INDEX_CONTRACTORS = "contractors"
@@ -252,6 +256,79 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
         private val CONTRACTOR_FIELDS = setOf(
             "description", "address", "phone", "email", "website", "key_personnel", "sec_registration", "license",
         )
+    }
+
+    /**
+     * Every inserted and adjusted project in the FY2027 House bill, from the
+     * People's Budget data host (a few MB). Kept on disk and refreshed at most
+     * every 12 hours; the last copy stays readable offline or once the site
+     * stops serving it.
+     */
+    suspend fun budgetChanges(): Special.Snapshot<Budget.ChangesList> =
+        special(Budget.CHANGES_JSON, budgetChangesFile, 12 * HOUR, Budget::parseChanges)
+
+    /** Whether to show the "We are not ignorant" entry point. */
+    suspend fun budgetChangesAvailability(): Special.Availability = probe(Budget.CHANGES_JSON, budgetChangesFile)
+
+    private val budgetChangesFile get() = File(cacheDir, "special/budget-changes-list.json")
+
+    /**
+     * Where the 2027 budget is: the site's stage list, read from its source
+     * on GitHub so the tracker moves when the site's does. Null when it can't
+     * be read; callers then use the copy bundled in the app.
+     */
+    suspend fun budgetStages(): Special.Snapshot<Budget.Stages>? = try {
+        special(Budget.STAGES_SOURCE, File(cacheDir, "special/budget-stage.ts"), 24 * HOUR) { text ->
+            Budget.parseStagesSource(text) ?: throw ApiException(ApiError.Parse)
+        }
+    } catch (_: ApiException) {
+        null
+    }
+
+    /**
+     * A time-bound special section's data: [url]'s body, kept in [file].
+     * A copy younger than [maxAgeMs] is used as is; otherwise it is fetched
+     * again, and the kept copy is returned (as Offline or Archived) when the
+     * fetch fails. Only a failure with nothing kept is thrown.
+     */
+    private suspend fun <T> special(url: String, file: File, maxAgeMs: Long, decode: (String) -> T): Special.Snapshot<T> =
+        withContext(Dispatchers.IO) {
+            val kept = file.takeIf { it.isFile }
+            val age = kept?.let { System.currentTimeMillis() - it.lastModified() }
+            if (kept != null && age != null && age in 0..maxAgeMs) {
+                runCatching { decode(kept.readText()) }.getOrNull()
+                    ?.let { return@withContext Special.Snapshot(it, kept.lastModified(), Special.Status.Live) }
+            }
+            val text = try {
+                execute(Request.Builder().url(url).get().build()) { it }
+            } catch (e: ApiException) {
+                val status = Special.statusAfter(e.error)
+                val copy = kept?.let { f -> runCatching { decode(f.readText()) }.getOrNull() }
+                if (status != null && copy != null) return@withContext Special.Snapshot(copy, kept.lastModified(), status)
+                throw e
+            }
+            val value = decode(text)
+            file.parentFile?.mkdirs()
+            val tmp = File(file.path + ".tmp")
+            tmp.writeText(text)
+            if (!tmp.renameTo(file)) tmp.delete()
+            Special.Snapshot(value, System.currentTimeMillis(), Special.Status.Live)
+        }
+
+    /** A HEAD request on [url]: is it still served, and is a copy kept in [file]? */
+    private suspend fun probe(url: String, file: File): Special.Availability = withContext(Dispatchers.IO) {
+        val served = try {
+            client.newCall(Request.Builder().url(url).head().build()).execute().use { r ->
+                when {
+                    r.isSuccessful -> true
+                    Special.isGone(r.code) -> false
+                    else -> null
+                }
+            }
+        } catch (_: IOException) {
+            null
+        }
+        Special.availability(served, file.isFile)
     }
 
     private suspend fun <T> get(path: String, decode: (String) -> T): T =

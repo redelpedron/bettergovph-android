@@ -9,3 +9,10 @@ checkout of bettergovph/bettergov:
 
 Node 22.18 or newer runs holidays.ts directly (type stripping). Use an
 absolute path for the .ts file.
+
+The People's Budget stage tracker comes from bettergovph/ai-budget:
+
+    node tools/budgetstages2json.mjs <ai-budget-repo>/src/lib/budget-stage.ts app/src/main/assets/budget/stages.json <commit>
+
+The app also reads that file from GitHub at run time, so re-running this only
+refreshes the offline fallback.
