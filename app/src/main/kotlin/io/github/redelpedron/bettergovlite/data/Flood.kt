@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.data
 
 import android.content.Context
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
@@ -50,7 +49,7 @@ object Flood {
             add("type = \"flood_control\"")
             values[Field.Year]?.let { add("FundingYear = ${it.trim()}") }
             for (f in listOf(Field.Region, Field.Province, Field.TypeOfWork, Field.Deo, Field.District)) {
-                values[f]?.let { add("${f.file} = ${quote(it.trim())}") }
+                values[f]?.let { add("${f.file} = ${meiliQuote(it.trim())}") }
             }
             extra?.let(::add)
         }.joinToString(" AND ")
@@ -102,7 +101,7 @@ object Flood {
             )
     }
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = lenientJson
 
     fun parseLookups(read: (String) -> String): Lookups {
         fun list(file: String): List<Count> {
@@ -129,12 +128,12 @@ object Flood {
 
     /** Numbers and charts for a filtered result, as the site derives them from its hits. */
     fun aggregate(hits: List<JsonObject>, totalHits: Int): Stats {
-        fun counts(key: String) = hits.mapNotNull { it.text(key) }.groupingBy { it }.eachCount()
+        fun counts(key: String) = hits.mapNotNull { it.scalar(key) }.groupingBy { it }.eachCount()
             .map { (v, c) -> Count(v, c) }
         return Stats(
             totalProjects = totalHits,
             totalCost = hits.sumOf { cost(it) ?: 0.0 },
-            uniqueContractors = hits.mapNotNull { it.text("Contractor") }.toSet().size,
+            uniqueContractors = hits.mapNotNull { it.scalar("Contractor") }.toSet().size,
             byYear = counts("InfraYear").sortedBy { it.value },
             byRegion = counts("Region").sortedByDescending { it.count }.take(10),
             byType = counts("TypeofWork").sortedByDescending { it.count }.take(10),
@@ -145,7 +144,7 @@ object Flood {
 
     /** Contractors of a filtered result with project counts and total cost, most projects first. */
     fun contractorTotals(hits: List<JsonObject>): List<Pair<Count, Double>> =
-        hits.filter { it.text("Contractor") != null }.groupBy { it.text("Contractor")!! }
+        hits.filter { it.scalar("Contractor") != null }.groupBy { it.scalar("Contractor")!! }
             .map { (name, list) -> Count(name, list.size) to list.sumOf { cost(it) ?: 0.0 } }
             .sortedByDescending { it.first.count }
 
@@ -156,8 +155,4 @@ object Flood {
     fun cost(hit: JsonObject): Double? =
         (hit["ContractCost"] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.content.toDoubleOrNull() }
 
-    private fun JsonObject.text(key: String): String? =
-        (this[key] as? JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() && it != "null" }
-
-    internal fun quote(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 }

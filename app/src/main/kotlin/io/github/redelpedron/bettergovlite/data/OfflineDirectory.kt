@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.data
 
 import android.content.Context
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -31,7 +30,7 @@ object OfflineDirectory {
         val searchText: String,
     )
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = lenientJson
 
     /** Reads the bundled files with [read] (a path under [DIR] to its text). */
     fun load(read: (String) -> String, lguFiles: List<String>): List<Section> {

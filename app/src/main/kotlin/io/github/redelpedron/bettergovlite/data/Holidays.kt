@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.data
 
 import android.content.Context
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  * Philippine holidays from bettergov.ph/philippines/holidays, bundled so they
@@ -13,7 +12,7 @@ import kotlinx.serialization.json.Json
 object Holidays {
     const val ASSET = "bettergov/holidays.json"
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = lenientJson
 
     fun parse(text: String): HolidayFile = json.decodeFromString(text)
 

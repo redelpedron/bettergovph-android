@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.data
 
 import android.content.Context
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  * Hotlines ship inside the APK so they work with no connection. The file is
@@ -26,7 +25,7 @@ object Hotlines {
 
     data class Entry(val group: Group, val hotline: Hotline)
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = lenientJson
 
     fun load(context: Context): List<Entry> =
         parse(context.assets.open(ASSET).bufferedReader().use { it.readText() })

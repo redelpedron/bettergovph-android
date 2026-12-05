@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.data
 
 import android.content.Context
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  * Step-by-step guides from bettergov.ph/guides, bundled for offline reading.
@@ -12,7 +11,7 @@ import kotlinx.serialization.json.Json
 object Guides {
     const val DIR = "bettergov/guides"
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = lenientJson
 
     fun parseManifest(text: String): List<Guide> = json.decodeFromString(text)
 

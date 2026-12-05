@@ -6,7 +6,6 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
@@ -43,7 +42,7 @@ class ApiException(val error: ApiError, cause: Throwable? = null) : Exception(er
  */
 class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper.SITE) {
 
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private val json = lenientJson
     private val jsonType = "application/json".toMediaType()
 
     private val client = OkHttpClient.Builder()
@@ -89,7 +88,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
     suspend fun services(category: String, query: String = ""): List<SearchResult> =
         hits(
             INDEX_MAIN, query, 500, crop = false,
-            filter = "type = \"service\" AND category.name = ${quote(category)}",
+            filter = "type = \"service\" AND category.name = ${meiliQuote(category)}",
             sort = if (query.isEmpty()) "service:asc" else null,
         ) { list -> list.mapNotNull(SearchHitMapper::map).distinctBy { it.id } }
 
@@ -130,7 +129,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
             INDEX_FLOOD,
             buildJsonObject {
                 put("q", "")
-                put("filter", Flood.Filters().toFilter("Contractor = ${Flood.quote(name)}"))
+                put("filter", Flood.Filters().toFilter("Contractor = ${meiliQuote(name)}"))
                 put("limit", 1000)
             },
         ) { body -> body.hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id } }
@@ -144,7 +143,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
             INDEX_CONTRACTORS,
             buildJsonObject {
                 put("q", "")
-                put("filter", "slug = ${Flood.quote(Flood.slug(name))}")
+                put("filter", "slug = ${meiliQuote(Flood.slug(name))}")
                 put("limit", 1)
             },
         ) { body ->
@@ -244,9 +243,6 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
     /** Posts a search and hands the parsed body to [map], all off the main thread. */
     private suspend fun <T> searchRaw(index: String, request: JsonObject, map: (JsonObject) -> T): T =
         post("/api/search/indexes/$index/search", request.toString()) { map(json.parseToJsonElement(it).jsonObject) }
-
-    // Meilisearch filter strings: escape backslashes and quotes inside values.
-    private fun quote(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
     companion object {
         const val INDEX_MAIN = "bettergov"

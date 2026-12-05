@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.data
 
 import android.content.Context
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -114,7 +113,7 @@ object Philippines {
         fun entries(era: Era): List<Entry> = history.entries.filter { it.chapter == era.id }
     }
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = lenientJson
 
     fun parse(aboutText: String, exportText: String): Data {
         val a = json.decodeFromString<AboutFile>(aboutText)

@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  * App updates come from this repository's GitHub Releases: each v* tag's
@@ -43,7 +42,7 @@ object Updates {
             }
     }
 
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private val json = lenientJson
 
     fun parseRelease(text: String): Release = json.decodeFromString(text)
 

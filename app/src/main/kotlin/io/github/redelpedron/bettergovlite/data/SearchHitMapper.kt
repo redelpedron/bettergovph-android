@@ -1,9 +1,6 @@
 package io.github.redelpedron.bettergovlite.data
 
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import java.net.URLEncoder
 
 /**
@@ -26,26 +23,26 @@ object SearchHitMapper {
     )
 
     fun map(hit: JsonObject): SearchResult? {
-        val title = hit.text("service") ?: hit.text("name") ?: hit.text("office_name")
-            ?: hit.text("office") ?: hit.text("title") ?: return null
-        val category = (hit["category"] as? JsonObject)?.text("name")
-            ?: hit.text("category") ?: hit.text("section")
+        val title = hit.string("service") ?: hit.string("name") ?: hit.string("office_name")
+            ?: hit.string("office") ?: hit.string("title") ?: return null
+        val category = (hit["category"] as? JsonObject)?.string("name")
+            ?: hit.string("category") ?: hit.string("section")
         return SearchResult(
-            id = hit.text("objectID") ?: hit.text("id") ?: title,
+            id = hit.string("objectID") ?: hit.string("id") ?: title,
             title = title,
-            description = hit.text("description"),
-            typeLabel = hit.text("type")?.let { typeLabels[it] ?: humanize(it) },
+            description = hit.string("description"),
+            typeLabel = hit.string("type")?.let { typeLabels[it] ?: humanize(it) },
             category = category,
             url = link(hit),
         )
     }
 
     fun link(hit: JsonObject): String {
-        val url = hit.text("url")
+        val url = hit.string("url")
         if (url != null) return if (url.startsWith("/")) SITE + url else url
 
-        val website = hit.text("website")
-        if (hit.text("type") == "website" && website != null) {
+        val website = hit.string("website")
+        if (hit.string("type") == "website" && website != null) {
             return if (Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(website)) {
                 website
             } else {
@@ -53,23 +50,23 @@ object SearchHitMapper {
             }
         }
 
-        val path = hit.text("siteUrl")
-            ?: (if (hit.text("type") == "directory_item") directoryPage(hit) else null)
+        val path = hit.string("siteUrl")
+            ?: (if (hit.string("type") == "directory_item") directoryPage(hit) else null)
             ?: "/government"
         return if (path.startsWith("/")) SITE + path else path
     }
 
     private fun directoryPage(hit: JsonObject): String? {
-        val name = hit.text("name")
+        val name = hit.string("name")
         if (hit.containsKey("district") && name != null) {
             return "/government/legislative/house-members?q=${encode(surname(name))}"
         }
         if (hit.containsKey("party_list") && name != null) {
             return "/government/legislative/party-list-members?q=${encode(surname(name))}"
         }
-        val slug = hit.text("slug")
+        val slug = hit.string("slug")
         if (hit.containsKey("chamber") && slug != null) return "/government/legislative/$slug"
-        val officeType = hit.text("office_type").orEmpty()
+        val officeType = hit.string("office_type").orEmpty()
         if ("GOCC" in officeType) return "/government/constitutional/goccs"
         if ("SUC" in officeType) return "/government/constitutional/sucs"
         if (slug == "diplomatic") return "/government/diplomatic"
@@ -88,9 +85,4 @@ object SearchHitMapper {
     // encode() uses '+' for spaces; the site's encodeURIComponent uses %20.
     private fun encode(value: String) = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
-    private fun JsonObject.text(key: String): String? {
-        val element: JsonElement = this[key] ?: return null
-        if (element is JsonNull || element !is JsonPrimitive || !element.isString) return null
-        return element.content.trim().ifEmpty { null }
-    }
 }

@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.data
 
 import android.content.Context
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -47,7 +46,7 @@ object Visa {
         "South Sudan", "Sudan", "Syria", "Ukraine", "Yemen",
     )
 
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = lenientJson
 
     fun load(context: Context): Data {
         fun read(name: String) = context.assets.open("$DIR/$name").bufferedReader().use { it.readText() }
