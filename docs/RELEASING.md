@@ -16,12 +16,12 @@
 
 The workflow builds the signed APK with versionName `1.2.3` and versionCode
 `1020300` ((major × 10000 + minor × 100 + patch) × 100), then publishes a GitHub Release
-with two copies of the APK: `BetterGovPH-lite-1.2.3.apk` and
-`BetterGovPH-lite.apk`. The app is called "BetterGov.PH Lite", but these file
-names keep their first spelling on purpose: installed copies look for them
-to update, and the download link must not break. The second name never changes, so
-`https://github.com/redelpedron/bettergovph-android/releases/latest/download/BetterGovPH-lite.apk`
-always downloads the newest release. The release fails if the tag isn't
+with one APK, `BetterGovPH-lite-1.2.3.apk` (GitHub adds the source archives
+itself). The app is called "BetterGov.PH Lite", but the file name keeps its
+first spelling on purpose: when GitHub's API is limited, installed copies
+(1.3.1 and later) build this name from the tag to update. The download page
+gets the file's link written in when it is published, after every release.
+Releases before 1.3.1 also carried a copy named `BetterGovPH-lite.apk`. The release fails if the tag isn't
 `vX.Y.Z` or the changelog has no section for it.
 
 Builds that aren't releases (pushes to `main`, manual runs) are named after

@@ -76,7 +76,7 @@
       <div>
         <h1>BetterGov.PH <span class="lite">LITE</span> for Android</h1>
         <p class="lead">Government services, hotlines, the full government directory and flood control projects from BetterGov.ph, in a small, fast app. Much of it works offline.</p>
-        <a class="btn" id="download" href="https://github.com/redelpedron/bettergovph-android/releases/latest/download/BetterGovPH-lite.apk">
+        <a class="btn" id="download" href="https://github.com/redelpedron/bettergovph-android/releases/latest">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
           Download APK
         </a>
@@ -137,8 +137,11 @@
       if (!v) return;
       document.getElementById("version").textContent = "Version " + v;
       document.getElementById("notes").href = rel.html_url;
-      const apk = (rel.assets || []).find(a => a.name === "BetterGovPH-lite.apk");
-      if (apk) document.getElementById("version").textContent += " · " + (apk.size / 1048576).toFixed(1) + " MB";
+      const apk = (rel.assets || []).find(a => /^BetterGovPH-lite-.*\.apk$/.test(a.name));
+      if (apk) {
+        document.getElementById("version").textContent += " · " + (apk.size / 1048576).toFixed(1) + " MB";
+        document.getElementById("download").href = apk.browser_download_url;
+      }
     })
     .catch(() => {});
 </script>

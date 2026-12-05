@@ -168,7 +168,6 @@ jobs:
             echo "::error::CHANGELOG.md has no section for $VERSION"
             exit 1
           fi
-          cp dist/BetterGovPH-lite-*.apk dist/BetterGovPH-lite.apk
           # The tag may come from "Draft a new release" on GitHub, which makes
           # the release first; then fill that release in instead.
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then

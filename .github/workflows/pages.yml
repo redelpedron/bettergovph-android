@@ -1,7 +1,7 @@
 name: Pages
 
-# Publishes site/ to GitHub Pages, with the latest release's version and APK
-# size written into the page, so visitors' browsers never call GitHub's API
+# Publishes site/ to GitHub Pages, with the latest release's version, APK
+# link and size written into the page, so visitors' browsers never call GitHub's API
 # (which allows 60 calls an hour per address, often shared on mobile data).
 # The release job in android.yml starts this after each release.
 on:
@@ -36,11 +36,18 @@ jobs:
           rel=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" 2>/dev/null) || exit 0
           version=$(jq -r '.tag_name | ltrimstr("v")' <<<"$rel")
           url=$(jq -r '.html_url' <<<"$rel")
-          size=$(jq -r '[.assets[] | select(.name == "BetterGovPH-lite.apk") | .size][0] // empty' <<<"$rel")
+          # Each release has one APK, named with its version.
+          apk=$(jq -c '[.assets[] | select(.name | test("^BetterGovPH-lite-.*\\.apk$"))][0] // empty' <<<"$rel")
           label="Version $version"
-          if [ -n "$size" ]; then label="$label · $(awk -v s="$size" 'BEGIN { printf "%.1f MB", s / 1048576 }')"; fi
+          if [ -n "$apk" ]; then
+            size=$(jq -r '.size' <<<"$apk")
+            label="$label · $(awk -v s="$size" 'BEGIN { printf "%.1f MB", s / 1048576 }')"
+            download=$(jq -r '.browser_download_url' <<<"$apk")
+            sed -i -e "s|id=\"download\" href=\"[^\"]*\"|id=\"download\" href=\"$download\"|" site/index.html
+          fi
           sed -i -e "s|<span id=\"version\">[^<]*</span>|<span id=\"version\">$label</span>|" \
                  -e "s|id=\"notes\" href=\"[^\"]*\"|id=\"notes\" href=\"$url\"|" site/index.html
+          grep -o 'id="download" href="[^"]*"' site/index.html
           grep -o '<span id="version">[^<]*</span>' site/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
