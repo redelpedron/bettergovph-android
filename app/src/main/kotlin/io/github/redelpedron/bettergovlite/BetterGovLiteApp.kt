@@ -14,4 +14,11 @@ class BetterGovLiteApp : Application() {
     val themePrefs: ThemePrefs by lazy { ThemePrefs(this) }
     val photos: CommonsPhotos by lazy { CommonsPhotos(cacheDir) }
     val saved: SavedItems by lazy { SavedItems(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Launcher shortcuts follow the starred hotlines.
+        saved.onChange = { Shortcuts.update(this, it) }
+        Shortcuts.update(this, saved.items.value)
+    }
 }

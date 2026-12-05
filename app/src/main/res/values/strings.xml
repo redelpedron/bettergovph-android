@@ -62,6 +62,8 @@
     <string name="saved_on">Saved</string>
     <string name="saved_off">Save</string>
     <string name="home_saved">Saved</string>
+    <string name="shortcut_call_911">Call 911</string>
+    <string name="tile_hotlines">Hotlines</string>
     <string name="search_recent_clear">Clear recent</string>
     <string name="search_online">On BetterGov.PH</string>
     <string name="search_kind_hotlines">Hotlines</string>

@@ -39,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.OpenAt
+import androidx.compose.runtime.LaunchedEffect
 import io.github.redelpedron.bettergovlite.data.Budget
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.CityWeather
@@ -111,7 +113,7 @@ private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int, 
 }
 
 @Composable
-fun BetterGovLiteAppUi(api: BetterGovApi) {
+fun BetterGovLiteAppUi(api: BetterGovApi, openAt: OpenAt? = null, onOpened: () -> Unit = {}) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     var newsArticle by rememberSaveable { mutableStateOf<Int?>(null) }
     // Screens opened over the tabs, newest last: Back closes the top one and
@@ -169,6 +171,17 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
 
     val updateVm = viewModel(key = "updates") { UpdateViewModel(context as Application, api) }
     UpdateDialogs(updateVm)
+
+    // A launcher shortcut or the Quick Settings tile names a page to show.
+    LaunchedEffect(openAt) {
+        when (openAt) {
+            null -> return@LaunchedEffect
+            OpenAt.Hotlines -> { closeAll(); tab = Tab.Hotlines }
+            OpenAt.Search -> open(Extra.Search)
+            OpenAt.Holidays -> open(Extra.Holidays)
+        }
+        onOpened()
+    }
 
     val current = stack.lastOrNull()
     if (current != null) BackHandler { close() }

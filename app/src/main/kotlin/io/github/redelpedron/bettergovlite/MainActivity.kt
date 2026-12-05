@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite
 
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -11,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
 import io.github.redelpedron.bettergovlite.ui.BetterGovLiteAppUi
 import io.github.redelpedron.bettergovlite.ui.common.LocalCommonsPhotos
 import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
@@ -20,8 +22,13 @@ import io.github.redelpedron.bettergovlite.ui.theme.LocalThemePrefs
 import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
 
 class MainActivity : ComponentActivity() {
+    /** Where a shortcut or the Quick Settings tile asked to open; taken once. */
+    private val openAt = MutableStateFlow<OpenAt?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Only a fresh start: after a rotation the page shown is already restored.
+        if (savedInstanceState == null) openAt.value = OpenAt.from(intent)
         val app = application as BetterGovLiteApp
         setContent {
             val mode by app.themePrefs.mode.collectAsStateWithLifecycle()
@@ -37,9 +44,15 @@ class MainActivity : ComponentActivity() {
             }
             BetterGovLiteTheme(mode) {
                 CompositionLocalProvider(LocalOfflineData provides app.offline, LocalThemePrefs provides app.themePrefs, LocalCommonsPhotos provides app.photos, LocalSaved provides app.saved) {
-                    BetterGovLiteAppUi(app.api)
+                    val at by openAt.collectAsStateWithLifecycle()
+                    BetterGovLiteAppUi(app.api, openAt = at, onOpened = { openAt.value = null })
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        OpenAt.from(intent)?.let { openAt.value = it }
     }
 }
