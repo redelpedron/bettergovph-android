@@ -134,7 +134,7 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HotlineRow(entry: Hotlines.Entry, onOpen: (String) -> Unit) {
+internal fun HotlineRow(entry: Hotlines.Entry, onOpen: (String) -> Unit) {
     val h = entry.hotline
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

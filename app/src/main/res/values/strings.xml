@@ -54,9 +54,15 @@
     <string name="projects_open_site">Maps, contractors and full table on BetterGov.PH</string>
     <string name="projects_source">Source: DPWH flood control project data, via BetterGov.PH</string>
 
-    <string name="search_hint">Search services, offices and officials</string>
+    <string name="search_hint">Search hotlines, offices, guides and services</string>
     <string name="search_clear">Clear search</string>
-    <string name="search_empty_prompt">Start typing to search government services and offices.</string>
+    <string name="search_empty_prompt">Hotlines, offices, guides and holidays show at once, even offline. Services on BetterGov.PH follow when you are online.</string>
+    <string name="search_recent_clear">Clear recent</string>
+    <string name="search_online">On BetterGov.PH</string>
+    <string name="search_kind_hotlines">Hotlines</string>
+    <string name="search_kind_offices">Offices and officials</string>
+    <string name="search_kind_guides">Guides</string>
+    <string name="search_kind_holidays">Holidays</string>
     <string name="search_no_results">No results for “%1$s”.</string>
 
     <string name="forex_title">Exchange rates</string>
@@ -151,7 +157,7 @@
     <string name="update_up_to_date">You have the latest version.</string>
     <string name="update_check_failed">Couldn\'t check for updates.</string>
     <string name="update_get">Update to %1$s</string>
-    <string name="home_search">Search services, offices and officials</string>
+    <string name="home_search">Search hotlines, offices, guides and services</string>
     <string name="home_emergency">Emergency and key hotlines</string>
     <string name="home_all_hotlines">See all hotlines</string>
     <string name="home_call">Call %1$s</string>

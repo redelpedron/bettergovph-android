@@ -47,6 +47,7 @@ fun SearchField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    onSearch: ((String) -> Unit)? = null,
 ) {
     val focus = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
@@ -72,7 +73,10 @@ fun SearchField(
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        onKeyboardAction = { focus.clearFocus() },
+        onKeyboardAction = {
+            focus.clearFocus()
+            onSearch?.invoke(state.text.toString())
+        },
         decorator = { inner ->
             Row(
                 Modifier

@@ -153,10 +153,10 @@ private fun RecordRow(r: OfflineDirectory.Record, sectionLabel: String?, onClick
 private const val MAX_HITS = 300
 
 /** Directory sections whose records are each one person. */
-private val PERSON_SECTIONS = setOf("house", "partylist")
+internal val PERSON_SECTIONS = setOf("house", "partylist")
 
 @Composable
-private fun RecordDetail(r: OfflineDirectory.Record, person: Boolean, modifier: Modifier) {
+internal fun RecordDetail(r: OfflineDirectory.Record, person: Boolean, modifier: Modifier) {
     HeroList(r.title, r.subtitle, modifier, hero = {
         if (person) PersonAvatar(r.title, role = null, width = LeadPortrait)
     }) {

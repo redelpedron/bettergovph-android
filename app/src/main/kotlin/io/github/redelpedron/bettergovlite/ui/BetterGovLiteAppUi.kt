@@ -249,7 +249,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 modifier,
             )
             Extra.News -> NewsScreen(newsVm, modifier, startArticle = newsArticle, onExit = ::close)
-            Extra.Search -> SearchScreen(searchVm, modifier)
+            Extra.Search -> SearchScreen(searchVm, onHolidays = { open(Extra.Holidays) }, modifier = modifier)
             Extra.Holidays -> HolidaysScreen(modifier)
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
