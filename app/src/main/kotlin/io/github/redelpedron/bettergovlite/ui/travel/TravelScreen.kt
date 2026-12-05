@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +34,9 @@ import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
 /** bettergov.ph/travel/visa and /travel/visa-types, from the copy bundled in the app. */
 @Composable
@@ -47,23 +49,26 @@ private fun TravelContent(data: Visa.Data, modifier: Modifier) {
     var showTypes by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = !showTypes, onClick = { showTypes = false }, label = { Text(stringResource(R.string.travel_check)) })
-            FilterChip(selected = showTypes, onClick = { showTypes = true }, label = { Text(stringResource(R.string.travel_types)) })
+        // The visa check's search sits on the band with the tabs.
+        var query by rememberSaveable { mutableStateOf("") }
+        HeroBand(subtitle = stringResource(R.string.travel_hero_subtitle)) {
+            PillRow {
+                Pill(stringResource(R.string.travel_check), !showTypes) { showTypes = false }
+                Pill(stringResource(R.string.travel_types), showTypes) { showTypes = true }
+            }
+            if (!showTypes) SearchField(query, { query = it }, stringResource(R.string.travel_search))
         }
-        if (showTypes) VisaTypes(data) else VisaCheck(data)
+        if (showTypes) VisaTypes(data) else VisaCheck(data, query)
     }
 }
 
 @Composable
-private fun VisaCheck(data: Visa.Data) {
+private fun VisaCheck(data: Visa.Data, query: String) {
     val context = LocalContext.current
-    var query by rememberSaveable { mutableStateOf("") }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val shown = remember(query) { Visa.filter(data.countries, query) }
 
     Column {
-        SearchField(query, { query = it }, stringResource(R.string.travel_search))
         LazyColumn(Modifier.fillMaxSize()) {
             item {
                 Text(

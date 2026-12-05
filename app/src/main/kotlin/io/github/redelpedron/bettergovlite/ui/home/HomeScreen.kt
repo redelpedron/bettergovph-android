@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.home
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,11 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,14 +34,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
-import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
-import io.github.redelpedron.bettergovlite.ui.theme.EdNavy2
+import io.github.redelpedron.bettergovlite.ui.common.GlassCard
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroGlass
+import io.github.redelpedron.bettergovlite.ui.common.HeroSearchButton
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.SectionCard
 import io.github.redelpedron.bettergovlite.ui.theme.HeroIconCircle
-import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import io.github.redelpedron.bettergovlite.data.Flood
@@ -116,7 +115,7 @@ fun HomeScreen(
         item { Hero(nav) }
 
         if (bundled != null) item {
-            Section(stringResource(R.string.home_emergency), stringResource(R.string.home_all_hotlines), nav::hotlines) {
+            SectionCard(stringResource(R.string.home_emergency), seeAll = stringResource(R.string.home_all_hotlines), onSeeAll = nav::hotlines) {
                 bundled.emergency.forEach { e ->
                     val number = e.hotline.numbers.firstOrNull()
                     val action = number?.let(Hotlines::action)
@@ -148,7 +147,7 @@ fun HomeScreen(
         bundled?.holiday?.let { (h, date) ->
             item {
                 val days = ChronoUnit.DAYS.between(today, date)
-                Section(stringResource(R.string.holidays_next), stringResource(R.string.home_all_holidays), nav::holidays) {
+                SectionCard(stringResource(R.string.holidays_next), seeAll = stringResource(R.string.home_all_holidays), onSeeAll = nav::holidays) {
                     Text(h.name, style = MaterialTheme.typography.titleSmall)
                     Text(
                         date.format(dayFormat) + " · " + when (days) {
@@ -164,7 +163,7 @@ fun HomeScreen(
         }
 
         item {
-            Section(stringResource(R.string.home_news), stringResource(R.string.home_all_news), { nav.news(null) }) {
+            SectionCard(stringResource(R.string.home_news), seeAll = stringResource(R.string.home_all_news), onSeeAll = { nav.news(null) }) {
                 val items = newsState.items.take(3)
                 when {
                     items.isNotEmpty() -> items.forEachIndexed { i, n ->
@@ -186,7 +185,7 @@ fun HomeScreen(
         }
 
         item {
-            Section(stringResource(R.string.home_services), stringResource(R.string.home_all_services), { nav.services(null) }) {
+            SectionCard(stringResource(R.string.home_services), seeAll = stringResource(R.string.home_all_services), onSeeAll = { nav.services(null) }) {
                 when (val s = categoryState) {
                     is UiState.Success -> CategoryChips(s.data.sortedByDescending { it.count }.take(8)) { nav.services(it) }
                     is UiState.Failure -> Quiet(stringResource(R.string.home_services_offline))
@@ -196,7 +195,7 @@ fun HomeScreen(
         }
 
         if (bundled != null) item {
-            Section(stringResource(R.string.home_projects), stringResource(R.string.home_all_projects), nav::projects) {
+            SectionCard(stringResource(R.string.home_projects), seeAll = stringResource(R.string.home_all_projects), onSeeAll = nav::projects) {
                 val summary = bundled.summary
                 val whole = NumberFormat.getIntegerInstance(Locale.US)
                 Row(Modifier.fillMaxWidth()) {
@@ -208,7 +207,7 @@ fun HomeScreen(
         }
 
         item {
-            Section(stringResource(R.string.home_explore), null, null) {
+            SectionCard(stringResource(R.string.home_explore)) {
                 Explore(nav)
             }
         }
@@ -236,107 +235,54 @@ private val quickSearches = listOf(R.string.home_q_national_id, R.string.home_q_
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Hero(nav: HomeNav) {
-    val onBlue = Color.White.copy(alpha = 0.10f)
-    Column(
-        Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(EdNavy, EdNavy2)))
-            .padding(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(R.string.home_hero_title), style = MaterialTheme.typography.headlineSmall, color = Color.White)
-        Text(stringResource(R.string.home_hero_subtitle), style = MaterialTheme.typography.bodyMedium, color = HeroSubtitle)
-        Surface(
-            onClick = nav::search,
-            shape = MaterialTheme.shapes.small,
-            color = Color.White,
-            modifier = Modifier.fillMaxWidth().height(44.dp),
-        ) {
-            Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.home_search), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+    // Search lives here on Home, so the header leaves out its search icon.
+    HeroBand(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp)) {
+        HeroSearchButton(stringResource(R.string.home_search), nav::search)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             quickSearches.forEach { id ->
                 val q = stringResource(id)
-                Surface(
-                    onClick = { nav.searchFor(q) },
-                    shape = MaterialTheme.shapes.large,
-                    color = onBlue,
-                    contentColor = Color.White,
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                ) {
-                    Text(q, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.bodySmall)
-                }
+                Pill(q) { nav.searchFor(q) }
             }
         }
-        Surface(shape = MaterialTheme.shapes.large, color = onBlue, contentColor = Color.White) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.home_popular), style = MaterialTheme.typography.titleMedium)
-                popular.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { p ->
-                            Surface(
-                                onClick = { nav.services(p.category) },
-                                shape = MaterialTheme.shapes.medium,
-                                color = onBlue,
-                                contentColor = Color.White,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        Modifier.size(32.dp).background(HeroIconCircle, CircleShape),
-                                        contentAlignment = Alignment.Center,
-                                    ) { Icon(painterResource(p.icon), null, Modifier.size(18.dp)) }
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(p.label), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
+        GlassCard {
+            Text(stringResource(R.string.home_popular), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(2.dp))
+            popular.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { p ->
+                        Surface(
+                            onClick = { nav.services(p.category) },
+                            shape = MaterialTheme.shapes.medium,
+                            color = HeroGlass,
+                            contentColor = Color.White,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier.size(32.dp).background(HeroIconCircle, CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) { Icon(painterResource(p.icon), null, Modifier.size(18.dp)) }
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(p.label), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
                 }
-                Surface(
-                    onClick = { nav.services(null) },
-                    shape = MaterialTheme.shapes.medium,
-                    color = onBlue,
-                    contentColor = Color.White,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        stringResource(R.string.home_view_all_services),
-                        Modifier.padding(vertical = 10.dp),
-                        style = MaterialTheme.typography.labelLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                }
             }
-        }
-    }
-}
-
-/** A titled card with an optional "see all" link in its header. */
-@Composable
-private fun Section(title: String, seeAll: String?, onSeeAll: (() -> Unit)?, content: @Composable () -> Unit) {
-    OutlinedCard(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title.uppercase(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                if (seeAll != null && onSeeAll != null) {
-                    Text(
-                        "$seeAll ›",
-                        Modifier.clickable(onClick = onSeeAll).padding(vertical = 4.dp, horizontal = 2.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+            Surface(
+                onClick = { nav.services(null) },
+                shape = MaterialTheme.shapes.medium,
+                color = HeroGlass,
+                contentColor = Color.White,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    stringResource(R.string.home_view_all_services),
+                    Modifier.padding(vertical = 10.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                )
             }
-            content()
         }
     }
 }

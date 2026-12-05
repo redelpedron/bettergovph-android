@@ -35,6 +35,9 @@ import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 
@@ -69,11 +72,15 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
         else -> {
             if (section != null) BackHandler { sectionId = null; query = "" }
             Column(modifier.fillMaxSize()) {
-                if (section != null) {
-                    BackLink(stringResource(R.string.government_all)) { sectionId = null; query = "" }
-                    Text(section.label, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
+                HeroBand(
+                    section?.label ?: stringResource(R.string.tab_government),
+                    if (section == null) stringResource(R.string.government_hero_subtitle) else null,
+                ) {
+                    if (section != null) Pill("‹ " + stringResource(R.string.government_all)) { sectionId = null; query = "" }
+                    SearchField(query, { query = it }, stringResource(R.string.government_hint))
+                    // Branches as quick picks on the band; the full list is below.
+                    if (section == null) PillRow { sections.forEach { s -> Pill(s.label) { sectionId = s.id } } }
                 }
-                SearchField(query, { query = it }, stringResource(R.string.government_hint))
                 val q = query.trim().lowercase()
                 if (section == null && q.isEmpty()) {
                     SectionList(sections) { sectionId = it }

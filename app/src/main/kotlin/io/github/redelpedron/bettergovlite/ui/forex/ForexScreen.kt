@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.forex
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,8 @@ import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import java.text.NumberFormat
 import java.util.Locale
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.HeroStat
 
 @Composable
 fun ForexScreen(viewModel: LoaderViewModel<ForexResponse>, modifier: Modifier = Modifier) {
@@ -41,6 +44,17 @@ fun ForexScreen(viewModel: LoaderViewModel<ForexResponse>, modifier: Modifier = 
 @Composable
 private fun RateList(data: ForexResponse, modifier: Modifier) {
     LazyColumn(modifier.fillMaxSize()) {
+        item {
+            HeroBand(subtitle = stringResource(R.string.forex_hero_subtitle, data.metadata.source)) {
+                // The most-asked rates as figures on the band.
+                val top = listOf("USD", "EUR", "JPY").mapNotNull { s -> data.rates.firstOrNull { it.symbol == s && it.phpEquivalent != null } }
+                if (top.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        top.forEach { r -> HeroStat("₱" + pesoFormat.format(r.phpEquivalent), "1 ${r.symbol}", Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
         items(data.rates) { rate ->
             RateRow(rate)
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)

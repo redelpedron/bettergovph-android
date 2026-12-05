@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -39,10 +40,12 @@ fun SearchField(
 ) {
     val focus = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
+    // On the blue band: a white 44dp box, as on bettergov.ph; the band gives the padding.
+    val onHero = LocalOnHero.current
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxWidth().then(if (onHero) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 8.dp)),
         singleLine = true,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
@@ -52,8 +55,11 @@ fun SearchField(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(40.dp)
-                    .background(colors.surfaceContainerHigh, MaterialTheme.shapes.medium)
+                    .height(if (onHero) 44.dp else 40.dp)
+                    .background(
+                        if (onHero) Color.White else colors.surfaceContainerHigh,
+                        if (onHero) MaterialTheme.shapes.small else MaterialTheme.shapes.medium,
+                    )
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

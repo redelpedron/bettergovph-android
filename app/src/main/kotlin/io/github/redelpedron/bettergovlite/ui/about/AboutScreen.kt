@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,8 @@ import io.github.redelpedron.bettergovlite.update.UpdateViewModel
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.common.GlassCard
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
 private data class Credit(val title: String, val body: String, val url: String)
@@ -86,28 +89,28 @@ private val credits = listOf(
 @Composable
 fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Image(
-            painter = painterResource(R.drawable.bettergov_emblem),
-            contentDescription = null,
-            modifier = Modifier.size(96.dp).align(Alignment.CenterHorizontally),
-        )
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-        Text(
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        HeroBand(
+            stringResource(R.string.app_name),
             stringResource(R.string.unofficial_tagline) + " · v" + BuildConfig.VERSION_NAME,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        UpdateRow(updates)
-        credits.forEach { credit ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(credit.title, style = MaterialTheme.typography.titleSmall)
-                Text(credit.body, style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { context.openUrl(credit.url) }) {
-                    Text(credit.url.removePrefix("https://"))
+        ) {
+            GlassCard(Modifier.fillMaxWidth()) {
+                Image(
+                    painter = painterResource(R.drawable.bettergov_emblem),
+                    contentDescription = null,
+                    modifier = Modifier.size(72.dp).align(Alignment.CenterHorizontally),
+                )
+            }
+        }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            UpdateRow(updates)
+            credits.forEach { credit ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(credit.title, style = MaterialTheme.typography.titleSmall)
+                    Text(credit.body, style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = { context.openUrl(credit.url) }) {
+                        Text(credit.url.removePrefix("https://"))
+                    }
                 }
             }
         }

@@ -1,6 +1,5 @@
 package io.github.redelpedron.bettergovlite.ui.philippines
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +30,9 @@ import io.github.redelpedron.bettergovlite.data.Philippines
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
 private val pages = listOf(R.string.ph_about, R.string.ph_history, R.string.ph_regions, R.string.ph_culture)
 
@@ -48,13 +48,8 @@ private fun PhilippinesContent(data: Philippines.Data, modifier: Modifier) {
     var page by rememberSaveable { mutableIntStateOf(0) }
 
     Column(modifier.fillMaxSize()) {
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            pages.forEachIndexed { i, label ->
-                FilterChip(page == i, { page = i }, label = { Text(stringResource(label)) })
-            }
+        HeroBand(subtitle = stringResource(R.string.ph_hero_subtitle)) {
+            PillRow { pages.forEachIndexed { i, label -> Pill(stringResource(label), page == i) { page = i } } }
         }
         LazyColumn(Modifier.fillMaxSize()) {
             when (page) {

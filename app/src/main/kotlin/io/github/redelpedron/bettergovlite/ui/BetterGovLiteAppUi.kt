@@ -127,7 +127,8 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 title = current?.let { stringResource(it.label) },
                 onBack = if (current != null) ({ extra = null }) else null,
             ) {
-                if (current != Extra.Search) {
+                // Home has its own search box in the hero; elsewhere the header carries search.
+                if (current != Extra.Search && !(current == null && tab == Tab.Home)) {
                     IconButton(onClick = { extra = Extra.Search }) {
                         Icon(painterResource(R.drawable.ic_search), stringResource(R.string.tab_search))
                     }

@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 
 /**
  * The People's Budget hub. The stage tracker starts from the copy bundled in
@@ -141,14 +142,7 @@ private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit
     val changesEntry by vm.changesEntry.collectAsState()
     LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "strip") { CampaignStrip(stringResource(R.string.budget_campaign_strip), changesEntry, openChanges) }
-        item(key = "intro") {
-            Text(
-                stringResource(R.string.budget_intro),
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        item(key = "intro") { HeroBand(subtitle = stringResource(R.string.budget_intro)) }
         stages?.let { s -> item(key = "stages") { StageCard(s) { context.openUrl(Budget.SITE + it) } } }
         if (changesEntry != Special.Availability.Hidden) {
             item(key = "changes") {

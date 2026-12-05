@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +19,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -54,6 +51,9 @@ import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.TypeFlag
 import io.github.redelpedron.bettergovlite.ui.common.UiState
@@ -76,17 +76,20 @@ internal fun pesosShort(v: Double): String = when {
 @Composable
 fun ProjectsScreen(vm: ProjectsViewModel, openContractor: (String) -> Unit, modifier: Modifier = Modifier) {
     var contractors by rememberSaveable { mutableStateOf(false) }
-    Column(modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(!contractors, { contractors = false }, label = { Text(stringResource(R.string.projects_tab_projects)) })
-            FilterChip(contractors, { contractors = true }, label = { Text(stringResource(R.string.projects_tab_contractors)) })
+    // The band is drawn by the list below it, so the tabs, search and filters share one blue band.
+    val tabs: @Composable () -> Unit = {
+        PillRow {
+            Pill(stringResource(R.string.projects_tab_projects), !contractors) { contractors = false }
+            Pill(stringResource(R.string.projects_tab_contractors), contractors) { contractors = true }
         }
-        if (contractors) ContractorList(vm.lookups.contractors, openContractor) else ProjectList(vm, openContractor)
+    }
+    Column(modifier.fillMaxSize()) {
+        if (contractors) ContractorList(vm.lookups.contractors, openContractor, tabs) else ProjectList(vm, openContractor, tabs)
     }
 }
 
 @Composable
-private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit) {
+private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit, tabs: @Composable () -> Unit) {
     val context = LocalContext.current
     val query by vm.query.collectAsStateWithLifecycle()
     val filters by vm.filters.collectAsStateWithLifecycle()
@@ -102,21 +105,15 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit)
     }
     LaunchedEffect(nearEnd, list) { if (nearEnd) vm.loadMore() }
 
-    SearchField(query, vm::onQueryChange, stringResource(R.string.projects_hint))
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Flood.Field.entries.forEach { f ->
-            val value = filters.values[f]
-            FilterChip(
-                selected = value != null,
-                onClick = { picking = f },
-                label = { Text(value ?: f.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            )
-        }
-        if (filters.active) {
-            TextButton(onClick = vm::clearFilters) { Text(stringResource(R.string.projects_clear)) }
+    HeroBand(stringResource(R.string.projects_hero_title), stringResource(R.string.projects_hero_subtitle)) {
+        tabs()
+        SearchField(query, vm::onQueryChange, stringResource(R.string.projects_hint))
+        PillRow {
+            Flood.Field.entries.forEach { f ->
+                val value = filters.values[f]
+                Pill(value ?: f.label, selected = value != null) { picking = f }
+            }
+            if (filters.active) Pill("✕ " + stringResource(R.string.projects_clear), onClick = vm::clearFilters)
         }
     }
     picking?.let { field ->
@@ -296,11 +293,14 @@ private fun Option(label: String, count: Int?, selected: Boolean, onClick: () ->
 }
 
 @Composable
-private fun ContractorList(all: List<Flood.Count>, openContractor: (String) -> Unit) {
+private fun ContractorList(all: List<Flood.Count>, openContractor: (String) -> Unit, tabs: @Composable () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val sorted = remember(all) { all.sortedByDescending { it.count } }
     val shown = remember(query, sorted) { sorted.filter { it.value.contains(query.trim(), ignoreCase = true) } }
-    SearchField(query, { query = it }, stringResource(R.string.projects_contractor_hint))
+    HeroBand(stringResource(R.string.projects_hero_title), stringResource(R.string.projects_hero_subtitle)) {
+        tabs()
+        SearchField(query, { query = it }, stringResource(R.string.projects_contractor_hint))
+    }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Text(

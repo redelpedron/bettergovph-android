@@ -31,3 +31,16 @@ To add a campaign: add its URL and parser to `Budget` (or a sibling object),
 an `api.special(...)` loader and an availability check, then put a
 `CampaignStrip` and its screen behind them. Nothing else changes when the
 campaign ends.
+
+## One page layout, after bettergov.ph
+
+Every screen opens with the blue hero band (`HeroBand`): an optional title
+and subtitle, then the screen's search (`SearchField` turns white on the
+band), filters and quick picks (`Pill`, `PillRow`) and translucent cards
+(`GlassCard`, `HeroStat`). Content sits below on white (`SectionCard` or plain
+lists). These live in `ui/common/Hero.kt`; screens don't style their own
+bands, so a change to the look is made once.
+
+- Menu screens leave the title to the header and show only a subtitle.
+- Home has search in its band, so the header leaves out its search icon there.
+- Campaign pages (such as "We are not ignorant") keep their own look.

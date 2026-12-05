@@ -1,0 +1,188 @@
+package io.github.redelpedron.bettergovlite.ui.common
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.theme.EdNavy
+import io.github.redelpedron.bettergovlite.ui.theme.EdNavy2
+import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
+
+/*
+ * The app's page layout, after bettergov.ph: a blue hero band on top (title,
+ * subtitle, search, filters, translucent cards) over white sections. Screens
+ * use these pieces rather than styling their own, so the look stays in one
+ * place.
+ */
+
+/** True inside a [HeroBand]: [SearchField] and [Pill] switch to their on-blue look. */
+val LocalOnHero = staticCompositionLocalOf { false }
+
+/** Translucent white for cards and pills on the blue band. */
+val HeroGlass = Color.White.copy(alpha = 0.10f)
+private val HeroGlassBorder = Color.White.copy(alpha = 0.22f)
+
+/**
+ * The blue band at the top of a screen. [title] and [subtitle] are optional;
+ * [content] (search, pills, glass cards) is laid out below them.
+ */
+@Composable
+fun HeroBand(
+    title: String? = null,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    CompositionLocalProvider(LocalOnHero provides true) {
+        Column(
+            modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(EdNavy, EdNavy2))).padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (title != null) Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = HeroSubtitle)
+            content()
+        }
+    }
+}
+
+/** A white search box on the band that opens search elsewhere when tapped. */
+@Composable
+fun HeroSearchButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.small,
+        color = Color.White,
+        modifier = modifier.fillMaxWidth().height(44.dp),
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(8.dp))
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** A row of [Pill]s that scrolls sideways. */
+@Composable
+fun PillRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), content = content)
+}
+
+/**
+ * A filter or quick action. On the blue band: a glass pill, solid white when
+ * [selected]. Elsewhere: an outlined pill, solid navy when selected.
+ */
+@Composable
+fun Pill(text: String, selected: Boolean = false, onClick: () -> Unit) {
+    val onHero = LocalOnHero.current
+    val container = when {
+        onHero && selected -> Color.White
+        onHero -> HeroGlass
+        selected -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.surface
+    }
+    val content = when {
+        onHero && selected -> EdNavy
+        onHero -> Color.White
+        selected -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    val border = when {
+        selected -> null
+        onHero -> BorderStroke(1.dp, HeroGlassBorder)
+        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = container, contentColor = content, border = border) {
+        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+    }
+}
+
+/** A translucent card on the blue band, like the Popular services panel. */
+@Composable
+fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val inner: @Composable () -> Unit = { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content) }
+    if (onClick != null) {
+        Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.large, color = HeroGlass, contentColor = Color.White) { inner() }
+    } else {
+        Surface(modifier = modifier, shape = MaterialTheme.shapes.large, color = HeroGlass, contentColor = Color.White) { inner() }
+    }
+}
+
+/** A small figure on the band: a big number over its label. */
+@Composable
+fun HeroStat(value: String, label: String, modifier: Modifier = Modifier) {
+    GlassCard(modifier) {
+        Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = HeroSubtitle, maxLines = 2)
+    }
+}
+
+/** A white section card under the band, titled in small navy capitals, with an optional "see all" link. */
+@Composable
+fun SectionCard(
+    title: String?,
+    modifier: Modifier = Modifier,
+    seeAll: String? = null,
+    onSeeAll: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    OutlinedCard(
+        modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (title != null || seeAll != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title?.uppercase().orEmpty(),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    if (seeAll != null && onSeeAll != null) {
+                        Text(
+                            "$seeAll ›",
+                            Modifier.clickable(onClick = onSeeAll).padding(vertical = 4.dp, horizontal = 2.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+            content()
+        }
+    }
+}

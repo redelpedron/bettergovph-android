@@ -1,6 +1,5 @@
 package io.github.redelpedron.bettergovlite.ui.hotlines
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,10 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +34,10 @@ import io.github.redelpedron.bettergovlite.data.Hotlines
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
+import io.github.redelpedron.bettergovlite.ui.common.GlassCard
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
@@ -64,18 +65,15 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
     }
 
     Column(modifier.fillMaxSize()) {
-        SearchField(query, { query = it }, stringResource(R.string.hotlines_hint))
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(
-                selected = group == null,
-                onClick = { group = null },
-                label = { Text(stringResource(R.string.hotlines_all)) },
-            )
-            Hotlines.Group.entries.forEach { g ->
-                FilterChip(selected = g == group, onClick = { group = g }, label = { Text(g.label) })
+        HeroBand(stringResource(R.string.tab_hotlines), stringResource(R.string.hotlines_hero_subtitle)) {
+            GlassCard(Modifier.fillMaxWidth(), onClick = { context.openUrl("tel:911") }) {
+                Text(stringResource(R.string.hotlines_hero_911), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.hotlines_hero_911_note), style = MaterialTheme.typography.bodySmall)
+            }
+            SearchField(query, { query = it }, stringResource(R.string.hotlines_hint))
+            PillRow {
+                Pill(stringResource(R.string.hotlines_all), group == null) { group = null }
+                Hotlines.Group.entries.forEach { g -> Pill(g.label, g == group) { group = g } }
             }
         }
         if (shown.isEmpty()) {

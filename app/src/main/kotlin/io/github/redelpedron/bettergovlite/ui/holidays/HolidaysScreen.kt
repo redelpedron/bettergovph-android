@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.holidays
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,9 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -44,6 +41,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
 private val manila: ZoneId = ZoneId.of("Asia/Manila")
 private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
@@ -65,16 +65,13 @@ private fun HolidaysContent(file: HolidayFile, modifier: Modifier) {
         .map { it to LocalDate.parse(it.date) }.filter { !it.second.isBefore(today) }.minByOrNull { it.second }
 
     LazyColumn(modifier.fillMaxSize()) {
+        item {
+            HeroBand(subtitle = stringResource(R.string.holidays_hero_subtitle)) {
+                PillRow { years.forEach { y -> Pill("$y", y == year) { year = y } } }
+            }
+        }
         next?.let { (h, date) ->
             item { NextHoliday(h, date, ChronoUnit.DAYS.between(today, date), file.typeLabels[h.type]) }
-        }
-        item {
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                years.forEach { y -> FilterChip(selected = y == year, onClick = { year = y }, label = { Text("$y") }) }
-            }
         }
         selected.note?.let { item { Text(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MaterialTheme.typography.bodySmall) } }
         items(selected.holidays, key = { it.date + it.name }) { h ->

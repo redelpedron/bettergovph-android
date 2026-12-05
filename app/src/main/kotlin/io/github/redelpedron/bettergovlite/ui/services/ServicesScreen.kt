@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +32,9 @@ import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.rememberOffline
@@ -78,6 +80,13 @@ private fun CategoryList(
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Guides are bundled, so they show even when the service list can't load.
     LazyColumn(modifier.fillMaxSize()) {
+        item {
+            HeroBand(stringResource(R.string.services_hero_title), stringResource(R.string.services_hero_subtitle)) {
+                // The busiest categories as quick picks, like Home's popular services.
+                val top = (state as? UiState.Success)?.data.orEmpty().sortedByDescending { it.count }.take(6)
+                if (top.isNotEmpty()) PillRow { top.forEach { c -> Pill(c.name) { onPick(c.name) } } }
+            }
+        }
         item { SectionLabel(stringResource(R.string.guides_title)) }
         items(guides, key = { "guide-" + it.id }) { g ->
             GuideRow(g) { onGuide(g.id) }
@@ -130,11 +139,10 @@ private fun ServiceList(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val state by viewModel.results.collectAsStateWithLifecycle()
     Column(modifier.fillMaxSize()) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp)) {
-            Text("‹ " + stringResource(R.string.services_all))
+        HeroBand(category) {
+            Pill("‹ " + stringResource(R.string.services_all), onClick = onBack)
+            SearchField(query, viewModel::onQueryChange, stringResource(R.string.services_filter_hint))
         }
-        Text(category, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
-        SearchField(query, viewModel::onQueryChange, stringResource(R.string.services_filter_hint))
         when (val s = state) {
             UiState.Idle, UiState.Loading -> LoadingBox()
             is UiState.Failure -> ErrorBox(s.error, onRetry = viewModel::retry)

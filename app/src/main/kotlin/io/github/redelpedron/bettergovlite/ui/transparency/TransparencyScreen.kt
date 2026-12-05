@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 
 private data class Portal(val label: String, val url: String, val blurb: String)
 
@@ -36,14 +37,7 @@ private const val BUDGET_PORTAL = "https://budget.bettergov.ph"
 fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Unit = {}) {
     val context = LocalContext.current
     LazyColumn(modifier.fillMaxSize()) {
-        item {
-            Text(
-                stringResource(R.string.transparency_intro),
-                Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        item { HeroBand(subtitle = stringResource(R.string.transparency_intro)) }
         items(portals, key = { it.url }) { p ->
             Column(
                 Modifier.fillMaxWidth().clickable { if (p.url == BUDGET_PORTAL) onPeoplesBudget() else context.openUrl(p.url) }.padding(horizontal = 16.dp, vertical = 12.dp),

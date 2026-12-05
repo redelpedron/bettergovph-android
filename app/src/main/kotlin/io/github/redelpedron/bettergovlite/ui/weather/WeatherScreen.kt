@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.weather
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import io.github.redelpedron.bettergovlite.ui.common.UiState
 import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.intl.Locale
 import kotlin.math.roundToInt
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 
 @Composable
 fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modifier = Modifier) {
@@ -40,10 +42,11 @@ fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modif
         is UiState.Failure -> ErrorBox(s.error, viewModel::refresh, modifier)
         is UiState.Success -> LazyColumn(
             modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(s.data, key = { it.city }) { CityCard(it) }
+            item { HeroBand(subtitle = stringResource(R.string.weather_hero_subtitle)) }
+            items(s.data, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp)) { CityCard(it) } }
             item { Attribution(stringResource(R.string.weather_source)) }
         }
     }

@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.ui.news
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +47,9 @@ import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
 /** bettergov.ph/news: the e.gov.ph feed, by category, with articles read in the app. */
 @Composable
@@ -72,13 +73,10 @@ fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: I
     LaunchedEffect(nearEnd, state.canLoadMore) { if (nearEnd && state.canLoadMore) vm.loadMore() }
 
     Column(modifier.fillMaxSize()) {
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(state.categoryId == null, { vm.select(null) }, label = { Text(stringResource(R.string.news_all)) })
-            News.categories.forEach { c ->
-                FilterChip(state.categoryId == c.id, { vm.select(c.id) }, label = { Text(c.label) })
+        HeroBand(subtitle = stringResource(R.string.news_hero_subtitle)) {
+            PillRow {
+                Pill(stringResource(R.string.news_all), state.categoryId == null) { vm.select(null) }
+                News.categories.forEach { c -> Pill(c.label, state.categoryId == c.id) { vm.select(c.id) } }
             }
         }
         val error = state.error

@@ -160,8 +160,6 @@
     <string name="home_explore">More</string>
     <string name="home_offline">News needs a connection.</string>
     <string name="home_loading">Loading…</string>
-    <string name="home_hero_title">Government services, made simple</string>
-    <string name="home_hero_subtitle">Services, hotlines, offices and projects from BetterGov.ph. Much of it works offline.</string>
     <string name="home_q_national_id">National ID</string>
     <string name="home_q_birth_certificate">Birth Certificate</string>
     <string name="home_q_business">Business Registration</string>
@@ -195,4 +193,18 @@
     <string name="budget_sources">Sources</string>
     <string name="special_archived">Archived as of %1$s. The site no longer serves this page; this is the last copy the app kept.</string>
     <string name="special_offline">Offline copy from %1$s. It refreshes the next time you open it online.</string>
+    <string name="services_hero_title">Government services</string>
+    <string name="services_hero_subtitle">Guides and services from BetterGov.ph, by category.</string>
+    <string name="hotlines_hero_subtitle">Emergency and government hotlines. Works offline.</string>
+    <string name="hotlines_hero_911">Emergency: call 911</string>
+    <string name="hotlines_hero_911_note">Police, fire and ambulance, anywhere in the Philippines.</string>
+    <string name="government_hero_subtitle">Departments, agencies, local governments and officials. Works offline.</string>
+    <string name="projects_hero_title">Flood control projects</string>
+    <string name="projects_hero_subtitle">DPWH projects, contractors and totals from BetterGov.ph.</string>
+    <string name="news_hero_subtitle">News and releases from the e.gov.ph feed, as on bettergov.ph/news.</string>
+    <string name="holidays_hero_subtitle">Regular and special days, with pay rules. Works offline.</string>
+    <string name="ph_hero_subtitle">The country at a glance, its history, regions and culture. Works offline.</string>
+    <string name="travel_hero_subtitle">Visa rules for visiting the Philippines. Works offline.</string>
+    <string name="forex_hero_subtitle">Peso exchange rates from %1$s, via BetterGov.ph.</string>
+    <string name="weather_hero_subtitle">Current weather in major cities, via BetterGov.ph.</string>
 </resources>

@@ -32,6 +32,7 @@ import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.TypeFlag
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 
 @Composable
 fun SearchScreen(viewModel: QueryViewModel<Unit, SearchResult>, modifier: Modifier = Modifier) {
@@ -39,7 +40,7 @@ fun SearchScreen(viewModel: QueryViewModel<Unit, SearchResult>, modifier: Modifi
     val state by viewModel.results.collectAsStateWithLifecycle()
 
     Column(modifier.fillMaxSize()) {
-        SearchField(query, viewModel::onQueryChange, stringResource(R.string.search_hint))
+        HeroBand { SearchField(query, viewModel::onQueryChange, stringResource(R.string.search_hint)) }
         when (val s = state) {
             UiState.Idle -> Hint(stringResource(R.string.search_empty_prompt))
             UiState.Loading -> LoadingBox()
