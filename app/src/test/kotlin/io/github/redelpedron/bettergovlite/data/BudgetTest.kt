@@ -169,4 +169,33 @@ class BudgetTest {
         )
         assertTrue(d.topObjects[0].isRemainder)
     }
+
+    @Test
+    fun parsesHouseBillResponses() {
+        val o = Budget.parseHgabOverview(
+            """{"meta":{},"disclaimers":[{"id":"no-allegations","title":"Not an allegation","body":"Matches are candidates.","url":"/hgab/2027/methodology#disclaimer"}],
+               "data":{"title":"FY2027 House bill","summary":"For the four programs","datasets":[{"key":"dpwh","label":"DPWH infrastructure","short":"DPWH","house_stage":"hgab3","house_stage_label":"Third reading",
+               "totals":{"nep_php":100.0,"hgab2_php":120,"hgab3_php":130,"api_php":null,"not_additive_across_versions":true},"unconfirmed_rows":2,
+               "bridge":{"house_stage":"hgab3","net_php":30,"groups":{"nep_only":{"group":"nep_only","label":"In the NEP only","sub":"deletion candidates","rows":3,"php":-5},"house_only":{"group":"house_only","label":"In the House bill only","rows":4,"php":35}}}}]}}""",
+        )
+        assertEquals("Not an allegation", o.disclaimers[0].title)
+        val d = o.data.datasets[0]
+        assertEquals(130.0, d.house!!, 0.0)
+        assertEquals(listOf("house_only", "nep_only"), d.bridge!!.ordered.map { it.group })
+
+        val p = Budget.parseHgabProjects(
+            """{"meta":{},"disclaimers":[],"data":{"total":2,"sums":{"nep_php":null,"hgab3_php":5,"unconfirmed_rows":0},
+               "rows":[{"id":"dpwh:1|a","dataset":"dpwh","title":"Road","status_label":"Inserted","bridge_group":"house_only","held":false,"nep_php":null,"house_php":5,"delta_php":null,"pdf_url":{"nep":null,"hgab2":null,"hgab3":"https://x/y.pdf#page=3"}}],"next_offset":null}}""",
+        )
+        assertEquals("https://budget.bettergov.ph/hgab/2027/dpwh/p/dpwh%3A1%7Ca", p.data.rows[0].url)
+        assertNull(p.data.nextOffset)
+
+        val ds = Budget.parseHgabDistricts(
+            """{"meta":{},"disclaimers":[],"data":{"total":1,"districts":[{"id":"abra-lone","label":"Abra (lone)","region":"CAR","attribution":{"code":"A","label":"Lone","meaning":"x"},
+               "representative":{"name":"JB Bernos","seat":"Abra","status":"seated"},"offices":[{"id":"o1","name":"Abra District Engineering Office","tier_text":"serves one"}],
+               "headline":{"fy2026_gaa_php":1,"fy2027_nep_php":2,"fy2027_hgab3_php":3,"shared_office_total":false},"fy2027_vs_proposal":{"nep_php":2,"hgab3_php":3,"delta_php":1,"offices":1}}],"next_offset":50}}""",
+        )
+        assertEquals("JB Bernos", ds.data.districts[0].representative!!.name)
+        assertEquals(50, ds.data.nextOffset)
+    }
 }

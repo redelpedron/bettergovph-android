@@ -50,6 +50,7 @@ import io.github.redelpedron.bettergovlite.ui.common.CampaignStrip
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
+import io.github.redelpedron.bettergovlite.ui.common.Page
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.common.SectionCard
 import io.github.redelpedron.bettergovlite.ui.common.UiState
@@ -106,7 +107,7 @@ class BudgetViewModel(private val api: BetterGovApi, private val offline: Offlin
     }
 }
 
-private enum class BudgetPage { Hub, Changes, Gaa, Nep }
+private enum class BudgetPage { Hub, Changes, Gaa, Nep, House }
 
 @Composable
 fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Modifier) {
@@ -114,10 +115,13 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
     // A department opened from the enacted budgets, with the year it was opened at.
     var gaaDept by rememberSaveable { mutableStateOf<String?>(null) }
     var nepDept by rememberSaveable { mutableStateOf<String?>(null) }
+    // Within the House bill: "districts", or a program key with an optional "|group".
+    var houseView by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = page != BudgetPage.Hub) {
         when {
             page == BudgetPage.Gaa && gaaDept != null -> gaaDept = null
             page == BudgetPage.Nep && nepDept != null -> nepDept = null
+            page == BudgetPage.House && houseView != null -> houseView = null
             else -> page = BudgetPage.Hub
         }
     }
@@ -131,6 +135,7 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
             },
             openGaa = { page = BudgetPage.Gaa },
             openNep = { page = BudgetPage.Nep },
+            openHouse = { page = BudgetPage.House },
         )
         BudgetPage.Changes -> when (val s = vm.changes.collectAsState().value) {
             UiState.Idle, UiState.Loading -> LoadingBox(modifier)
@@ -158,6 +163,41 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
                 NepDepartmentScreen(viewModel(key = "nep-dept-$dept") { LoaderViewModel { api.nepDepartment(dept) } }, dept, modifier)
             }
         }
+        BudgetPage.House -> {
+            val overview = viewModel(key = "house") { LoaderViewModel { api.hgabOverview() } }
+            val view = houseView
+            when {
+                view == null -> HouseScreen(
+                    overview,
+                    openProjects = { houseView = it },
+                    openDistricts = { houseView = "districts" },
+                    modifier = modifier,
+                )
+                view == "districts" -> HouseDistrictsScreen(
+                    viewModel(key = "house-districts") {
+                        HouseDistrictsVm("hgab3") { q, sort, offset ->
+                            api.hgabDistricts(q, sort, offset).let { Page(it.data.districts, it.data.total, it.data.nextOffset, it.disclaimers) }
+                        }
+                    },
+                    modifier,
+                )
+                else -> {
+                    val key = view.substringBefore('|')
+                    val group = view.substringAfter('|', "").ifEmpty { null }
+                    val title = (overview.state.collectAsState().value as? UiState.Success)?.data?.data?.datasets
+                        ?.firstOrNull { it.key == key }?.label ?: stringResource(R.string.house_title)
+                    HouseProjectsScreen(
+                        viewModel(key = "house-projects-$view") {
+                            HouseProjectsVm(HouseFilter(group = group)) { q, f, offset ->
+                                api.hgabProjects(key, q, f.group, f.sort, offset).let { Page(it.data.rows, it.data.total, it.data.nextOffset, it) }
+                            }
+                        },
+                        title,
+                        modifier,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -165,7 +205,6 @@ private data class Link(val title: String, val blurb: String, val path: String)
 
 /** The site's sections the app doesn't show natively yet; each opens on budget.bettergov.ph. */
 private val siteLinks = listOf(
-    Link("House bill 2027", "House Bill 10858 against the NEP, project by project and by district.", "/hgab/2027/overview"),
     Link("Senate 2027", "The Senate Finance Committee's report.", "/senate/2027"),
     Link("Budget hearings", "House hearings, by agency, with transcripts.", "/hearings"),
     Link("Citizen reports", "Reports from citizens on projects.", "/citizen-reports"),
@@ -174,7 +213,14 @@ private val siteLinks = listOf(
 )
 
 @Composable
-private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit, openGaa: () -> Unit, openNep: () -> Unit) {
+private fun Hub(
+    vm: BudgetViewModel,
+    modifier: Modifier,
+    openChanges: () -> Unit,
+    openGaa: () -> Unit,
+    openNep: () -> Unit,
+    openHouse: () -> Unit,
+) {
     val context = LocalContext.current
     val stages by vm.stages.collectAsState()
     val changesEntry by vm.changesEntry.collectAsState()
@@ -196,6 +242,8 @@ private fun Hub(vm: BudgetViewModel, modifier: Modifier, openChanges: () -> Unit
         }
         item(key = "native") {
             SectionCard(stringResource(R.string.budget_section_browse)) {
+                LinkRow(stringResource(R.string.house_title), stringResource(R.string.house_blurb), native = true, onClick = openHouse)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 LinkRow(stringResource(R.string.nep_title), stringResource(R.string.nep_blurb), native = true, onClick = openNep)
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 LinkRow(stringResource(R.string.gaa_title), stringResource(R.string.gaa_blurb), native = true, onClick = openGaa)

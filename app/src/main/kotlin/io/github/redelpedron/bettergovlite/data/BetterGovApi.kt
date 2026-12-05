@@ -282,6 +282,26 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
 
     suspend fun nepDepartment(id: String): Budget.NepDepartment = budget("/nep/2027/departments/${enc(id)}", Budget::parseNepDepartment)
 
+    suspend fun hgabOverview() = budget("/hgab/2027", Budget::parseHgabOverview)
+
+    suspend fun hgabProjects(dataset: String, query: String, group: String?, sort: String, offset: Int) = budget(
+        buildString {
+            append("/hgab/2027/datasets/").append(enc(dataset)).append("/projects?limit=50&offset=").append(offset)
+            append("&sort=").append(sort)
+            if (query.isNotBlank()) append("&q=").append(enc(query.trim()))
+            if (group != null) append("&group=").append(enc(group))
+        },
+        Budget::parseHgabProjects,
+    )
+
+    suspend fun hgabDistricts(query: String, sort: String, offset: Int) = budget(
+        buildString {
+            append("/hgab/2027/districts?limit=50&offset=").append(offset).append("&sort=").append(sort)
+            if (query.isNotBlank()) append("&q=").append(enc(query.trim()))
+        },
+        Budget::parseHgabDistricts,
+    )
+
     private suspend fun <T> budget(path: String, decode: (String) -> T): T =
         execute(Request.Builder().url(Budget.API + path).get().build(), decode)
 

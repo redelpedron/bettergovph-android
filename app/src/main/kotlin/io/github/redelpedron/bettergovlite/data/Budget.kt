@@ -300,7 +300,12 @@ object Budget {
         val meta: kotlinx.serialization.json.JsonObject? = null,
         val data: T,
         @SerialName("next_cursor") val nextCursor: String? = null,
+        /** House bill responses carry these; they must be shown with the data. */
+        val disclaimers: List<Disclaimer> = emptyList(),
     )
+
+    @Serializable
+    data class Disclaimer(val id: String? = null, val title: String = "", val body: String = "", val url: String? = null)
 
     @Serializable
     data class YearFig(val count: Long = 0, val amount: Long = 0)
@@ -452,6 +457,159 @@ object Budget {
         pct == null -> "new"
         else -> (if (pct < 0) "−" else "+") + String.format(Locale.US, if (kotlin.math.abs(pct) >= 10) "%.0f%%" else "%.1f%%", kotlin.math.abs(pct))
     }
+
+    // --- House bill 2027 (HB 10858) against the NEP: /api/v1/hgab/2027 (src/worker/hgab-api.ts) ---
+
+    /** The six comparison groups, in the site's order (src/lib/hgab.ts BRIDGE_ORDER). */
+    val HGAB_GROUPS = listOf("house_only", "nep_only", "unchanged", "increased", "decreased", "scope_review")
+
+    @Serializable
+    data class HgabGroup(
+        val group: String = "",
+        val label: String = "",
+        val sub: String? = null,
+        val rows: Long = 0,
+        val php: Double? = null,
+        @SerialName("unconfirmed_rows") val unconfirmedRows: Long = 0,
+    )
+
+    @Serializable
+    data class HgabBridge(
+        @SerialName("house_stage_label") val houseStageLabel: String? = null,
+        @SerialName("net_php") val netPhp: Double? = null,
+        val groups: Map<String, HgabGroup> = emptyMap(),
+    ) {
+        val ordered: List<HgabGroup> get() = HGAB_GROUPS.mapNotNull { groups[it] }
+    }
+
+    @Serializable
+    data class HgabTotals(
+        @SerialName("nep_php") val nep: Double? = null,
+        @SerialName("hgab2_php") val hgab2: Double? = null,
+        @SerialName("hgab3_php") val hgab3: Double? = null,
+    )
+
+    @Serializable
+    data class HgabDataset(
+        val key: String,
+        val label: String = "",
+        val short: String? = null,
+        val agency: String? = null,
+        val summary: String? = null,
+        @SerialName("house_stage") val houseStage: String? = null,
+        @SerialName("house_stage_label") val houseStageLabel: String? = null,
+        val totals: HgabTotals = HgabTotals(),
+        @SerialName("unconfirmed_rows") val unconfirmedRows: Long = 0,
+        val bridge: HgabBridge? = null,
+    ) {
+        /** The House amount the dataset is compared at (DPWH: third reading). */
+        val house: Double? get() = if (houseStage == "hgab2") totals.hgab2 else totals.hgab3 ?: totals.hgab2
+    }
+
+    @Serializable
+    data class HgabOverview(val title: String = "", val summary: String = "", val datasets: List<HgabDataset> = emptyList())
+
+    @Serializable
+    data class HgabPdfUrls(val nep: String? = null, val hgab2: String? = null, val hgab3: String? = null)
+
+    @Serializable
+    data class HgabProject(
+        val id: String,
+        val dataset: String = "",
+        val title: String? = null,
+        val program: String? = null,
+        val pap: String? = null,
+        val region: String? = null,
+        val office: String? = null,
+        @SerialName("status_label") val statusLabel: String? = null,
+        @SerialName("bridge_group") val group: String? = null,
+        @SerialName("group_label") val groupLabel: String? = null,
+        val held: Boolean = false,
+        @SerialName("nep_php") val nep: Double? = null,
+        @SerialName("house_php") val house: Double? = null,
+        @SerialName("delta_php") val delta: Double? = null,
+        @SerialName("pdf_url") val pdf: HgabPdfUrls? = null,
+    ) {
+        /** The record's page on the site. */
+        val url: String get() = "$SITE/hgab/2027/$dataset/p/" + java.net.URLEncoder.encode(id, "UTF-8").replace("+", "%20")
+    }
+
+    @Serializable
+    data class HgabSums(
+        @SerialName("nep_php") val nep: Double? = null,
+        @SerialName("hgab3_php") val hgab3: Double? = null,
+        @SerialName("hgab2_php") val hgab2: Double? = null,
+        @SerialName("unconfirmed_rows") val unconfirmedRows: Long = 0,
+    )
+
+    @Serializable
+    data class HgabProjects(
+        val total: Long = 0,
+        val sums: HgabSums? = null,
+        val rows: List<HgabProject> = emptyList(),
+        @SerialName("next_offset") val nextOffset: Int? = null,
+    )
+
+    @Serializable
+    data class HgabAttribution(val code: String? = null, val label: String? = null, val meaning: String? = null)
+
+    @Serializable
+    data class HgabRep(val name: String? = null, val seat: String? = null, @SerialName("profile_url") val profileUrl: String? = null)
+
+    @Serializable
+    data class HgabOffice(val id: String? = null, val name: String = "", @SerialName("tier_text") val tierText: String? = null)
+
+    @Serializable
+    data class HgabHeadline(
+        @SerialName("fy2026_gaa_php") val gaa2026: Double? = null,
+        @SerialName("fy2027_nep_php") val nep2027: Double? = null,
+        @SerialName("fy2027_hgab3_php") val house2027: Double? = null,
+        @SerialName("shared_office_total") val shared: Boolean = false,
+        val note: String? = null,
+    )
+
+    @Serializable
+    data class HgabVsProposal(
+        @SerialName("nep_php") val nep: Double? = null,
+        @SerialName("hgab3_php") val house: Double? = null,
+        @SerialName("delta_php") val delta: Double? = null,
+        @SerialName("unconfirmed_rows") val unconfirmedRows: Long = 0,
+    )
+
+    @Serializable
+    data class HgabDistrict(
+        val id: String,
+        val label: String = "",
+        val jurisdiction: String? = null,
+        val region: String? = null,
+        val attribution: HgabAttribution? = null,
+        val representative: HgabRep? = null,
+        val offices: List<HgabOffice> = emptyList(),
+        val headline: HgabHeadline = HgabHeadline(),
+        @SerialName("fy2027_vs_proposal") val vsProposal: HgabVsProposal = HgabVsProposal(),
+        val url: String? = null,
+    )
+
+    @Serializable
+    data class HgabDistricts(
+        val total: Long = 0,
+        val districts: List<HgabDistrict> = emptyList(),
+        @SerialName("next_offset") val nextOffset: Int? = null,
+    )
+
+    /** A House bill response's data with the disclaimers that came with it. */
+    data class WithDisclaimers<T>(val data: T, val disclaimers: List<Disclaimer>)
+
+    fun parseHgabOverview(text: String): WithDisclaimers<HgabOverview> =
+        lenientJson.decodeFromString<Envelope<HgabOverview>>(text).let { WithDisclaimers(it.data, it.disclaimers) }
+
+    fun parseHgabProjects(text: String): WithDisclaimers<HgabProjects> =
+        lenientJson.decodeFromString<Envelope<HgabProjects>>(text).let { WithDisclaimers(it.data, it.disclaimers) }
+
+    fun parseHgabDistricts(text: String): WithDisclaimers<HgabDistricts> =
+        lenientJson.decodeFromString<Envelope<HgabDistricts>>(text).let { WithDisclaimers(it.data, it.disclaimers) }
+
+    fun pesoShort(v: Double?): String = if (v == null) "—" else shortPeso(kotlin.math.round(v).toLong())
 
     private val pesoFormat = NumberFormat.getIntegerInstance(Locale.US)
 
