@@ -4,6 +4,11 @@ Each release's notes are its section below. The release workflow publishes
 the section as the GitHub release notes, and the app shows it once as
 "What's new" after updating.
 
+## 1.1.1
+
+- **Lighter look**: the app now follows bettergov.ph's own light colors, with a white header and the full-color BetterGov.PH wordmark. It no longer switches to a dark theme.
+- The status and navigation bars are light to match.
+
 ## 1.0.0
 
 First release of BetterGovPH lite.
