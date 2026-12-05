@@ -24,24 +24,36 @@ jobs:
           # Full history and tags, so non-release builds can be named after the last release.
           fetch-depth: 0
 
-      # A v1.2.3 tag builds versionName 1.2.3 with versionCode 10203 (major*10000
-      # + minor*100 + patch), so each release installs over the one before.
-      # Other builds are named after the last release plus the commit, e.g.
-      # 1.2.3-4-gabc1234 (0.0.0-abc1234 before the first release), and keep
-      # the run number as versionCode.
+      # A v1.2.3 tag builds versionName 1.2.3 with versionCode 1020300:
+      # (major*10000 + minor*100 + patch) * 100. Other builds are named after
+      # the last release plus the commit, e.g. 1.2.3-4-gabc1234, with
+      # versionCode 1020304: the last release's code plus the commits since
+      # it (at most 99). So a build from main installs over the release it
+      # follows, and the next release installs over it. Releases before 1.1.2
+      # used major*10000 + minor*100 + patch, which every new code exceeds.
       - name: Set version
         run: |
+          semver_code() { echo $(( ($1 * 10000 + $2 * 100 + $3) * 100 )); }
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             NAME="${GITHUB_REF_NAME#v}"
             if [[ ! "$NAME" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
               echo "::error::Release tags must look like v1.2.3, got $GITHUB_REF_NAME"
               exit 1
             fi
-            CODE=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+            CODE=$(semver_code "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
           else
-            NAME=$(git describe --tags --match 'v[0-9]*' 2>/dev/null | sed 's/^v//') || true
-            [ -n "$NAME" ] || NAME="0.0.0-$(git rev-parse --short=7 HEAD)"
-            CODE="${GITHUB_RUN_NUMBER}"
+            # The highest release tag behind this commit (two tags on one commit
+            # would make git describe pick either).
+            TAG=$(git tag --merged HEAD --list 'v[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1) || TAG=""
+            if [[ "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+              AHEAD=$(git rev-list --count "$TAG"..HEAD)
+              CODE=$(( $(semver_code "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}") + (AHEAD > 99 ? 99 : AHEAD) ))
+              NAME="${TAG#v}"
+              [ "$AHEAD" -eq 0 ] || NAME="$NAME-$AHEAD-g$(git rev-parse --short=7 HEAD)"
+            else
+              NAME="0.0.0-$(git rev-parse --short=7 HEAD)"
+              CODE=1
+            fi
           fi
           echo "VERSION_NAME=$NAME" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$CODE" >> "$GITHUB_ENV"

@@ -1,0 +1,12 @@
+# Weekly pull requests for newer GitHub Actions and Gradle dependencies, so
+# the actions that see the signing secrets stay current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
