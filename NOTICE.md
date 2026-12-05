@@ -56,6 +56,10 @@ from BetterGov.ph's `public/images/officials/`, unchanged. Both are public
 domain official portraits, via Wikimedia Commons (credits and source links in
 `ui/common/Portrait.kt` and shown in the app).
 
+Photos of other officials are fetched at run time from Wikimedia Commons, as
+found through Wikidata. They are not bundled; each is shown with its author,
+license and a link to its Commons file page, as its license requires.
+
 `app/src/main/assets/bettergov/visa/` holds BetterGov.ph's
 `src/data/visa/philippines_visa_policy.json` and `philippines_visa_types.json`,
 copied unchanged from the same commit. The list of visa-required nationals and

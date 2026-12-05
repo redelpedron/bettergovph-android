@@ -73,8 +73,18 @@ by default) is kept in SharedPreferences by `ThemePrefs`.
 People in the directory get a 4:5 frame beside their name (`PersonAvatar`):
 a portrait only where bettergov.ph publishes one and both role and surname
 match, shown whole (`ContentScale.Fit`, the site's own head-and-shoulders
-thumbnail), the full photo and its credit on tap; otherwise initials. The app
-never crops a photo itself, so full-body shots are not cut badly.
+thumbnail), the full photo and its credit on tap.
+
+Everyone else may get a Wikimedia Commons photo, the source bettergov.ph uses
+for its own portraits (person's decision, 5 December 2026). `CommonsPhotos`
+searches Wikidata and takes the image (P18) only when exactly one Filipino
+human (P31 Q5, P27 Q928) has both the given name and the surname in a label or
+alias; any doubt shows initials. The avatar is framed on the face with
+Android's built-in `FaceDetector` (no library), so full-body shots still show
+the face; with no face found the whole photo is fitted, never blindly
+cropped. Tapping shows the whole photo with its author, license and Commons
+link. Lookups are cached on disk (misses retried after 30 days) and images in
+an HTTP cache, at most three requests at a time, with the app's User-Agent.
 
 ### Home's copied lists
 

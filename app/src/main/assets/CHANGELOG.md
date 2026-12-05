@@ -7,11 +7,10 @@ the section as the GitHub release notes, and the app shows it once as
 ## 1.3.0
 
 - **Home, closer to bettergov.ph**: "Most requested this week" with the passport guide up front, NBI and SSS cards and an "also trending" list (guides open right on Home); the next four holidays in a blue calendar panel; and **BetterGov.ph in numbers**, with services, guides, the latest enacted budget, flood control projects and their cost, contractors, hotlines and the government directory, each opening its section.
-
 - **Dark theme**: choose Same as phone, Light or Dark from the menu (Theme). Dark keeps the blue band and blue section headers on a deep navy page, with the site's white logo in the header. Light stays the default.
-
-- **Faces in the directory**: the President and Vice President show their official portraits (from bettergov.ph, public domain), never cropped: tap for the full photo and its credit. Everyone else gets their initials.
+- **Faces in the directory**: the President and Vice President show their official portraits from bettergov.ph. Other officials, House members and party-list representatives show a Wikimedia Commons photo when the app finds a sure match, framed on the face so full-body shots still work; otherwise their initials. Tap a photo to see it whole with its author and license.
 - **About**: "Check for updates" is now a pill on the blue band beside the app's name, and shows the check's progress.
+- Section strips right under the blue band now touch it on every page, with no white gap.
 
 ## 1.2.0
 

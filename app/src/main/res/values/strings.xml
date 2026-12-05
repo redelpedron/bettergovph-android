@@ -317,4 +317,6 @@
     <string name="update_pill_latest">Up to date</string>
     <string name="update_pill_retry">Retry update check</string>
     <string name="portrait_source">Source</string>
+    <string name="portrait_commons_credit">Photo: %1$s. %2$s, via Wikimedia Commons.</string>
+    <string name="portrait_unknown_author">author on Wikimedia Commons</string>
 </resources>

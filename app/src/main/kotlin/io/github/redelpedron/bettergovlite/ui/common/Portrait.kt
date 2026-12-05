@@ -1,5 +1,18 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.PointF
+import android.media.FaceDetector
+import android.util.LruCache
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import io.github.redelpedron.bettergovlite.data.CommonsPhotos
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Request
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 
@@ -94,16 +108,91 @@ object Portraits {
     }
 }
 
+/** Wikimedia Commons lookups for people bettergov.ph has no portrait of; null in previews and tests. */
+val LocalCommonsPhotos = staticCompositionLocalOf<CommonsPhotos?> { null }
+
+/** A Commons photo ready to show: the face-framed thumbnail, the whole image, and its credit. */
+private class LoadedPhoto(val framed: ImageBitmap, val whole: ImageBitmap, val photo: CommonsPhotos.Photo)
+
+// Decoded photos, so scrolling back does not decode again.
+private val decoded = LruCache<String, LoadedPhoto>(48)
+
 /**
- * A person's picture in a 4:5 frame: their portrait shown whole (tap for the
- * full photo and its credit), or their initials when there is none.
+ * Frames a photo on the face, 4:5, using Android's built-in face finder (no
+ * extra library, works offline). Full-body shots then still show the face.
+ * When no face is found the whole photo is used and shown fitted, uncropped.
+ */
+private fun faceFrame(src: Bitmap): Bitmap? {
+    val w = src.width and 1.inv() // FaceDetector needs an even width
+    val h = src.height
+    if (w < 8 || h < 8) return null
+    val rgb = Bitmap.createBitmap(src, 0, 0, w, h).copy(Bitmap.Config.RGB_565, false) ?: return null
+    val faces = arrayOfNulls<FaceDetector.Face>(1)
+    val found = runCatching { FaceDetector(w, h, 1).findFaces(rgb, faces) }.getOrDefault(0)
+    rgb.recycle()
+    val face = faces[0]
+    if (found == 0 || face == null) return null
+    val mid = PointF().also(face::getMidPoint)
+    var cw = face.eyesDistance() * 4.5f
+    var ch = cw * 1.25f
+    if (cw > w) { cw = w.toFloat(); ch = cw * 1.25f }
+    if (ch > h) { ch = h.toFloat(); cw = ch / 1.25f }
+    val left = (mid.x - cw / 2).coerceIn(0f, w - cw)
+    val top = (mid.y - ch * 0.42f).coerceIn(0f, h - ch)
+    return Bitmap.createBitmap(src, left.toInt(), top.toInt(), cw.toInt().coerceAtLeast(1), ch.toInt().coerceAtLeast(1))
+}
+
+private suspend fun loadPhoto(photos: CommonsPhotos, name: String): LoadedPhoto? {
+    val photo = photos.find(name) ?: return null
+    decoded.get(photo.thumbUrl)?.let { return it }
+    return withContext(Dispatchers.IO) {
+        runCatching {
+            val bytes = photos.client.newCall(Request.Builder().url(photo.thumbUrl).build()).execute().use { r ->
+                if (!r.isSuccessful) return@runCatching null
+                r.body.bytes()
+            }
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@runCatching null
+            val framed = faceFrame(bmp)
+            LoadedPhoto((framed ?: bmp).asImageBitmap(), bmp.asImageBitmap(), photo).also { decoded.put(photo.thumbUrl, it) }
+        }.getOrNull()
+    }
+}
+
+/**
+ * A person's picture in a 4:5 frame beside their name: bettergov.ph's own
+ * portrait where it has one; else a Wikimedia Commons photo when a sure
+ * match exists (framed on the face, or fitted whole); else their initials.
+ * Tapping a photo shows it whole with its credit and source.
  */
 @Composable
-fun PersonAvatar(name: String, role: String?, modifier: Modifier = Modifier) {
+fun PersonAvatar(name: String, role: String?, modifier: Modifier = Modifier, width: Dp = 40.dp) {
     val portrait = remember(name, role) { Portraits.find(name, role) }
     val shape = MaterialTheme.shapes.small
-    val frame = modifier.size(width = 40.dp, height = 50.dp).clip(shape)
-    if (portrait == null) {
+    val frame = modifier.size(width = width, height = width * 1.25f).clip(shape)
+    var open by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    if (portrait != null) {
+        Image(
+            painterResource(portrait.thumb),
+            contentDescription = portrait.alt,
+            modifier = frame.background(MaterialTheme.colorScheme.surfaceVariant).clickable { open = true },
+            contentScale = ContentScale.Fit,
+        )
+        if (open) PhotoDialog(
+            image = { m -> Image(painterResource(portrait.full), portrait.alt, m, contentScale = ContentScale.Fit) },
+            name = name,
+            credit = portrait.credit + ". " + portrait.license + ".",
+            onSource = { context.openUrl(portrait.sourceUrl) },
+            onDismiss = { open = false },
+        )
+        return
+    }
+    val photos = LocalCommonsPhotos.current
+    val loaded by produceState<LoadedPhoto?>(null, name, photos) {
+        value = photos?.let { loadPhoto(it, name) }
+    }
+    val l = loaded
+    if (l == null) {
         Box(frame.background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Text(
                 remember(name) { Portraits.initials(name) },
@@ -113,31 +202,43 @@ fun PersonAvatar(name: String, role: String?, modifier: Modifier = Modifier) {
         }
         return
     }
-    var open by remember { mutableStateOf(false) }
     Image(
-        painterResource(portrait.thumb),
-        contentDescription = portrait.alt,
+        l.framed,
+        contentDescription = name,
         modifier = frame.background(MaterialTheme.colorScheme.surfaceVariant).clickable { open = true },
         contentScale = ContentScale.Fit,
     )
-    if (open) {
-        val context = LocalContext.current
-        AlertDialog(
-            onDismissRequest = { open = false },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Image(
-                        painterResource(portrait.full),
-                        contentDescription = portrait.alt,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(0.8f).clip(shape),
-                        contentScale = ContentScale.Fit,
-                    )
-                    Text(name, style = MaterialTheme.typography.titleMedium)
-                    Text(portrait.credit + ". " + portrait.license + ".", style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.update_ok)) } },
-            dismissButton = { TextButton(onClick = { context.openUrl(portrait.sourceUrl) }) { Text(stringResource(R.string.portrait_source)) } },
-        )
-    }
+    if (open) PhotoDialog(
+        image = { m -> Image(l.whole, name, m, contentScale = ContentScale.Fit) },
+        name = name,
+        credit = stringResource(
+            R.string.portrait_commons_credit,
+            l.photo.artist ?: stringResource(R.string.portrait_unknown_author),
+            l.photo.license ?: "",
+        ),
+        onSource = { context.openUrl(l.photo.pageUrl) },
+        onDismiss = { open = false },
+    )
+}
+
+@Composable
+private fun PhotoDialog(
+    image: @Composable (Modifier) -> Unit,
+    name: String,
+    credit: String,
+    onSource: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                image(Modifier.fillMaxWidth().aspectRatio(0.8f).clip(MaterialTheme.shapes.small))
+                Text(name, style = MaterialTheme.typography.titleMedium)
+                Text(credit, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.update_ok)) } },
+        dismissButton = { TextButton(onClick = onSource) { Text(stringResource(R.string.portrait_source)) } },
+    )
 }

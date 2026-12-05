@@ -36,6 +36,7 @@ import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.PersonAvatar
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
@@ -67,7 +68,9 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
     when {
         record != null -> {
             BackHandler { recordId = null }
-            RecordDetail(record, onBack = { recordId = null }, modifier = modifier)
+            // House and party-list records are people: their photo goes on the band.
+            val person = sections.any { sec -> sec.id in PERSON_SECTIONS && sec.records.any { it.id == record.id } }
+            RecordDetail(record, person, onBack = { recordId = null }, modifier = modifier)
         }
         else -> {
             if (section != null) BackHandler { sectionId = null; query = "" }
@@ -139,9 +142,15 @@ private fun RecordRow(r: OfflineDirectory.Record, sectionLabel: String?, onClick
     }
 }
 
+/** Directory sections whose records are each one person. */
+private val PERSON_SECTIONS = setOf("house", "partylist")
+
 @Composable
-private fun RecordDetail(r: OfflineDirectory.Record, onBack: () -> Unit, modifier: Modifier) {
-    HeroList(r.title, r.subtitle, modifier, hero = { Pill("‹ " + stringResource(R.string.back), onClick = onBack) }) {
+private fun RecordDetail(r: OfflineDirectory.Record, person: Boolean, onBack: () -> Unit, modifier: Modifier) {
+    HeroList(r.title, r.subtitle, modifier, hero = {
+        Pill("‹ " + stringResource(R.string.back), onClick = onBack)
+        if (person) PersonAvatar(r.title, role = null, width = 88.dp)
+    }) {
         item {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { DirItemBody(r.item) }
             Attribution(source = null)
