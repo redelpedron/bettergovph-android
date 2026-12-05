@@ -26,19 +26,24 @@ fun <T> rememberOffline(key: Any? = null, attempt: Int = 0, load: suspend Offlin
     return state
 }
 
-/** Shows [content] once bundled data has loaded, with a spinner before and a retry on failure. */
+/**
+ * Shows [content] once bundled data has loaded. Until then the page shows
+ * its band ([title], [subtitle]) over a spinner, or a retry on failure, so
+ * it doesn't flash white first (docs/DESIGN.md, "One scroll rule").
+ */
 @Composable
 fun <T> OfflineContent(
     load: suspend OfflineData.() -> T,
     modifier: Modifier = Modifier,
     key: Any? = null,
+    title: String? = null,
+    subtitle: String? = null,
     content: @Composable (T) -> Unit,
 ) {
     var attempt by remember(key) { mutableIntStateOf(0) }
     when (val s = rememberOffline(key, attempt, load)) {
-        UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-        is UiState.Failure -> ErrorBox(s.error, { attempt++ }, modifier)
         is UiState.Success -> content(s.data)
+        else -> HeroPending(s, { attempt++ }, modifier, title, subtitle)
     }
 }
 

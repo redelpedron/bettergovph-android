@@ -22,6 +22,9 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.openInTab
 import io.github.redelpedron.bettergovlite.ui.theme.LocalEd
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
 
 /**
  * More from BetterGov: the other BetterGov.ph sites, each topic a row that
@@ -32,8 +35,8 @@ fun MoreScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val toolbar = LocalEd.current.bandTop
     val open = stringResource(R.string.more_open)
+    // The header already names the page, so the band has no title (docs/DESIGN.md).
     HeroList(
-        title = stringResource(R.string.more_title),
         subtitle = stringResource(R.string.more_intro),
         modifier = modifier,
     ) {
@@ -58,7 +61,7 @@ fun MoreScreen(modifier: Modifier = Modifier) {
                         Text(t.title, style = MaterialTheme.typography.titleSmall)
                         Text(t.blurb, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("↗", Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Icon(painterResource(R.drawable.ic_open_in_new), null, Modifier.padding(start = 12.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
             }

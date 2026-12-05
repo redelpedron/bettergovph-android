@@ -44,6 +44,7 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
+import io.github.redelpedron.bettergovlite.ui.common.SectionCard
 
 private val manila: ZoneId = ZoneId.of("Asia/Manila")
 private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
@@ -51,7 +52,7 @@ private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
 /** bettergov.ph/philippines/holidays, from the copy bundled in the app. */
 @Composable
 fun HolidaysScreen(modifier: Modifier = Modifier) {
-    OfflineContent({ holidays() }, modifier) { file -> HolidaysContent(file, modifier) }
+    OfflineContent({ holidays() }, modifier, subtitle = stringResource(R.string.holidays_hero_subtitle)) { file -> HolidaysContent(file, modifier) }
 }
 
 @Composable
@@ -102,16 +103,9 @@ private fun HolidaysContent(file: HolidayFile, modifier: Modifier) {
 
 @Composable
 private fun NextHoliday(h: Holiday, date: LocalDate, days: Long, label: String?) {
-    OutlinedCard(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.holidays_next).uppercase(), style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer)
-            Text(h.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+    SectionCard(stringResource(R.string.holidays_next), Modifier.padding(top = 12.dp, bottom = 8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(h.name, style = MaterialTheme.typography.titleMedium)
             Text(
                 date.format(dayFormat) + " · " + when (days) {
                     0L -> stringResource(R.string.holidays_today)
@@ -119,7 +113,7 @@ private fun NextHoliday(h: Holiday, date: LocalDate, days: Long, label: String?)
                     else -> stringResource(R.string.holidays_in_days, days.toInt())
                 } + (label?.let { " · $it" } ?: ""),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

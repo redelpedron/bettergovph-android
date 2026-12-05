@@ -38,6 +38,7 @@
 
     <string name="government_hint">Search offices, officials, LGUs, embassies</string>
     <string name="government_all">All branches</string>
+    <string name="government_more">Showing %1$d of %2$d. Add a word to narrow the search.</string>
     <string name="government_offline_note">Works offline: a copy of the bettergov.ph/government directory is built into the app. Updates arrive with app updates.</string>
 
     <string name="holidays_next">Next holiday</string>
@@ -103,18 +104,19 @@
     <string name="transparency_intro">Official portals for the budget, public works and records requests, as listed on bettergov.ph. Each opens in your browser. Flood control projects are in the Projects tab.</string>
     <string name="projects_tab_projects">Projects</string>
     <string name="projects_tab_contractors">Contractors</string>
-    <string name="projects_clear">Clear</string>
+    <string name="projects_clear">Clear filters</string>
     <string name="projects_none">No projects match this search and these filters.</string>
     <string name="projects_count">%1$s projects</string>
     <string name="projects_count_of">%1$s of %2$s projects</string>
     <string name="projects_stats_failed">Couldn\'t load the totals. Tap to retry.</string>
     <string name="projects_stats_partial">Cost, contractors and charts are counted from the first %1$s matching projects.</string>
     <string name="projects_more_failed">Couldn\'t load more projects. Tap to retry.</string>
+    <string name="projects_totals">Totals</string>
     <string name="projects_stat_projects">Projects</string>
     <string name="projects_stat_cost">Contract cost</string>
     <string name="projects_stat_contractors">Contractors</string>
-    <string name="projects_show_charts">Show charts ▸</string>
-    <string name="projects_hide_charts">Hide charts ▾</string>
+    <string name="projects_show_charts">Show charts</string>
+    <string name="projects_hide_charts">Hide charts</string>
     <string name="projects_by_year">Projects by year</string>
     <string name="projects_by_region">Top regions</string>
     <string name="projects_by_type">Type of work</string>
@@ -328,6 +330,8 @@
     <string name="a11y_call_number">Call %1$s</string>
     <string name="a11y_text_number">Text %1$s</string>
     <string name="a11y_view_photo">View photo</string>
+    <string name="a11y_email">E-mail %1$s</string>
+    <string name="a11y_open_site">Open %1$s</string>
     <string name="menu_charts">Charts</string>
     <string name="charts_title">Charts</string>
     <string name="charts_intro">The national budget in pictures, from People\'s Budget data.</string>
@@ -344,7 +348,6 @@
     <string name="charts_more_sub">visualizations.bettergov.ph has many more charts. They open on the site itself.</string>
     <string name="charts_more_open">More from BetterGov</string>
     <string name="menu_more_sites">More from BetterGov</string>
-    <string name="more_title">More from BetterGov</string>
     <string name="more_intro">Other BetterGov.ph sites. Each topic opens on the site itself, in your browser.</string>
     <string name="more_open">Open in browser</string>
     <string name="more_note">These pages are made and kept up to date by BetterGov.ph\'s volunteers, not by this app. They need a connection.</string>

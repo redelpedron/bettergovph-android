@@ -36,6 +36,8 @@ import io.github.redelpedron.bettergovlite.ui.common.TypeFlag
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
 
 @Composable
 fun SearchScreen(viewModel: QueryViewModel<Unit, SearchResult>, modifier: Modifier = Modifier) {
@@ -62,8 +64,8 @@ fun LazyListScope.queryResults(
 ) {
     when (state) {
         UiState.Idle -> if (idlePrompt != null) item { Hint(idlePrompt) }
-        UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-        is UiState.Failure -> item { ErrorBox(state.error, onRetry = retry, modifier = Modifier.heightIn(min = 240.dp)) }
+        UiState.Loading -> loadingRow(compact = true)
+        is UiState.Failure -> errorRow(state.error, retry, compact = true)
         is UiState.Success ->
             if (state.data.isEmpty()) {
                 item { Hint(stringResource(R.string.search_no_results, query.trim())) }

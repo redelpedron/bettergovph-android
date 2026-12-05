@@ -12,6 +12,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -227,8 +228,10 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
         },
     ) { padding ->
         val modifier = Modifier.fillMaxSize().padding(padding)
-        pages.SaveableStateProvider(current?.let { "extra-" + it.name } ?: ("tab-" + tab.name)) {
-        when (current) {
+        // A short fade between pages; Compose follows the phone's animation setting.
+        Crossfade(targetState = current to tab, label = "page") { (shownExtra, shownTab) ->
+        pages.SaveableStateProvider(shownExtra?.let { "extra-" + it.name } ?: ("tab-" + shownTab.name)) {
+        when (shownExtra) {
             Extra.Forex -> ForexScreen(
                 viewModel(key = "forex") { LoaderViewModel<ForexResponse> { api.forex() } },
                 modifier,
@@ -253,12 +256,17 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             )
             Extra.More -> MoreScreen(modifier)
             Extra.About -> AboutScreen(updateVm, modifier)
-            null -> when (tab) {
+            null -> when (shownTab) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
                 Tab.Hotlines -> HotlinesScreen(modifier)
                 Tab.Government -> GovernmentScreen(governmentVm, modifier)
                 // Created on first visit, once the bundled filter lists are read.
-                Tab.Projects -> OfflineContent({ floodLookups() }, modifier) { lookups ->
+                Tab.Projects -> OfflineContent(
+                    { floodLookups() },
+                    modifier,
+                    title = stringResource(R.string.projects_hero_title),
+                    subtitle = stringResource(R.string.projects_hero_subtitle),
+                ) { lookups ->
                     ProjectsTab(
                         viewModel(key = "projects") { ProjectsViewModel(api, lookups) },
                         viewModel(key = "contractor") { ContractorViewModel(api) },
@@ -301,4 +309,5 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
     }
     }
     }
+}
 }

@@ -30,6 +30,7 @@ import kotlin.math.roundToInt
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.errorRow
 import io.github.redelpedron.bettergovlite.ui.common.loadingRow
+import io.github.redelpedron.bettergovlite.ui.common.ListCard
 
 @Composable
 fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modifier = Modifier) {
@@ -51,12 +52,7 @@ fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modif
 private fun CityCard(city: CityWeather) {
     val locale = LocalConfiguration.current.locales[0]
     val condition = city.weather.firstOrNull()
-    OutlinedCard(
-        Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    ListCard {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(city.city, style = MaterialTheme.typography.titleMedium)

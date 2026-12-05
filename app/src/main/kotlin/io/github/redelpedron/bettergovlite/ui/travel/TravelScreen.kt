@@ -41,11 +41,13 @@ import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.theme.EdUp
 import io.github.redelpedron.bettergovlite.ui.theme.EdWarn
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 
 /** bettergov.ph/travel/visa and /travel/visa-types, from the copy bundled in the app. */
 @Composable
 fun TravelScreen(modifier: Modifier = Modifier) {
-    OfflineContent({ visa() }, modifier) { data -> TravelContent(data, modifier) }
+    OfflineContent({ visa() }, modifier, subtitle = stringResource(R.string.travel_hero_subtitle)) { data -> TravelContent(data, modifier) }
 }
 
 @Composable
@@ -142,10 +144,11 @@ private fun ItemCard(item: DirItem, collapsed: Boolean = false) {
         Modifier.fillMaxWidth().clickable(enabled = collapsed) { open = !open }.padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            (item.title ?: "") + if (collapsed) (if (open) "  ▾" else "  ▸") else "",
-            style = MaterialTheme.typography.titleSmall,
-        )
+        if (collapsed) {
+            TextWithIcon(item.title ?: "", if (open) LinkKind.Collapse else LinkKind.Expand, MaterialTheme.typography.titleSmall)
+        } else {
+            Text(item.title ?: "", style = MaterialTheme.typography.titleSmall)
+        }
         if (open) DirItemBody(item, depth = 1)
     }
     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)

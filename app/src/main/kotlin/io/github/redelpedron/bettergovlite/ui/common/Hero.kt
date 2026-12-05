@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -127,12 +128,22 @@ fun HeroList(
  * Loading and failure as list rows under the band, so a page keeps its band
  * while it waits or fails instead of swapping to a bare spinner.
  */
-fun LazyListScope.loadingRow() = item(key = "__loading__", contentType = "state") { LoadingBox(Modifier.height(200.dp)) }
+fun LazyListScope.loadingRow(key: String = "__loading__", compact: Boolean = false) =
+    item(key = key, contentType = "state") { LoadingBox(Modifier.height(if (compact) 120.dp else 200.dp)) }
 
 // Error rows have a minimum height, not a fixed one, so large text grows them instead of clipping.
 
-fun LazyListScope.errorRow(error: io.github.redelpedron.bettergovlite.data.ApiError, retry: () -> Unit) =
-    item(key = "__error__", contentType = "state") { ErrorBox(error, retry, Modifier.heightIn(min = 260.dp)) }
+/**
+ * A failure under the band, with Retry. [compact] for one part of a page
+ * (search results under a page that did load); give each row its own [key]
+ * when a page has more than one.
+ */
+fun LazyListScope.errorRow(
+    error: io.github.redelpedron.bettergovlite.data.ApiError,
+    retry: () -> Unit,
+    key: String = "__error__",
+    compact: Boolean = false,
+) = item(key = key, contentType = "state") { ErrorBox(error, retry, Modifier.heightIn(min = if (compact) 200.dp else 260.dp)) }
 
 /** A page's band over its spinner or error while the page itself is not ready yet. */
 @Composable
@@ -176,7 +187,7 @@ fun PillRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> U
  * [selected]. Elsewhere: an outlined pill, solid navy when selected.
  */
 @Composable
-fun Pill(text: String, selected: Boolean = false, onClick: () -> Unit) {
+fun Pill(text: String, selected: Boolean = false, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
     val onHero = LocalOnHero.current
     val container = when {
         onHero && selected -> Color.White
@@ -198,7 +209,14 @@ fun Pill(text: String, selected: Boolean = false, onClick: () -> Unit) {
     }
     // A selectable Surface tells TalkBack which filter is on; it also keeps the 48dp touch target.
     Surface(selected = selected, onClick = onClick, shape = MaterialTheme.shapes.large, color = container, contentColor = content, border = border) {
-        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Row(
+            Modifier.padding(start = if (icon != null) 10.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.size(16.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
     }
 }
 
@@ -233,10 +251,11 @@ fun SectionHeader(
     modifier: Modifier = Modifier,
     action: String? = null,
     onAction: (() -> Unit)? = null,
+    alert: Boolean = false,
 ) {
     Row(
         // At least 36dp, growing with large text instead of clipping it; a heading for TalkBack.
-        modifier.fillMaxWidth().background(LocalEd.current.strip).padding(start = 16.dp, end = 8.dp)
+        modifier.fillMaxWidth().background(if (alert) LocalEd.current.stripAlert else LocalEd.current.strip).padding(start = 16.dp, end = 8.dp)
             .heightIn(min = 36.dp).semantics { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -249,11 +268,12 @@ fun SectionHeader(
             overflow = TextOverflow.Ellipsis,
         )
         if (action != null && onAction != null) {
-            Text(
-                "$action ›",
+            TextWithIcon(
+                action,
+                LinkKind.Inside,
+                MaterialTheme.typography.labelMedium,
                 Modifier.minimumInteractiveComponentSize().clickable(onClick = onAction).padding(vertical = 6.dp, horizontal = 8.dp),
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White,
+                Color.White,
             )
         }
     }
@@ -281,4 +301,19 @@ fun SectionCard(
             content()
         }
     }
+}
+
+/**
+ * One item in a list of cards (a project, a city): white, a hairline edge, no
+ * strip. Sections use [SectionCard]; these are the only two card styles.
+ */
+@Composable
+fun ListCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    OutlinedCard(
+        modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+        content = content,
+    )
 }

@@ -36,13 +36,15 @@ fun DirItemBody(item: DirItem, depth: Int = 0) {
         item.fields.forEach { FieldView(it) }
         item.groups.forEachIndexed { gi, g ->
             var open by rememberSaveable(g.label, g.items.size) { mutableStateOf(depth == 0 && g.items.size <= 12) }
-            Text(
-                g.label.uppercase() + "  ·  " + g.items.size + if (open) "  ▾" else "  ▸",
-                modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize()
+            // A full-width row with an open/close icon, so the group reads as a control.
+            TextWithIcon(
+                g.label.uppercase() + " · " + g.items.size,
+                if (open) LinkKind.Collapse else LinkKind.Expand,
+                MaterialTheme.typography.labelLarge,
+                Modifier.fillMaxWidth().minimumInteractiveComponentSize()
                     .clickable(onClickLabel = stringResource(if (open) R.string.a11y_collapse else R.string.a11y_expand)) { open = !open }
-                    .padding(top = 10.dp, bottom = 4.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
+                    .padding(top = 8.dp, bottom = 4.dp),
+                MaterialTheme.colorScheme.primary,
             )
             if (open) {
                 g.items.forEachIndexed { ci, child ->
@@ -80,17 +82,18 @@ private fun FieldView(f: DirField) {
             } else {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     dial.forEach { (text, digits) ->
-                        AssistChip(onClick = { context.openUrl("tel:$digits") }, label = { Text(text) })
+                        ContactChip(text, ContactKind.Call, { context.openUrl("tel:$digits") })
                     }
                 }
                 val rest = f.value.split(';', ',').map { it.trim() }.filter { p -> p.isNotEmpty() && dial.none { it.first == p } }
                 if (rest.isNotEmpty()) LabeledText(f.copy(value = rest.joinToString("; ")))
             }
         }
-        DirField.Kind.Email -> AssistChip(onClick = { context.openUrl("mailto:${f.value}") }, label = { Text(f.value) })
-        DirField.Kind.Web -> AssistChip(
-            onClick = { context.openUrl(if (f.value.startsWith("http")) f.value else "https://${f.value}") },
-            label = { Text(f.value.removePrefix("https://").removePrefix("http://")) },
+        DirField.Kind.Email -> ContactChip(f.value, ContactKind.Email, { context.openUrl("mailto:${f.value}") })
+        DirField.Kind.Web -> ContactChip(
+            f.value.removePrefix("https://").removePrefix("http://"),
+            ContactKind.Web,
+            { context.openUrl(if (f.value.startsWith("http")) f.value else "https://${f.value}") },
         )
         DirField.Kind.Text -> LabeledText(f)
         DirField.Kind.Bullets -> {

@@ -65,6 +65,9 @@ import kotlinx.coroutines.launch
 import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
+import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 
 /**
  * The People's Budget hub. The stage tracker starts from the copy bundled in
@@ -146,8 +149,7 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
             openHearings = { page = BudgetPage.Hearings },
         )
         BudgetPage.Changes -> when (val s = vm.changes.collectAsState().value) {
-            UiState.Idle, UiState.Loading -> LoadingBox(modifier)
-            is UiState.Failure -> ErrorBox(s.error, { vm.loadChanges(force = true) }, modifier)
+            UiState.Idle, UiState.Loading, is UiState.Failure -> HeroPending(s, { vm.loadChanges(force = true) }, modifier)
             is UiState.Success -> ChangesListScreen(s.data, modifier)
         }
         BudgetPage.Gaa -> {
@@ -297,7 +299,7 @@ private fun Hub(
 @Composable
 private fun LinkRow(title: String, blurb: String, native: Boolean, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title + if (native) "  ›" else "  ↗", style = MaterialTheme.typography.titleSmall)
+        TextWithIcon(title, if (native) LinkKind.Inside else LinkKind.External, MaterialTheme.typography.titleSmall)
         Text(blurb, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -371,12 +373,13 @@ private fun StageCard(s: Budget.Stages, open: (String) -> Unit) {
                 }
                 current?.to?.let { path ->
                     Spacer(Modifier.height(4.dp))
-                    Text(
-                        stringResource(R.string.budget_stage_open, current.name) + "  ↗",
+                    TextWithIcon(
+                        stringResource(R.string.budget_stage_open, current.name),
+                        LinkKind.External,
+                        MaterialTheme.typography.labelLarge,
                         Modifier.minimumInteractiveComponentSize().clip(MaterialTheme.shapes.small).background(primary).clickable { open(path) }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        style = MaterialTheme.typography.labelLarge,
+                        MaterialTheme.colorScheme.onPrimary,
                     )
                 }
             }

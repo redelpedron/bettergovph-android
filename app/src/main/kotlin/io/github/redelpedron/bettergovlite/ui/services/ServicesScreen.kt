@@ -45,6 +45,8 @@ import io.github.redelpedron.bettergovlite.ui.search.queryResults
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
 
 /**
  * Services directory: categories first, then the services in one category,
@@ -102,8 +104,8 @@ private fun CategoryList(
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
         when (val s = state) {
-            UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.padding(24.dp)) }
-            is UiState.Failure -> item { ErrorBox(s.error, viewModel::refresh) }
+            UiState.Idle, UiState.Loading -> loadingRow(compact = true)
+            is UiState.Failure -> errorRow(s.error, viewModel::refresh, compact = true)
             is UiState.Success -> {
                 item {
                     SectionLabel(stringResource(R.string.services_title))

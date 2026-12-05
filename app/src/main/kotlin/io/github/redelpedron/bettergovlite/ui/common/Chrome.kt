@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -139,7 +140,7 @@ data class BottomItem(val label: String, @DrawableRes val icon: Int)
 
 /**
  * Slim 56dp bottom bar: small icon over a small label, the selected item in
- * the brand color. No pill indicator, one hairline on top.
+ * the brand color on a pale pill, one hairline on top.
  */
 @Composable
 fun AppBottomBar(items: List<BottomItem>, selected: Int, onSelect: (Int) -> Unit) {
@@ -162,7 +163,13 @@ fun AppBottomBar(items: List<BottomItem>, selected: Int, onSelect: (Int) -> Unit
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Icon(painterResource(item.icon), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                        // A pale pill behind the selected icon, so the tab isn't marked by color alone.
+                        Box(
+                            Modifier.background(if (isSelected) EdNavyTint else Color.Transparent, RoundedCornerShape(12.dp))
+                                .padding(horizontal = 14.dp, vertical = 3.dp),
+                        ) {
+                            Icon(painterResource(item.icon), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                        }
                         Spacer(Modifier.height(3.dp))
                         Text(
                             item.label,

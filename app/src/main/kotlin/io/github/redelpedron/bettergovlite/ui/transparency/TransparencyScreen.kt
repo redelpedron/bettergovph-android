@@ -18,6 +18,8 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 
 private data class Portal(val label: String, val url: String, val blurb: String)
 
@@ -43,7 +45,7 @@ fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Uni
                 Modifier.fillMaxWidth().clickable(onClick = onMore).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(stringResource(R.string.transparency_more) + "  ›", style = MaterialTheme.typography.titleSmall)
+                TextWithIcon(stringResource(R.string.transparency_more), LinkKind.Inside, MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.transparency_more_blurb), style = MaterialTheme.typography.bodyMedium)
             }
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -53,7 +55,7 @@ fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Uni
                 Modifier.fillMaxWidth().clickable { if (p.url == BUDGET_PORTAL) onPeoplesBudget() else context.openUrl(p.url) }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(p.label + if (p.url == BUDGET_PORTAL) "  ›" else "  ↗", style = MaterialTheme.typography.titleSmall)
+                TextWithIcon(p.label, if (p.url == BUDGET_PORTAL) LinkKind.Inside else LinkKind.External, MaterialTheme.typography.titleSmall)
                 Text(p.blurb, style = MaterialTheme.typography.bodyMedium)
                 Text(p.url.removePrefix("https://"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }

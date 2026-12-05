@@ -24,6 +24,9 @@ import io.github.redelpedron.bettergovlite.data.Special
 import io.github.redelpedron.bettergovlite.ui.theme.JetBrainsMono
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 
 /*
  * Building blocks for time-bound special sections (docs/DESIGN.md): an entry
@@ -53,17 +56,15 @@ fun CampaignStrip(
 ) {
     if (availability == Special.Availability.Hidden) return
     Box(
-        modifier.fillMaxWidth().background(background).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
+        modifier.fillMaxWidth().heightIn(min = 48.dp).background(background).clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text.uppercase() + "  →",
+        TextWithIcon(
+            text.uppercase(),
+            LinkKind.Inside,
+            TextStyle(fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.9.sp, textAlign = TextAlign.Center),
             color = Color.White,
-            fontFamily = JetBrainsMono,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            letterSpacing = 1.9.sp,
-            textAlign = TextAlign.Center,
         )
     }
 }

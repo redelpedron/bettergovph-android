@@ -63,6 +63,15 @@ import java.text.NumberFormat
 import java.util.Locale
 import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.LinkText
+import io.github.redelpedron.bettergovlite.ui.common.SectionCard
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
+import io.github.redelpedron.bettergovlite.ui.common.ListCard
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
 
 private val whole: NumberFormat = NumberFormat.getNumberInstance(Locale.US).apply { maximumFractionDigits = 0 }
 
@@ -125,16 +134,17 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
             PillRow {
                 Flood.Field.entries.forEach { f ->
                     val value = filters.values[f]
-                    Pill(value ?: f.label, selected = value != null) { picking = f }
+                    // A set filter keeps its name: "Year · 2024", not just "2024".
+                    Pill(if (value != null) f.label + " · " + value else f.label, selected = value != null) { picking = f }
                 }
-                if (filters.active) Pill("✕ " + stringResource(R.string.projects_clear), onClick = vm::clearFilters)
+                if (filters.active) Pill(stringResource(R.string.projects_clear), onClick = vm::clearFilters)
             }
         },
     ) {
-        item(key = "stats") { Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)) { StatsCard(stats, vm::retry, openContractor) } }
+        item(key = "stats") { Box(Modifier.padding(top = 12.dp, bottom = 8.dp)) { StatsCard(stats, vm::retry, openContractor) } }
         when (val s = list) {
-            UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.heightIn(min = 240.dp)) }
+            UiState.Idle, UiState.Loading -> loadingRow(compact = true)
+            is UiState.Failure -> errorRow(s.error, vm::retry, compact = true)
             is UiState.Success -> {
                 if (s.data.items.isEmpty()) {
                     item { Hint(stringResource(R.string.projects_none)) }
@@ -178,12 +188,7 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
 @Composable
 private fun StatsCard(state: UiState<Flood.Stats>, retry: () -> Unit, openContractor: (String) -> Unit) {
     var charts by rememberSaveable { mutableStateOf(false) }
-    OutlinedCard(
-        Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    SectionCard(stringResource(R.string.projects_totals)) {
         when (state) {
             UiState.Idle, UiState.Loading -> Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
@@ -193,7 +198,7 @@ private fun StatsCard(state: UiState<Flood.Stats>, retry: () -> Unit, openContra
             }
             is UiState.Success -> {
                 val st = state.data
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth()) {
                         Stat(whole.format(st.totalProjects), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))
                         Stat(pesosShort(st.totalCost), stringResource(R.string.projects_stat_cost), Modifier.weight(1f))
@@ -203,14 +208,13 @@ private fun StatsCard(state: UiState<Flood.Stats>, retry: () -> Unit, openContra
                         Text(
                             stringResource(R.string.projects_stats_partial, whole.format(st.counted)),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text(
+                    LinkText(
                         stringResource(if (charts) R.string.projects_hide_charts else R.string.projects_show_charts),
-                        Modifier.minimumInteractiveComponentSize().clickable { charts = !charts }.padding(vertical = 2.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        if (charts) LinkKind.Collapse else LinkKind.Expand,
+                        onClick = { charts = !charts },
                     )
                     if (charts) {
                         Bars(stringResource(R.string.projects_by_year), st.byYear)
@@ -285,7 +289,12 @@ private fun OptionPicker(
 
 @Composable
 private fun Option(label: String, count: Int?, selected: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    // A radio button and a selectable row, so the choice isn't shown by color alone.
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null, Modifier.minimumInteractiveComponentSize())
         Text(
             label,
             Modifier.weight(1f),
@@ -332,12 +341,7 @@ private fun ContractorList(all: List<Flood.Count>, openContractor: (String) -> U
 
 @Composable
 internal fun ProjectCard(p: FloodProject, openContractor: ((String) -> Unit)? = null) {
-    OutlinedCard(
-        Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    ListCard {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             listOfNotNull(p.typeOfWork, p.year).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { TypeFlag(it) }
             Text(p.description, style = MaterialTheme.typography.titleSmall)
@@ -347,7 +351,9 @@ internal fun ProjectCard(p: FloodProject, openContractor: ((String) -> Unit)? = 
             p.contractor?.let { name ->
                 Text(
                     stringResource(R.string.projects_contractor, name),
-                    Modifier.then(if (openContractor != null) Modifier.clickable { openContractor(name) } else Modifier),
+                    Modifier.then(
+                        if (openContractor != null) Modifier.minimumInteractiveComponentSize().clickable(role = Role.Button) { openContractor(name) } else Modifier,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (openContractor != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 )

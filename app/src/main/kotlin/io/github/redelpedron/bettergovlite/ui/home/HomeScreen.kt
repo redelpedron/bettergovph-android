@@ -76,6 +76,7 @@ import java.time.ZoneId
 import java.util.Locale
 import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.layout.heightIn
 
 /** Where Home's previews lead. */
 interface HomeNav {
@@ -175,7 +176,7 @@ private fun HomeList(
                     val number = e.hotline.numbers.firstOrNull()
                     val action = number?.let(Hotlines::action)
                     Row(
-                        Modifier.fillMaxWidth()
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .clickable(enabled = action != null) { action?.let { context.openUrl(it.uri) } }
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -311,8 +312,8 @@ private fun Quiet(text: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategoryChips(categories: List<ServiceCategory>, onPick: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        categories.forEach { c -> AssistChip(onClick = { onPick(c.name) }, label = { Text(c.name) }) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        categories.forEach { c -> Pill(c.name) { onPick(c.name) } }
     }
 }
 
@@ -331,13 +332,7 @@ private fun Explore(nav: HomeNav) {
         Link(R.string.menu_charts, R.drawable.ic_chart, nav::charts),
         Link(R.string.menu_more_sites, R.drawable.ic_open_in_new, nav::more),
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        links.forEach { l ->
-            AssistChip(
-                onClick = l.go,
-                label = { Text(stringResource(l.label)) },
-                leadingIcon = { Icon(painterResource(l.icon), null, Modifier.size(18.dp)) },
-            )
-        }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        links.forEach { l -> Pill(stringResource(l.label), icon = l.icon, onClick = l.go) }
     }
 }

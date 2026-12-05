@@ -43,6 +43,8 @@ import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
 
 private enum class Sort(val label: Int) { Cost(R.string.projects_sort_cost), Year(R.string.projects_sort_year), Name(R.string.projects_sort_name) }
 
@@ -79,8 +81,8 @@ fun ContractorScreen(name: String, vm: ContractorViewModel, modifier: Modifier =
         },
     ) {
         when (val s = state) {
-            UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-            is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.heightIn(min = 240.dp)) }
+            UiState.Idle, UiState.Loading -> loadingRow()
+            is UiState.Failure -> errorRow(s.error, vm::retry)
             is UiState.Success -> {
                 s.data.profile?.takeIf { it.fields.isNotEmpty() || it.groups.isNotEmpty() }?.let { p ->
                     item { Column(Modifier.padding(16.dp)) { DirItemBody(p) } }

@@ -31,6 +31,8 @@ class EdPalette(
     val onNavy: Color,
     /** Background of the blue section strips, which carry white text. */
     val strip: Color,
+    /** Background of a red strip for an urgent section (emergency hotlines), under white text. */
+    val stripAlert: Color,
     val red: Color,
     val redInk: Color,
     val redTint: Color,
@@ -65,6 +67,7 @@ val LightEd = EdPalette(
     navyTint = Color(0xFFE8EFFF),
     onNavy = Color.White,
     strip = Color(0xFF0B4FD9),
+    stripAlert = Color(0xFFB3121F),
     red = Color(0xFFC8102E),
     redInk = Color(0xFF8C0A20),
     redTint = Color(0xFFFDE7EA),
@@ -101,6 +104,7 @@ val DarkEd = EdPalette(
     navyTint = Color(0xFF14284F),
     onNavy = Color(0xFF08111F),
     strip = Color(0xFF2A5FCF),
+    stripAlert = Color(0xFFB3121F),
     red = Color(0xFFFF5C6E),
     redInk = Color(0xFFFFD9DE),
     redTint = Color(0xFF4A1020),

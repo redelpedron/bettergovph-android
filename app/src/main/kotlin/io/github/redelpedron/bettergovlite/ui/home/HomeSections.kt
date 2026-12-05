@@ -45,9 +45,11 @@ import io.github.redelpedron.bettergovlite.ui.theme.LocalEd
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 
 /** Small mono capitals, as bettergov.ph sets its eyebrows and facts. */
-private fun mono(color: Color, size: Int = 10) = TextStyle(
+private fun mono(color: Color, size: Int = 11) = TextStyle(
     fontFamily = JetBrainsMono,
     fontSize = size.sp,
     letterSpacing = 1.4.sp,
@@ -113,12 +115,13 @@ internal fun MostRequested(
                         Text(a.title, style = MaterialTheme.typography.bodyLarge, color = EdInk)
                     }
                 }
-                Text(
-                    (if (servicesCount != null) stringResource(R.string.home_browse_n_services, servicesCount)
-                    else stringResource(R.string.home_all_services)) + "  →",
+                TextWithIcon(
+                    if (servicesCount != null) stringResource(R.string.home_browse_n_services, servicesCount)
+                    else stringResource(R.string.home_all_services),
+                    LinkKind.Inside,
+                    MaterialTheme.typography.titleSmall.copy(textDecoration = TextDecoration.Underline),
                     Modifier.minimumInteractiveComponentSize().clickable(onClick = openServices).padding(vertical = 8.dp),
-                    style = MaterialTheme.typography.titleSmall.copy(textDecoration = TextDecoration.Underline),
-                    color = EdNavy,
+                    EdNavy,
                 )
             }
         }
@@ -171,10 +174,11 @@ internal fun UpcomingHolidays(
                 }
             }
             HorizontalDivider(thickness = 0.5.dp, color = Color.White.copy(alpha = 0.25f))
-            Text(
-                stringResource(R.string.home_see_all_holidays, yearCount) + "  →",
+            TextWithIcon(
+                stringResource(R.string.home_see_all_holidays, yearCount),
+                LinkKind.Inside,
+                MaterialTheme.typography.titleSmall.copy(textDecoration = TextDecoration.Underline),
                 Modifier.minimumInteractiveComponentSize().clickable(onClick = onSeeAll).padding(top = 12.dp, bottom = 2.dp),
-                style = MaterialTheme.typography.titleSmall.copy(textDecoration = TextDecoration.Underline),
             )
         }
     }

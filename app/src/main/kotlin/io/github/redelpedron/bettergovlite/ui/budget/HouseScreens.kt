@@ -55,6 +55,9 @@ import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.util.Locale
 import io.github.redelpedron.bettergovlite.ui.theme.EdDown
 import io.github.redelpedron.bettergovlite.ui.theme.EdUp
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.LinkText
+import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 
 /** Behind the white "House only" tag, the same in both themes (white on it is 7:1). */
 private val TagRed = Color(0xFFB3121F)
@@ -122,9 +125,12 @@ fun HouseScreen(
                 }
                 item(key = "credit") {
                     Column {
-                        TextButton(onClick = { context.openUrl(Budget.SITE + "/hgab/2027/methodology") }, Modifier.padding(horizontal = 8.dp)) {
-                            Text(stringResource(R.string.house_methodology) + "  ↗")
-                        }
+                        LinkText(
+                            stringResource(R.string.house_methodology),
+                            LinkKind.External,
+                            onClick = { context.openUrl(Budget.SITE + "/hgab/2027/methodology") },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
                         Credit { context.openUrl(Budget.SITE + "/hgab/2027/overview") }
                     }
                 }
@@ -156,10 +162,11 @@ fun Disclaimers(list: List<Budget.Disclaimer>) {
             Text(d.title, style = MaterialTheme.typography.titleSmall)
             Text(d.body, style = MaterialTheme.typography.bodySmall)
             d.url?.let { u ->
-                Text(
-                    stringResource(R.string.house_read_more) + " ↗",
+                TextWithIcon(
+                    stringResource(R.string.house_read_more),
+                    LinkKind.External,
+                    MaterialTheme.typography.labelMedium,
                     Modifier.minimumInteractiveComponentSize().clickable { context.openUrl(if (u.startsWith("/")) Budget.SITE + u else u) },
-                    style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -274,17 +281,17 @@ private fun ProjectRow(p: Budget.HgabProject) {
         )
         if (open) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                p.pdf?.nep?.let { LinkText(stringResource(R.string.house_pdf_nep)) { context.openUrl(it) } }
-                (p.pdf?.hgab3 ?: p.pdf?.hgab2)?.let { LinkText(stringResource(R.string.house_pdf_house)) { context.openUrl(it) } }
-                LinkText(stringResource(R.string.house_record)) { context.openUrl(p.url) }
+                p.pdf?.nep?.let { ExternalLink(stringResource(R.string.house_pdf_nep)) { context.openUrl(it) } }
+                (p.pdf?.hgab3 ?: p.pdf?.hgab2)?.let { ExternalLink(stringResource(R.string.house_pdf_house)) { context.openUrl(it) } }
+                ExternalLink(stringResource(R.string.house_record)) { context.openUrl(p.url) }
             }
         }
     }
 }
 
 @Composable
-private fun LinkText(text: String, onClick: () -> Unit) {
-    Text(text + " ↗", Modifier.minimumInteractiveComponentSize().clickable(onClick = onClick).padding(vertical = 4.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+private fun ExternalLink(text: String, onClick: () -> Unit) {
+    LinkText(text, LinkKind.External, onClick, style = MaterialTheme.typography.labelMedium)
 }
 
 @Composable

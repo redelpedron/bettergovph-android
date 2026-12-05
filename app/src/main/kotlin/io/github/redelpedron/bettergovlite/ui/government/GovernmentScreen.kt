@@ -94,9 +94,13 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
                     val pool = section?.let { listOf(it) } ?: sections
                     val hits = pool.flatMap { s -> s.records.filter { q.isEmpty() || q in it.searchText }.map { s to it } }
                     if (hits.isEmpty()) item { Hint(stringResource(R.string.search_no_results, query.trim())) }
-                    items(hits.take(300), key = { it.second.id }) { (s, r) ->
+                    items(hits.take(MAX_HITS), key = { it.second.id }) { (s, r) ->
                         RecordRow(r, sectionLabel = if (section == null) s.label else null) { recordId = r.id }
                         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    // Say when the list stops short, rather than ending silently.
+                    if (hits.size > MAX_HITS) item(key = "__more__") {
+                        Hint(stringResource(R.string.government_more, MAX_HITS, hits.size))
                     }
                 }
             }
@@ -143,6 +147,9 @@ private fun RecordRow(r: OfflineDirectory.Record, sectionLabel: String?, onClick
         }
     }
 }
+
+/** The most search results listed at once. */
+private const val MAX_HITS = 300
 
 /** Directory sections whose records are each one person. */
 private val PERSON_SECTIONS = setOf("house", "partylist")

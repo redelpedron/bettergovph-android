@@ -40,7 +40,7 @@ private val pages = listOf(R.string.ph_about, R.string.ph_history, R.string.ph_r
 /** bettergov.ph/philippines: about, history, regions and culture, from the copy bundled in the app. */
 @Composable
 fun PhilippinesScreen(modifier: Modifier = Modifier) {
-    OfflineContent({ philippines() }, modifier) { data -> PhilippinesContent(data, modifier) }
+    OfflineContent({ philippines() }, modifier, subtitle = stringResource(R.string.ph_hero_subtitle)) { data -> PhilippinesContent(data, modifier) }
 }
 
 @Composable

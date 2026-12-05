@@ -64,6 +64,8 @@ import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
 
 /** bettergov.ph/news: the e.gov.ph feed, by category, with articles read in the app. */
 @Composable
@@ -106,8 +108,8 @@ private fun NewsList(vm: NewsViewModel, modifier: Modifier, open: (Int) -> Unit)
         },
     ) {
         when {
-            state.items.isEmpty() && error != null -> item { ErrorBox(error, vm::retry, Modifier.heightIn(min = 240.dp)) }
-            state.items.isEmpty() -> item { LoadingBox(Modifier.height(160.dp)) }
+            state.items.isEmpty() && error != null -> errorRow(error, vm::retry)
+            state.items.isEmpty() -> loadingRow()
             else -> {
                 item(key = "__section__") {
                     SectionHeader(state.categoryId?.let { News.category(it).label } ?: stringResource(R.string.news_latest))

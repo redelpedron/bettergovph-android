@@ -10,7 +10,7 @@ import androidx.core.net.toUri
 
 /**
  * Opens a web page in a Custom Tab (the browser drawn over the app, with the
- * app's blue toolbar), so Back returns here. Falls back to [openUrl] when no
+ * app's blue toolbar), so Back returns here. Falls back to the default browser when no
  * browser supports Custom Tabs. Only https pages.
  */
 fun Context.openInTab(url: String, toolbar: Color) {
@@ -23,8 +23,11 @@ fun Context.openInTab(url: String, toolbar: Color) {
     try {
         tab.launchUrl(this, uri)
     } catch (_: ActivityNotFoundException) {
-        openUrl(url)
+        viewUri(uri)
     } catch (_: SecurityException) {
-        openUrl(url)
+        viewUri(uri)
     }
 }
+
+/** The band's light-theme blue, for Custom Tab toolbars opened outside a composable. */
+internal val BandBlue = Color(0xFF0B4FD9)

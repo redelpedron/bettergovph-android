@@ -33,6 +33,7 @@ class ContrastTest {
             "LITE badge" to (p.navy to p.navyTint),
             "navyInk on navyTint (flags)" to (p.navyInk to p.navyTint),
             "white on section strips" to (Color.White to p.strip),
+            "white on alert strips" to (Color.White to p.stripAlert),
             "white on band top" to (Color.White to p.bandTop),
             "white on band bottom" to (Color.White to p.bandBottom),
             "white on glass cards" to (Color.White to glass),

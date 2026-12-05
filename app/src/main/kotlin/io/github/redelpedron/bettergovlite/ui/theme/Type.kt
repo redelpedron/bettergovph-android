@@ -56,5 +56,6 @@ val AppTypography = Typography(
     bodySmall = base.bodySmall.copy(fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.sp),
     labelLarge = base.labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
     labelMedium = base.labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
-    labelSmall = base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.6.sp),
+    // 11sp at the smallest: notes and eyebrows stay readable without zoom.
+    labelSmall = base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.5.sp),
 )

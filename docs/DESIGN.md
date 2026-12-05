@@ -58,6 +58,28 @@ A strip directly under the band touches it, with no white gap, on every page:
 `SectionHeader` adds no outer margin. Rows that need air, such as cards, pad
 themselves.
 
+### Shared pieces
+
+Screens build from the same few pieces, so a change is made once:
+
+- **Cards**: `SectionCard` (topped by a strip) for a section, `ListCard` (white,
+  hairline edge) for an item in a list. No tinted or solid cards, except Home's
+  blue calendar panel, which follows bettergov.ph's.
+- **Links**: `LinkText` and `TextWithIcon` (`ui/common/Links.kt`) put an icon
+  after the text: a chevron for a page in the app, open-in-new for a page
+  outside it, expand/collapse for a part that opens in place. No text arrows.
+- **Contacts**: `ContactChip` for a number, e-mail or site, with its icon and a
+  spoken action ("Call 911"), in Hotlines and the directory alike.
+- **Chips**: `Pill` for filters and quick links, on the band and off it, with
+  an optional icon. A set filter keeps its name ("Year · 2024").
+- **Loading and errors**: `loadingRow()` and `errorRow()` under the band
+  (`compact` for one part of a page); `OfflineContent` shows the page's band
+  while bundled data loads.
+- **Urgent strips**: `SectionHeader(alert = true)` draws the strip in red, for
+  emergency hotlines.
+- **Web links** open in a Custom Tab (`openUrl`); calls, texts and e-mail go to
+  their apps.
+
 ### Light and dark
 
 bettergov.ph is light only; the app's Dark theme is derived from its blues

@@ -52,6 +52,10 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.util.Locale
+import io.github.redelpedron.bettergovlite.ui.common.LinkKind
+import io.github.redelpedron.bettergovlite.ui.common.LinkText
+import io.github.redelpedron.bettergovlite.ui.common.loadingRow
+import io.github.redelpedron.bettergovlite.ui.common.errorRow
 
 private fun count(n: Long) = "%,d".format(Locale.US, n)
 
@@ -105,8 +109,8 @@ fun GaaScreen(
 
         if (query.trim().length >= 2) {
             when (val r = results) {
-                UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(120.dp)) }
-                is UiState.Failure -> item { ErrorBox(r.error, search::retry, Modifier.heightIn(min = 200.dp)) }
+                UiState.Idle, UiState.Loading -> loadingRow(key = "__search_loading__", compact = true)
+                is UiState.Failure -> errorRow(r.error, search::retry, key = "__search_error__", compact = true)
                 is UiState.Success -> {
                     if (r.data.isEmpty()) item { Hint(stringResource(R.string.search_no_results, query.trim())) }
                     item(key = "results") {
@@ -134,8 +138,8 @@ fun GaaScreen(
                 }
             }
             when (val s = snapshot) {
-                UiState.Idle, UiState.Loading -> item { LoadingBox(Modifier.height(160.dp)) }
-                is UiState.Failure -> item { ErrorBox(s.error, vm::retry, Modifier.heightIn(min = 240.dp)) }
+                UiState.Idle, UiState.Loading -> loadingRow(compact = true)
+                is UiState.Failure -> errorRow(s.error, vm::retry, compact = true)
                 is UiState.Success -> item(key = "departments-$year") {
                     SectionCard(stringResource(R.string.gaa_departments, year)) {
                         val max = s.data.departments.maxOfOrNull { it.amount }?.coerceAtLeast(1) ?: 1
@@ -297,7 +301,7 @@ internal fun Bar(label: String, value: String, fraction: Float, highlight: Boole
 @Composable
 internal fun Credit(openSite: () -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        TextButton(onClick = openSite, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.budget_open_site) + "  ↗") }
+        LinkText(stringResource(R.string.budget_open_site), LinkKind.External, openSite)
         Text(stringResource(R.string.budget_credit), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

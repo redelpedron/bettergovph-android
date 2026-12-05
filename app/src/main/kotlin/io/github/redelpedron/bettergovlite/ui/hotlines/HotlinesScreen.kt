@@ -43,15 +43,31 @@ import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.ContactChip
+import io.github.redelpedron.bettergovlite.ui.common.ContactKind
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 
 /**
  * bettergov.ph/philippines/hotlines, read from the copy bundled in the APK,
  * so it works with no signal. Tapping a number opens the dialer (or a text
  * for text lines); nothing is called without the user pressing call.
  */
+/** The call icon on the white button of the 911 card, the same in both themes. */
+private val CallRed = Color(0xFFC8102E)
+
 @Composable
 fun HotlinesScreen(modifier: Modifier = Modifier) {
-    OfflineContent({ hotlines() }, modifier) { all -> HotlinesContent(all, modifier) }
+    OfflineContent(
+        { hotlines() },
+        modifier,
+        title = stringResource(R.string.tab_hotlines),
+        subtitle = stringResource(R.string.hotlines_hero_subtitle),
+    ) { all -> HotlinesContent(all, modifier) }
 }
 
 @Composable
@@ -72,9 +88,24 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
         stringResource(R.string.hotlines_hero_subtitle),
         modifier,
         hero = {
-            GlassCard(Modifier.fillMaxWidth(), onClick = { context.openUrl("tel:911") }) {
-                Text(stringResource(R.string.hotlines_hero_911), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.hotlines_hero_911_note), style = MaterialTheme.typography.bodySmall)
+            val call911 = stringResource(R.string.a11y_call_number, "911")
+            GlassCard(
+                Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = call911; role = Role.Button },
+                onClick = { context.openUrl("tel:911") },
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.hotlines_hero_911), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.hotlines_hero_911_note), style = MaterialTheme.typography.bodySmall)
+                    }
+                    // A solid call button, so the card reads as an action.
+                    Box(
+                        Modifier.padding(start = 12.dp).size(44.dp).background(Color.White, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(painterResource(R.drawable.ic_call), contentDescription = null, Modifier.size(22.dp), tint = CallRed)
+                    }
+                }
             }
             SearchField(query, { query = it }, stringResource(R.string.hotlines_hint))
             PillRow {
@@ -86,7 +117,8 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
         if (shown.isEmpty()) item { Hint(stringResource(R.string.search_no_results, q)) }
         // One blue header per group, in the order the groups come.
         shown.groupBy { it.group }.forEach { (g, entries) ->
-            item(key = "group-" + g.name) { SectionHeader(g.label) }
+            // The group is named once, on its strip; critical groups get a red strip.
+            item(key = "group-" + g.name) { SectionHeader(g.label, alert = g.critical) }
             items(entries, key = { it.group.name + it.hotline.name }) { e ->
                 HotlineRow(e) { context.openUrl(it) }
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -107,20 +139,6 @@ private fun HotlineRow(entry: Hotlines.Entry, onOpen: (String) -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            val critical = entry.group.critical
-            Surface(
-                color = if (critical) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primaryContainer,
-                shape = MaterialTheme.shapes.extraSmall,
-            ) {
-                Text(
-                    entry.group.label.uppercase(),
-                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (critical) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-        }
         Text(h.name, style = MaterialTheme.typography.titleMedium)
         h.description?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -128,20 +146,10 @@ private fun HotlineRow(entry: Hotlines.Entry, onOpen: (String) -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             h.numbers.forEach { number ->
                 val action = Hotlines.action(number)
-                val verb = stringResource(if (action?.isText == true) R.string.a11y_text_number else R.string.a11y_call_number, number)
-                AssistChip(
-                    onClick = { action?.let { onOpen(it.uri) } },
-                    enabled = action != null,
-                    // "Call 911" rather than the bare number.
-                    modifier = Modifier.semantics { contentDescription = verb },
-                    label = { Text(number, style = MaterialTheme.typography.bodyMedium) },
-                    leadingIcon = {
-                        Icon(
-                            painterResource(if (action?.isText == true) R.drawable.ic_sms else R.drawable.ic_call),
-                            contentDescription = null,
-                            modifier = Modifier.size(AssistChipDefaults.IconSize),
-                        )
-                    },
+                ContactChip(
+                    number,
+                    if (action?.isText == true) ContactKind.Text else ContactKind.Call,
+                    action?.let { a -> { onOpen(a.uri) } },
                 )
             }
         }
