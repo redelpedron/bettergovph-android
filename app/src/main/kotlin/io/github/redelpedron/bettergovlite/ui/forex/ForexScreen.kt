@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.ForexRate
 import io.github.redelpedron.bettergovlite.data.ForexResponse
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.UiState
@@ -50,6 +51,7 @@ fun ForexScreen(viewModel: LoaderViewModel<ForexResponse>, modifier: Modifier = 
             UiState.Idle, UiState.Loading -> loadingRow()
             is UiState.Failure -> errorRow(s.error, viewModel::refresh)
             is UiState.Success -> {
+                item(key = "__section__") { SectionHeader(stringResource(R.string.forex_all_rates)) }
                 items(s.data.rates) { rate ->
                     RateRow(rate)
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)

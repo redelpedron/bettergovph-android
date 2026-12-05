@@ -36,6 +36,7 @@ import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
@@ -80,14 +81,7 @@ private fun LazyListScope.visaCheck(
     onToggle: (String) -> Unit,
     openUrl: (String) -> Unit,
 ) {
-    item {
-        Text(
-            stringResource(R.string.travel_count, shown.size),
-            Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    item { SectionHeader(stringResource(R.string.travel_count, shown.size)) }
     items(shown, key = { it.name }) { c ->
         val expanded = open == c.name
         Column(
@@ -173,14 +167,7 @@ private fun StatusBadge(c: Visa.Country) {
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text.uppercase(),
-        Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.primary,
-    )
-}
+private fun SectionLabel(text: String) = SectionHeader(text, Modifier.padding(top = 12.dp, bottom = 6.dp))
 
 @Composable
 private fun Footer(disclaimer: String?, source: String?, updated: String?) {

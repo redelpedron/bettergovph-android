@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.CityWeather
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.UiState
@@ -39,6 +40,7 @@ fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modif
             UiState.Idle, UiState.Loading -> loadingRow()
             is UiState.Failure -> errorRow(s.error, viewModel::refresh)
             is UiState.Success -> {
+                item(key = "__section__") { SectionHeader(stringResource(R.string.weather_cities)) }
                 items(s.data, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp)) { CityCard(it) } }
                 item { Attribution(stringResource(R.string.weather_source)) }
             }

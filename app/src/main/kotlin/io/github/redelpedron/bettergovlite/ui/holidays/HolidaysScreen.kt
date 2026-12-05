@@ -40,6 +40,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
@@ -76,17 +77,17 @@ private fun HolidaysContent(file: HolidayFile, modifier: Modifier) {
             HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
         item {
+            SectionHeader(stringResource(R.string.holidays_pay), Modifier.padding(top = 12.dp))
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.holidays_pay).uppercase(), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 file.pay.forEach { (type, rule) ->
                     Column {
                         Text(file.typeLabels[type] ?: type, style = MaterialTheme.typography.titleSmall)
                         Text(rule, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                Text(stringResource(R.string.holidays_sources).uppercase(), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            SectionHeader(stringResource(R.string.holidays_sources))
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 selected.sources.forEach { s ->
                     TextButton(onClick = { context.openUrl(s.url) }) { Text(s.label, style = MaterialTheme.typography.bodySmall) }
                 }

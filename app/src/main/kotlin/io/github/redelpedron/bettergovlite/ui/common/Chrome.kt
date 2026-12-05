@@ -42,8 +42,8 @@ import io.github.redelpedron.bettergovlite.ui.theme.EdPaper
 import io.github.redelpedron.bettergovlite.ui.theme.Figtree
 
 /**
- * Slim white header with a hairline rule, like bettergov.ph's masthead, 48dp
- * under the status bar. Shows the BetterGov.PH wordmark with a small LITE
+ * Slim white header with a hairline rule, like bettergov.ph's masthead,
+ * under the status bar (52dp). Shows the BetterGov.PH wordmark (36dp) with a small LITE
  * badge, or a back arrow and [title] on a minor screen.
  */
 @Composable
@@ -55,7 +55,7 @@ fun AppHeader(
     Surface(color = EdPaper, contentColor = EdInk) {
         Column {
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().height(48.dp).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().statusBarsPadding().height(52.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
@@ -69,7 +69,7 @@ fun AppHeader(
                 Image(
                     painter = painterResource(R.drawable.bettergov_wordmark),
                     contentDescription = stringResource(R.string.app_name),
-                    modifier = Modifier.height(22.dp),
+                    modifier = Modifier.height(36.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 LiteBadge()

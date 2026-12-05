@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.News
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.HeroPending
@@ -90,6 +91,9 @@ fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: I
             state.items.isEmpty() && error != null -> item { ErrorBox(error, vm::retry, Modifier.height(240.dp)) }
             state.items.isEmpty() -> item { LoadingBox(Modifier.height(160.dp)) }
             else -> {
+                item(key = "__section__") {
+                    SectionHeader(state.categoryId?.let { News.category(it).label } ?: stringResource(R.string.news_latest))
+                }
                 items(state.items, key = { it.id }) { item ->
                     NewsRow(item) { openId = item.id }
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)

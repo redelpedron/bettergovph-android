@@ -45,6 +45,14 @@ bands, so a change to the look is made once.
 - Home has search in its band, so the header leaves out its search icon there.
 - Campaign pages (such as "We are not ignorant") keep their own look.
 
+### Blue down the page
+
+The band's blue carries down the page through section headers: a full-width
+blue strip with white capitals (`SectionHeader`). Lists put one before each
+part (a hotline group, the rates, the portals, a result count), and every
+`SectionCard` is topped by the same strip. Screens don't draw their own
+section labels; they call `SectionHeader`, so the look changes in one place.
+
 ### One scroll rule
 
 The band always scrolls away with the page. No screen pins it above its

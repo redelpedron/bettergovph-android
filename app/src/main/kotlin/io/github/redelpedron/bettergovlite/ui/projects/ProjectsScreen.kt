@@ -47,6 +47,7 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Flood
 import io.github.redelpedron.bettergovlite.data.FloodProject
 import io.github.redelpedron.bettergovlite.data.SearchHitMapper
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.Hint
@@ -137,14 +138,7 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
                 if (s.data.items.isEmpty()) {
                     item { Hint(stringResource(R.string.projects_none)) }
                 } else {
-                    item {
-                        Text(
-                            stringResource(R.string.projects_count, whole.format(s.data.total)),
-                            Modifier.padding(horizontal = 12.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    item { SectionHeader(stringResource(R.string.projects_count, whole.format(s.data.total))) }
                     items(s.data.items, key = { it.id }) { Inset { ProjectCard(it, openContractor) } }
                     if (s.data.loadingMore) {
                         item {
@@ -306,14 +300,7 @@ private fun ContractorList(all: List<Flood.Count>, openContractor: (String) -> U
             SearchField(query, { query = it }, stringResource(R.string.projects_contractor_hint))
         },
     ) {
-        item {
-            Text(
-                stringResource(R.string.projects_contractor_count, whole.format(shown.size)),
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        item { SectionHeader(stringResource(R.string.projects_contractor_count, whole.format(shown.size))) }
         items(shown, key = { it.value }) { c ->
             Row(
                 Modifier.fillMaxWidth().clickable { openContractor(c.value) }.padding(horizontal = 16.dp, vertical = 10.dp),

@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Hotlines
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.Hint
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
@@ -81,9 +82,13 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
         },
     ) {
         if (shown.isEmpty()) item { Hint(stringResource(R.string.search_no_results, q)) }
-        items(shown, key = { it.group.name + it.hotline.name }) { e ->
-            HotlineRow(e) { context.openUrl(it) }
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        // One blue header per group, in the order the groups come.
+        shown.groupBy { it.group }.forEach { (g, entries) ->
+            item(key = "group-" + g.name) { SectionHeader(g.label) }
+            items(entries, key = { it.group.name + it.hotline.name }) { e ->
+                HotlineRow(e) { context.openUrl(it) }
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            }
         }
         item {
             Hint(stringResource(R.string.hotlines_offline_note, Hotlines.SNAPSHOT))

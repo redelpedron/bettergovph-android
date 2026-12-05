@@ -203,7 +203,43 @@ fun HeroStat(value: String, label: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** A white section card under the band, titled in small navy capitals, with an optional "see all" link. */
+/**
+ * A section's title as a blue strip with white capitals, the same blue as the
+ * band, so the band's color carries down the page. Lists use it between their
+ * parts; [SectionCard] uses it as its top. [action] is a "see all" link.
+ */
+@Composable
+fun SectionHeader(
+    text: String,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Row(
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(start = 16.dp, end = 8.dp)
+            .height(36.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text.uppercase(),
+            Modifier.weight(1f),
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (action != null && onAction != null) {
+            Text(
+                "$action ›",
+                Modifier.clickable(onClick = onAction).padding(vertical = 6.dp, horizontal = 8.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+            )
+        }
+    }
+}
+
+/** A white section card under the band, topped by a blue [SectionHeader], with an optional "see all" link. */
 @Composable
 fun SectionCard(
     title: String?,
@@ -216,27 +252,12 @@ fun SectionCard(
         modifier.fillMaxWidth().padding(horizontal = 12.dp),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
     ) {
+        if (title != null || seeAll != null) {
+            SectionHeader(title.orEmpty(), Modifier, seeAll, onSeeAll)
+        }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (title != null || seeAll != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title?.uppercase().orEmpty(),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    if (seeAll != null && onSeeAll != null) {
-                        Text(
-                            "$seeAll ›",
-                            Modifier.clickable(onClick = onSeeAll).padding(vertical = 4.dp, horizontal = 2.dp),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
             content()
         }
     }

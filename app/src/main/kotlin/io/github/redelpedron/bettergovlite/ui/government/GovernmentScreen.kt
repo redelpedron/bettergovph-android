@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.OfflineDirectory
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
 import io.github.redelpedron.bettergovlite.ui.common.Hint
@@ -100,6 +101,7 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
 
 private fun LazyListScope.sectionList(sections: List<OfflineDirectory.Section>, onPick: (String) -> Unit) {
     run {
+        item(key = "__section__") { SectionHeader(stringResource(R.string.government_sections)) }
         items(sections, key = { it.id }) { s ->
             Row(
                 Modifier.fillMaxWidth().clickable { onPick(s.id) }.padding(horizontal = 16.dp, vertical = 13.dp),

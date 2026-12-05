@@ -283,4 +283,10 @@
     <string name="hearings_outcome">Where it landed</string>
     <string name="hearings_thread">Who said what (%1$d)</string>
     <string name="hearings_hide_thread">Hide who said what</string>
+    <string name="forex_all_rates">All rates</string>
+    <string name="weather_cities">Cities</string>
+    <string name="transparency_portals">Portals</string>
+    <string name="about_credits">Credits and licenses</string>
+    <string name="government_sections">Branches and offices</string>
+    <string name="news_latest">Latest news</string>
 </resources>

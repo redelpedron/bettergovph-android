@@ -23,6 +23,7 @@ import io.github.redelpedron.bettergovlite.update.UpdateViewModel
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.GlassCard
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
@@ -103,6 +104,7 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
         },
     ) {
         item { Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { UpdateRow(updates) } }
+        item(key = "__section__") { SectionHeader(stringResource(R.string.about_credits)) }
         items(credits) { credit ->
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(credit.title, style = MaterialTheme.typography.titleSmall)

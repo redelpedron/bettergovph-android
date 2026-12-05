@@ -31,6 +31,7 @@ import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
 
@@ -181,14 +182,7 @@ private fun Hero(eyebrow: String?, title: String, description: String) {
 }
 
 @Composable
-private fun Label(text: String) {
-    Text(
-        text.uppercase(),
-        Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 6.dp),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.primary,
-    )
-}
+private fun Label(text: String) = SectionHeader(text, Modifier.padding(top = 12.dp, bottom = 6.dp))
 
 @Composable
 private fun Body(text: String, small: Boolean = false) {

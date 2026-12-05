@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
 
@@ -35,6 +36,7 @@ private const val BUDGET_PORTAL = "https://budget.bettergov.ph"
 fun TransparencyScreen(modifier: Modifier = Modifier, onPeoplesBudget: () -> Unit = {}) {
     val context = LocalContext.current
     HeroList(subtitle = stringResource(R.string.transparency_intro), modifier = modifier) {
+        item(key = "__section__") { SectionHeader(stringResource(R.string.transparency_portals)) }
         items(portals, key = { it.url }) { p ->
             Column(
                 Modifier.fillMaxWidth().clickable { if (p.url == BUDGET_PORTAL) onPeoplesBudget() else context.openUrl(p.url) }.padding(horizontal = 16.dp, vertical = 12.dp),
