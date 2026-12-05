@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,8 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.CityWeather
-import io.github.redelpedron.bettergovlite.data.DirectoryEntry
-import io.github.redelpedron.bettergovlite.data.DirectoryFilter
+import io.github.redelpedron.bettergovlite.data.OfflineDirectory
 import io.github.redelpedron.bettergovlite.data.FloodProject
 import io.github.redelpedron.bettergovlite.data.ForexResponse
 import io.github.redelpedron.bettergovlite.data.SearchResult
@@ -39,13 +39,15 @@ import io.github.redelpedron.bettergovlite.ui.common.AppHeader
 import io.github.redelpedron.bettergovlite.ui.common.BottomItem
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
-import io.github.redelpedron.bettergovlite.ui.directory.DirectoryScreen
+import io.github.redelpedron.bettergovlite.ui.government.GovernmentScreen
 import io.github.redelpedron.bettergovlite.ui.hotlines.HotlinesScreen
 import io.github.redelpedron.bettergovlite.ui.forex.ForexScreen
 import io.github.redelpedron.bettergovlite.ui.projects.ProjectsScreen
 import io.github.redelpedron.bettergovlite.ui.search.SearchScreen
 import io.github.redelpedron.bettergovlite.ui.services.ServicesScreen
 import io.github.redelpedron.bettergovlite.ui.weather.WeatherScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The main sections, as on bettergov.ph. */
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -77,8 +79,11 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
     val servicesVm = viewModel(key = "services") {
         QueryViewModel<String?, SearchResult>(null, 0) { q, c -> if (c == null) emptyList() else api.services(c, q) }
     }
-    val directoryVm = viewModel(key = "directory") {
-        QueryViewModel<DirectoryFilter, DirectoryEntry>(DirectoryFilter.All, 0) { q, f -> api.directory(q, f) }
+    val context = LocalContext.current.applicationContext
+    val governmentVm = viewModel(key = "government") {
+        LoaderViewModel<List<OfflineDirectory.Section>> {
+            withContext(Dispatchers.Default) { OfflineDirectory.loadAssets(context) }
+        }
     }
     val projectsVm = viewModel(key = "projects") {
         QueryViewModel<Unit, FloodProject>(Unit, 0) { q, _ -> api.floodProjects(q) }
@@ -141,7 +146,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             null -> when (tab) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
                 Tab.Hotlines -> HotlinesScreen(modifier)
-                Tab.Government -> DirectoryScreen(directoryVm, modifier)
+                Tab.Government -> GovernmentScreen(governmentVm, modifier)
                 Tab.Projects -> ProjectsScreen(projectsVm, modifier)
                 Tab.Search -> SearchScreen(searchVm, modifier)
             }

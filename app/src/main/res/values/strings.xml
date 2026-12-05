@@ -20,17 +20,14 @@
     <string name="services_all">All categories</string>
     <string name="services_filter_hint">Filter services</string>
 
-    <string name="directory_hint">Search offices, agencies, officials</string>
-    <string name="directory_all">All</string>
-    <string name="directory_departments">Departments</string>
-    <string name="directory_executive">Executive</string>
-    <string name="directory_websites">Websites</string>
-    <string name="directory_website">Website</string>
-    <string name="open_on_bettergov">Open on BetterGov.ph</string>
 
     <string name="hotlines_hint">Search hotlines</string>
     <string name="hotlines_all">All</string>
     <string name="hotlines_offline_note">Works offline: a copy of bettergov.ph/philippines/hotlines (BetterGov.ph data %1$s) is built into the app. Updates arrive with app updates.</string>
+
+    <string name="government_hint">Search offices, officials, LGUs, embassies</string>
+    <string name="government_all">All branches</string>
+    <string name="government_offline_note">Works offline: a copy of the bettergov.ph/government directory is built into the app. Updates arrive with app updates.</string>
 
     <string name="projects_hint">Search flood control projects, places, contractors</string>
     <string name="projects_contractor">Contractor: %1$s</string>

@@ -71,19 +71,6 @@ data class SearchResult(
 /** A service category with how many services it holds. */
 data class ServiceCategory(val name: String, val count: Int)
 
-/** An office, agency or official from the government directory. */
-data class DirectoryEntry(
-    val id: String,
-    val title: String,
-    val kind: String?,
-    val description: String?,
-    val address: String?,
-    val phones: List<String>,
-    val email: String?,
-    val website: String?,
-    val pageUrl: String,
-)
-
 /** One flood control project from the DPWH data BetterGov.ph publishes. */
 data class FloodProject(
     val id: String,

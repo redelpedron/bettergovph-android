@@ -25,8 +25,9 @@ logos belong to BetterGov.ph; see [NOTICE.md](NOTICE.md).
 
 | Screen | Request |
 | --- | --- |
+| Hotlines | none: bundled in the app (offline) |
 | Services | `POST /api/search/indexes/bettergov/search`, `type = "service"`, facets on `category.name` |
-| Government | same index, `type = "directory_item"` or `"website"` |
+| Government | none: BetterGov.ph's directory files are bundled in the app (offline) |
 | Projects | `POST /api/search/indexes/bettergov_flood_control/search` |
 | Search | `POST /api/search/indexes/bettergov/search` |
 | Exchange rates | `GET /api/forex` |

@@ -92,11 +92,6 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
             sort = if (query.isEmpty()) "service:asc" else null,
         ).mapNotNull(SearchHitMapper::map).distinctBy { it.id }
 
-    /** Offices, agencies and officials; [filter] narrows to one branch. */
-    suspend fun directory(query: String, filter: DirectoryFilter): List<DirectoryEntry> =
-        hits(INDEX_MAIN, query, 100, crop = false, filter = filter.expression)
-            .mapNotNull(RecordMappers::directory).distinctBy { it.id }
-
     suspend fun floodProjects(query: String): List<FloodProject> =
         hits(INDEX_FLOOD, query, 50, crop = false).mapNotNull(RecordMappers::floodProject).distinctBy { it.id }
 
