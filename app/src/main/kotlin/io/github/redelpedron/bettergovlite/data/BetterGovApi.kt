@@ -7,7 +7,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -63,26 +65,79 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
         return body.values.map { json.decodeFromJsonElement(CityWeather.serializer(), it) }
     }
 
-    suspend fun search(query: String, limit: Int = 30): List<SearchResult> {
-        val request = buildJsonObject {
-            put("q", query)
-            put("limit", limit)
-            putJsonArray("attributesToCrop") { add("description") }
-            put("cropLength", 40)
-        }
-        val body = post("/api/search/indexes/bettergov/search", request.toString())
-        val hits = json.parseToJsonElement(body).jsonObject["hits"]?.jsonArray.orEmpty()
-        return hits.mapNotNull { hit ->
+    /** Site-wide search, as on bettergov.ph/search. */
+    suspend fun search(query: String, limit: Int = 30): List<SearchResult> =
+        hits(INDEX_MAIN, query, limit, crop = true).mapNotNull(SearchHitMapper::map).distinctBy { it.id }
+
+    /** Service categories with counts, from the index's facets. */
+    suspend fun serviceCategories(): List<ServiceCategory> {
+        val body = searchRaw(
+            INDEX_MAIN,
+            buildJsonObject {
+                put("q", "")
+                put("limit", 0)
+                put("filter", "type = \"service\"")
+                putJsonArray("facets") { add("category.name") }
+            },
+        )
+        val counts = body["facetDistribution"]?.jsonObject?.get("category.name")?.jsonObject.orEmpty()
+        return counts.map { (name, count) -> ServiceCategory(name, count.jsonPrimitive.int) }
+            .sortedBy { it.name }
+    }
+
+    suspend fun services(category: String, query: String = ""): List<SearchResult> =
+        hits(
+            INDEX_MAIN, query, 500, crop = false,
+            filter = "type = \"service\" AND category.name = ${quote(category)}",
+            sort = if (query.isEmpty()) "service:asc" else null,
+        ).mapNotNull(SearchHitMapper::map).distinctBy { it.id }
+
+    /** Offices, agencies and officials; [filter] narrows to one branch. */
+    suspend fun directory(query: String, filter: DirectoryFilter): List<DirectoryEntry> =
+        hits(INDEX_MAIN, query, 100, crop = false, filter = filter.expression)
+            .mapNotNull(RecordMappers::directory).distinctBy { it.id }
+
+    suspend fun floodProjects(query: String): List<FloodProject> =
+        hits(INDEX_FLOOD, query, 50, crop = false).mapNotNull(RecordMappers::floodProject).distinctBy { it.id }
+
+    private suspend fun hits(
+        index: String,
+        query: String,
+        limit: Int,
+        crop: Boolean,
+        filter: String? = null,
+        sort: String? = null,
+    ): List<JsonObject> {
+        val body = searchRaw(
+            index,
+            buildJsonObject {
+                put("q", query)
+                put("limit", limit)
+                if (filter != null) put("filter", filter)
+                if (sort != null) putJsonArray("sort") { add(sort) }
+                if (crop) {
+                    putJsonArray("attributesToCrop") { add("description") }
+                    put("cropLength", 40)
+                }
+            },
+        )
+        return body["hits"]?.jsonArray.orEmpty().mapNotNull { hit ->
             val obj = hit as? JsonObject ?: return@mapNotNull null
             // Prefer the cropped description Meilisearch returns in _formatted.
-            val formatted = obj["_formatted"] as? JsonObject
-            val merged = if (formatted?.get("description") != null) {
-                JsonObject(obj + ("description" to formatted.getValue("description")))
-            } else {
-                obj
-            }
-            SearchHitMapper.map(merged)
-        }.distinctBy { it.id } // LazyColumn keys must be unique
+            val cropped = (obj["_formatted"] as? JsonObject)?.get("description")
+            if (cropped != null) JsonObject(obj + ("description" to cropped)) else obj
+        }
+    }
+
+    private suspend fun searchRaw(index: String, request: JsonObject): JsonObject =
+        json.parseToJsonElement(post("/api/search/indexes/$index/search", request.toString())).jsonObject
+
+    // Meilisearch filter strings: escape backslashes and quotes inside values.
+    private fun quote(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+    companion object {
+        const val INDEX_MAIN = "bettergov"
+        const val INDEX_FLOOD = "bettergov_flood_control"
     }
 
     private suspend fun get(path: String): String =

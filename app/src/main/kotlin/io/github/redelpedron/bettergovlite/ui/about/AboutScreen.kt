@@ -29,7 +29,8 @@ private data class Credit(val title: String, val body: String, val url: String)
 private val credits = listOf(
     Credit(
         "BetterGov.ph",
-        "Search, exchange-rate and weather data come from BetterGov.ph. Its content is " +
+        "Services, the government directory, flood control projects, search, exchange " +
+            "rates and weather all come from BetterGov.ph. Its content is " +
             "licensed CC BY-NC-ND 4.0 and is shown here unchanged, for non-commercial use. " +
             "The BetterGov.ph name and logo belong to BetterGov.ph. This is a community " +
             "app, not an official BetterGov.ph app.",
@@ -59,7 +60,8 @@ private val credits = listOf(
     ),
     Credit(
         "Exchange rates and weather",
-        "Exchange rates are published by Bangko Sentral ng Pilipinas. Weather is from OpenWeather.",
+        "Exchange rates are published by Bangko Sentral ng Pilipinas, weather is from " +
+            "OpenWeather, and flood control project data is from DPWH.",
         "https://www.bsp.gov.ph/SitePages/Statistics/ExchangeRate.aspx",
     ),
 )

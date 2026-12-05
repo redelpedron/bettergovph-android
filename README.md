@@ -1,9 +1,10 @@
 # BetterGovPH lite
 
 A lightweight, non-commercial Android app for the public data on
-[BetterGov.ph](https://bettergov.ph): search government services, offices and
-officials, see today's BSP exchange rates, and check the weather in major
-Philippine cities.
+[BetterGov.ph](https://bettergov.ph): browse government services by category,
+look up departments, offices and officials with their contact details, search
+flood control projects, and search the whole site. Exchange rates, weather and
+About are in the top-right menu.
 
 A community app, not an official BetterGov.ph app. The BetterGov.ph name and
 logos belong to BetterGov.ph; see [NOTICE.md](NOTICE.md).
@@ -24,9 +25,14 @@ logos belong to BetterGov.ph; see [NOTICE.md](NOTICE.md).
 
 | Screen | Request |
 | --- | --- |
-| Search | `POST https://bettergov.ph/api/search/indexes/bettergov/search` (Meilisearch body) |
-| Forex | `GET https://bettergov.ph/api/forex` |
-| Weather | `GET https://bettergov.ph/api/weather` |
+| Services | `POST /api/search/indexes/bettergov/search`, `type = "service"`, facets on `category.name` |
+| Government | same index, `type = "directory_item"` or `"website"` |
+| Projects | `POST /api/search/indexes/bettergov_flood_control/search` |
+| Search | `POST /api/search/indexes/bettergov/search` |
+| Exchange rates | `GET /api/forex` |
+| Weather | `GET /api/weather` |
+
+All paths are on `https://bettergov.ph`.
 
 BetterGov.ph rate-limits these to 120 requests per minute per IP, so search is
 debounced and nothing polls in the background.

@@ -4,10 +4,33 @@
     <string name="unofficial_tagline">A lightweight community app for BetterGov.ph public data. Not an official BetterGov.ph app.</string>
     <string name="lite_suffix">lite</string>
 
+    <string name="tab_services">Services</string>
+    <string name="tab_government">Government</string>
+    <string name="tab_projects">Projects</string>
     <string name="tab_search">Search</string>
-    <string name="tab_forex">Forex</string>
-    <string name="tab_weather">Weather</string>
-    <string name="tab_about">About</string>
+
+    <string name="menu_more">More</string>
+    <string name="menu_forex">Exchange rates</string>
+    <string name="menu_weather">Weather</string>
+    <string name="menu_about">About</string>
+    <string name="back">Back</string>
+
+    <string name="services_title">Government services</string>
+    <string name="services_all">All categories</string>
+    <string name="services_filter_hint">Filter services</string>
+
+    <string name="directory_hint">Search offices, agencies, officials</string>
+    <string name="directory_all">All</string>
+    <string name="directory_departments">Departments</string>
+    <string name="directory_executive">Executive</string>
+    <string name="directory_websites">Websites</string>
+    <string name="directory_website">Website</string>
+    <string name="open_on_bettergov">Open on BetterGov.ph</string>
+
+    <string name="projects_hint">Search flood control projects, places, contractors</string>
+    <string name="projects_contractor">Contractor: %1$s</string>
+    <string name="projects_open_site">Maps, contractors and full table on BetterGov.ph</string>
+    <string name="projects_source">Source: DPWH flood control project data, via BetterGov.ph</string>
 
     <string name="search_hint">Search services, agencies, officials</string>
     <string name="search_clear">Clear search</string>
@@ -24,7 +47,6 @@
     <string name="weather_source">Source: OpenWeather, via BetterGov.ph</string>
 
     <string name="retry">Retry</string>
-    <string name="refresh">Refresh</string>
     <string name="error_network">Can\'t reach BetterGov.ph. Check your connection.</string>
     <string name="error_rate_limited">Too many requests. Try again in a minute.</string>
     <string name="error_unavailable">BetterGov.ph couldn\'t answer right now (%1$d).</string>
