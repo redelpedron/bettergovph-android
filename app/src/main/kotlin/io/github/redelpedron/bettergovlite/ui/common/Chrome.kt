@@ -84,10 +84,13 @@ fun AppHeader(
                 )
                 Spacer(Modifier.width(8.dp))
                 LiteBadge()
+                Spacer(Modifier.weight(1f))
             } else {
-                Text(title, Modifier.weight(1f, fill = false).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = EdInk, maxLines = 2)
+                // The title takes all the free width itself. A second weighted
+                // spacer beside it (with fill = false here) left part of the width
+                // unclaimed at the end, so the actions sat one icon in from the edge.
+                Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = EdInk, maxLines = 2)
             }
-            Spacer(Modifier.weight(1f))
             actions()
         }
         // The site's masthead ends in a dark rule.
