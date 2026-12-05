@@ -3,9 +3,9 @@ package io.github.redelpedron.bettergovlite.ui.news
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.redelpedron.bettergovlite.data.ApiError
-import io.github.redelpedron.bettergovlite.data.ApiException
 import io.github.redelpedron.bettergovlite.data.News
 import io.github.redelpedron.bettergovlite.data.apiCall
+import io.github.redelpedron.bettergovlite.data.apiError
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,7 +61,7 @@ class NewsViewModel(private val load: suspend (page: Int, categoryId: Int?) -> N
                         loading = false,
                     )
                 },
-                onFailure = { _state.value = _state.value.copy(loading = false, error = (it as ApiException).error) },
+                onFailure = { _state.value = _state.value.copy(loading = false, error = it.apiError) },
             )
         }
     }

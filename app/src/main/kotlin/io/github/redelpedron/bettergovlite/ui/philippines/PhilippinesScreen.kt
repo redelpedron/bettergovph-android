@@ -20,7 +20,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Philippines
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
+import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
 private val pages = listOf(R.string.ph_about, R.string.ph_history, R.string.ph_regions, R.string.ph_culture)
@@ -39,8 +39,12 @@ private val pages = listOf(R.string.ph_about, R.string.ph_history, R.string.ph_r
 /** bettergov.ph/philippines: about, history, regions and culture, from the copy bundled in the app. */
 @Composable
 fun PhilippinesScreen(modifier: Modifier = Modifier) {
+    OfflineContent({ philippines() }, modifier) { data -> PhilippinesContent(data, modifier) }
+}
+
+@Composable
+private fun PhilippinesContent(data: Philippines.Data, modifier: Modifier) {
     val context = LocalContext.current
-    val data = remember { Philippines.load(context.applicationContext) }
     var page by rememberSaveable { mutableIntStateOf(0) }
 
     Column(modifier.fillMaxSize()) {

@@ -1,5 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui
 
+import android.app.Application
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -28,9 +29,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.CityWeather
-import io.github.redelpedron.bettergovlite.data.OfflineDirectory
-import io.github.redelpedron.bettergovlite.data.Flood
 import io.github.redelpedron.bettergovlite.data.ForexResponse
+import io.github.redelpedron.bettergovlite.data.OfflineDirectory
 import io.github.redelpedron.bettergovlite.data.SearchResult
 import io.github.redelpedron.bettergovlite.data.ServiceCategory
 import io.github.redelpedron.bettergovlite.ui.about.AboutScreen
@@ -38,29 +38,28 @@ import io.github.redelpedron.bettergovlite.ui.common.AppBottomBar
 import io.github.redelpedron.bettergovlite.ui.common.AppHeader
 import io.github.redelpedron.bettergovlite.ui.common.BottomItem
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
+import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
+import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
+import io.github.redelpedron.bettergovlite.ui.forex.ForexScreen
 import io.github.redelpedron.bettergovlite.ui.government.GovernmentScreen
 import io.github.redelpedron.bettergovlite.ui.holidays.HolidaysScreen
 import io.github.redelpedron.bettergovlite.ui.home.HomeNav
 import io.github.redelpedron.bettergovlite.ui.home.HomeScreen
-import io.github.redelpedron.bettergovlite.update.UpdateDialogs
-import io.github.redelpedron.bettergovlite.update.UpdateViewModel
-import android.app.Application
-import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
-import io.github.redelpedron.bettergovlite.ui.philippines.PhilippinesScreen
+import io.github.redelpedron.bettergovlite.ui.hotlines.HotlinesScreen
 import io.github.redelpedron.bettergovlite.ui.news.NewsScreen
 import io.github.redelpedron.bettergovlite.ui.news.NewsViewModel
-import io.github.redelpedron.bettergovlite.ui.travel.TravelScreen
-import io.github.redelpedron.bettergovlite.ui.hotlines.HotlinesScreen
-import io.github.redelpedron.bettergovlite.ui.forex.ForexScreen
+import io.github.redelpedron.bettergovlite.ui.philippines.PhilippinesScreen
 import io.github.redelpedron.bettergovlite.ui.projects.ContractorViewModel
 import io.github.redelpedron.bettergovlite.ui.projects.ProjectsTab
 import io.github.redelpedron.bettergovlite.ui.projects.ProjectsViewModel
 import io.github.redelpedron.bettergovlite.ui.search.SearchScreen
 import io.github.redelpedron.bettergovlite.ui.services.ServicesScreen
+import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
+import io.github.redelpedron.bettergovlite.ui.travel.TravelScreen
 import io.github.redelpedron.bettergovlite.ui.weather.WeatherScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import io.github.redelpedron.bettergovlite.update.UpdateDialogs
+import io.github.redelpedron.bettergovlite.update.UpdateViewModel
 
 /** The main sections, as on bettergov.ph. */
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -100,10 +99,9 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
         QueryViewModel<String?, SearchResult>(null, 0) { q, c -> if (c == null) emptyList() else api.services(c, q) }
     }
     val context = LocalContext.current.applicationContext
+    val offline = LocalOfflineData.current
     val governmentVm = viewModel(key = "government") {
-        LoaderViewModel<List<OfflineDirectory.Section>> {
-            withContext(Dispatchers.Default) { OfflineDirectory.loadAssets(context) }
-        }
+        LoaderViewModel<List<OfflineDirectory.Section>> { offline.directory() }
     }
     val searchVm = viewModel(key = "search") {
         QueryViewModel<Unit, SearchResult>(Unit, 2) { q, _ -> api.search(q) }
@@ -184,12 +182,14 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
                 Tab.Hotlines -> HotlinesScreen(modifier)
                 Tab.Government -> GovernmentScreen(governmentVm, modifier)
-                // Created on first visit: reading the bundled filter lists takes a moment.
-                Tab.Projects -> ProjectsTab(
-                    viewModel(key = "projects") { ProjectsViewModel(api, Flood.loadLookups(context)) },
-                    { name -> viewModel(key = "contractor-$name") { ContractorViewModel(api, name) } },
-                    modifier,
-                )
+                // Created on first visit, once the bundled filter lists are read.
+                Tab.Projects -> OfflineContent({ floodLookups() }, modifier) { lookups ->
+                    ProjectsTab(
+                        viewModel(key = "projects") { ProjectsViewModel(api, lookups) },
+                        { name -> viewModel(key = "contractor-$name") { ContractorViewModel(api, name) } },
+                        modifier,
+                    )
+                }
                 Tab.Home -> HomeScreen(
                     newsVm,
                     categoriesVm,

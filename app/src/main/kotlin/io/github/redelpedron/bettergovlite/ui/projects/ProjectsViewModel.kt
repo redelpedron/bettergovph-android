@@ -2,12 +2,12 @@ package io.github.redelpedron.bettergovlite.ui.projects
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.redelpedron.bettergovlite.data.ApiException
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.Flood
 import io.github.redelpedron.bettergovlite.data.FloodProject
 import io.github.redelpedron.bettergovlite.data.apiCall
 import io.github.redelpedron.bettergovlite.ui.common.UiState
+import io.github.redelpedron.bettergovlite.ui.common.toUiState
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -98,17 +98,11 @@ class ProjectsViewModel(private val api: BetterGovApi, val lookups: Flood.Lookup
             _stats.value = if (unfiltered) UiState.Success(lookups.defaultStats) else UiState.Loading
             coroutineScope {
                 launch {
-                    _list.value = apiCall { api.floodSearch(q, f) }.fold(
-                        onSuccess = { UiState.Success(ListState(it.items, it.total)) },
-                        onFailure = { UiState.Failure((it as ApiException).error) },
-                    )
+                    _list.value = apiCall { api.floodSearch(q, f) }.map { ListState(it.items, it.total) }.toUiState()
                 }
                 if (!unfiltered) {
                     launch {
-                        _stats.value = apiCall { api.floodStats(q, f) }.fold(
-                            onSuccess = { UiState.Success(it) },
-                            onFailure = { UiState.Failure((it as ApiException).error) },
-                        )
+                        _stats.value = apiCall { api.floodStats(q, f) }.toUiState()
                     }
                 }
             }

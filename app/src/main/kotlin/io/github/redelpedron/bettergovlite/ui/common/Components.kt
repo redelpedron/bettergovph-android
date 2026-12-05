@@ -31,7 +31,7 @@ fun ErrorBox(error: ApiError, onRetry: () -> Unit, modifier: Modifier = Modifier
         ApiError.Network -> stringResource(R.string.error_network)
         ApiError.RateLimited -> stringResource(R.string.error_rate_limited)
         is ApiError.Http -> stringResource(R.string.error_unavailable, error.code)
-        ApiError.Parse -> stringResource(R.string.error_unknown)
+        ApiError.Parse, ApiError.Unknown -> stringResource(R.string.error_unknown)
     }
     Column(
         modifier.fillMaxSize().padding(32.dp),

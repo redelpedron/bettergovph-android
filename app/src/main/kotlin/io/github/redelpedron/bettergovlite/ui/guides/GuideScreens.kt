@@ -12,16 +12,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Guide
-import io.github.redelpedron.bettergovlite.data.Guides
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
+import io.github.redelpedron.bettergovlite.ui.common.UiState
+import io.github.redelpedron.bettergovlite.ui.common.rememberOffline
 
 /** One guide in a list: title, agency and reading time, short lede. */
 @Composable
@@ -49,8 +48,7 @@ fun GuideRow(g: Guide, onClick: () -> Unit) {
 /** A full guide, read from the bundled article. */
 @Composable
 fun GuideDetail(g: Guide, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val blocks = remember(g.id) { Guides.article(context.applicationContext, g.id) }
+    val blocks = (rememberOffline(key = g.id) { guide(g.id) } as? UiState.Success)?.data.orEmpty()
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         TextButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp)) { Text("‹ " + stringResource(R.string.back)) }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

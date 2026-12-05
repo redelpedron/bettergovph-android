@@ -16,18 +16,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Guide
-import io.github.redelpedron.bettergovlite.data.Guides
 import io.github.redelpedron.bettergovlite.data.SearchResult
 import io.github.redelpedron.bettergovlite.data.ServiceCategory
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
@@ -38,6 +35,7 @@ import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.UiState
+import io.github.redelpedron.bettergovlite.ui.common.rememberOffline
 import io.github.redelpedron.bettergovlite.ui.guides.GuideDetail
 import io.github.redelpedron.bettergovlite.ui.guides.GuideRow
 import io.github.redelpedron.bettergovlite.ui.search.ResultList
@@ -55,8 +53,7 @@ fun ServicesScreen(
 ) {
     val category by services.filter.collectAsStateWithLifecycle()
     val current = category
-    val context = LocalContext.current
-    val guides = remember { Guides.manifest(context.applicationContext) }
+    val guides = (rememberOffline { this.guides() } as? UiState.Success)?.data.orEmpty()
     var guideId by rememberSaveable { mutableStateOf<String?>(null) }
     val guide = guides.firstOrNull { it.id == guideId }
     if (guide != null) {

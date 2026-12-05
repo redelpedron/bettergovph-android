@@ -32,14 +32,18 @@ import io.github.redelpedron.bettergovlite.data.DirItem
 import io.github.redelpedron.bettergovlite.data.Visa
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.DirItemBody
+import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
 /** bettergov.ph/travel/visa and /travel/visa-types, from the copy bundled in the app. */
 @Composable
 fun TravelScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val data = remember { Visa.load(context.applicationContext) }
+    OfflineContent({ visa() }, modifier) { data -> TravelContent(data, modifier) }
+}
+
+@Composable
+private fun TravelContent(data: Visa.Data, modifier: Modifier) {
     var showTypes by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize()) {

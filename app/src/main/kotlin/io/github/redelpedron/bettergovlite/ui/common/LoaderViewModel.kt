@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.ui.common
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.redelpedron.bettergovlite.data.ApiException
 import io.github.redelpedron.bettergovlite.data.apiCall
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,10 +25,7 @@ class LoaderViewModel<T>(private val load: suspend () -> T) : ViewModel() {
         job?.cancel()
         _state.value = UiState.Loading
         job = viewModelScope.launch {
-            _state.value = apiCall { load() }.fold(
-                onSuccess = { UiState.Success(it) },
-                onFailure = { UiState.Failure((it as ApiException).error) },
-            )
+            _state.value = apiCall { load() }.toUiState()
         }
     }
 }

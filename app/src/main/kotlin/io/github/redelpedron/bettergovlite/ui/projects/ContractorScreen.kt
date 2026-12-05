@@ -28,7 +28,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.redelpedron.bettergovlite.R
-import io.github.redelpedron.bettergovlite.data.ApiException
 import io.github.redelpedron.bettergovlite.data.BetterGovApi
 import io.github.redelpedron.bettergovlite.data.DirItem
 import io.github.redelpedron.bettergovlite.data.Flood
@@ -42,6 +41,7 @@ import io.github.redelpedron.bettergovlite.ui.common.ErrorBox
 import io.github.redelpedron.bettergovlite.ui.common.LoadingBox
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.toUiState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,10 +71,7 @@ class ContractorViewModel(private val api: BetterGovApi, private val name: Strin
                     val projects = async { api.contractorProjects(name) }
                     Data(profile.await()?.let(::profileItem), projects.await())
                 }
-            }.fold(
-                onSuccess = { UiState.Success(it) },
-                onFailure = { UiState.Failure((it as ApiException).error) },
-            )
+            }.toUiState()
         }
     }
 

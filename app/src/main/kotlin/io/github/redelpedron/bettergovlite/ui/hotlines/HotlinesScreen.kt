@@ -24,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +36,7 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Hotlines
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.Hint
+import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
@@ -47,8 +47,12 @@ import io.github.redelpedron.bettergovlite.ui.common.openUrl
  */
 @Composable
 fun HotlinesScreen(modifier: Modifier = Modifier) {
+    OfflineContent({ hotlines() }, modifier) { all -> HotlinesContent(all, modifier) }
+}
+
+@Composable
+private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
     val context = LocalContext.current
-    val all = remember { Hotlines.load(context.applicationContext) }
     var query by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf<Hotlines.Group?>(null) }
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Flood
+import io.github.redelpedron.bettergovlite.data.Holiday
 import io.github.redelpedron.bettergovlite.data.Holidays
 import io.github.redelpedron.bettergovlite.data.Hotlines
 import io.github.redelpedron.bettergovlite.data.News
@@ -45,6 +46,7 @@ import io.github.redelpedron.bettergovlite.data.ServiceCategory
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.rememberOffline
 import io.github.redelpedron.bettergovlite.ui.news.NewsViewModel
 import io.github.redelpedron.bettergovlite.ui.projects.pesosShort
 import java.text.NumberFormat
@@ -68,6 +70,9 @@ interface HomeNav {
     fun transparency()
 }
 
+/** What Home shows from the bundled files. */
+private class Bundled(val emergency: List<Hotlines.Entry>, val holiday: Pair<Holiday, LocalDate>?, val summary: Flood.Summary)
+
 private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
 
 /**
@@ -82,11 +87,12 @@ fun HomeScreen(
     nav: HomeNav,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current.applicationContext
-    val emergency = remember { Hotlines.essentials(Hotlines.load(context)) }
+    val context = LocalContext.current
     val today = remember { LocalDate.now(ZoneId.of("Asia/Manila")) }
-    val holiday = remember { Holidays.next(Holidays.load(context), today) }
-    val summary = remember { Flood.loadSummary(context) }
+    // Bundled sections appear once read; the rest of Home doesn't wait for them.
+    val bundled = rememberOffline {
+        Bundled(Hotlines.essentials(hotlines()), Holidays.next(holidays(), today), floodSummary())
+    }.let { (it as? UiState.Success)?.data }
     val newsState by news.state.collectAsStateWithLifecycle()
     val categoryState by categories.state.collectAsStateWithLifecycle()
 
@@ -97,9 +103,9 @@ fun HomeScreen(
     ) {
         item { SearchPrompt(nav::search) }
 
-        item {
+        if (bundled != null) item {
             Section(stringResource(R.string.home_emergency), stringResource(R.string.home_all_hotlines), nav::hotlines) {
-                emergency.forEach { e ->
+                bundled.emergency.forEach { e ->
                     val number = e.hotline.numbers.firstOrNull()
                     val action = number?.let(Hotlines::action)
                     Row(
@@ -127,7 +133,7 @@ fun HomeScreen(
             }
         }
 
-        holiday?.let { (h, date) ->
+        bundled?.holiday?.let { (h, date) ->
             item {
                 val days = ChronoUnit.DAYS.between(today, date)
                 Section(stringResource(R.string.holidays_next), stringResource(R.string.home_all_holidays), nav::holidays) {
@@ -177,8 +183,9 @@ fun HomeScreen(
             }
         }
 
-        item {
+        if (bundled != null) item {
             Section(stringResource(R.string.home_projects), stringResource(R.string.home_all_projects), nav::projects) {
+                val summary = bundled.summary
                 val whole = NumberFormat.getIntegerInstance(Locale.US)
                 Row(Modifier.fillMaxWidth()) {
                     Stat(whole.format(summary.totalProjects), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))

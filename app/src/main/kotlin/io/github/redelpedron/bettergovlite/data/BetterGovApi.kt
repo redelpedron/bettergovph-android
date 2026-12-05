@@ -1,26 +1,26 @@
 package io.github.redelpedron.bettergovlite.data
 
 import io.github.redelpedron.bettergovlite.BuildConfig
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.add
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import okhttp3.Cache
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.MediaType.Companion.toMediaType
-import java.io.File
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /** Why a call failed, in terms the UI can explain. */
 sealed interface ApiError {
@@ -28,6 +28,9 @@ sealed interface ApiError {
     data object RateLimited : ApiError
     data class Http(val code: Int) : ApiError
     data object Parse : ApiError
+
+    /** Anything else, such as an unreadable bundled file. */
+    data object Unknown : ApiError
 }
 
 class ApiException(val error: ApiError, cause: Throwable? = null) : Exception(error.toString(), cause)
@@ -57,21 +60,20 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
         }
         .build()
 
-    suspend fun forex(): ForexResponse = json.decodeFromString(get("/api/forex"))
+    suspend fun forex(): ForexResponse = get("/api/forex") { json.decodeFromString<ForexResponse>(it) }
 
     /** Cities come back keyed by lowercase name; keep the server's order. */
-    suspend fun weather(): List<CityWeather> {
-        val body = json.parseToJsonElement(get("/api/weather")).jsonObject
-        return body.values.map { json.decodeFromJsonElement(CityWeather.serializer(), it) }
+    suspend fun weather(): List<CityWeather> = get("/api/weather") { text ->
+        json.parseToJsonElement(text).jsonObject.values.map { json.decodeFromJsonElement(CityWeather.serializer(), it) }
     }
 
     /** Site-wide search, as on bettergov.ph/search. */
     suspend fun search(query: String, limit: Int = 30): List<SearchResult> =
-        hits(INDEX_MAIN, query, limit, crop = true).mapNotNull(SearchHitMapper::map).distinctBy { it.id }
+        hits(INDEX_MAIN, query, limit, crop = true) { list -> list.mapNotNull(SearchHitMapper::map).distinctBy { it.id } }
 
     /** Service categories with counts, from the index's facets. */
-    suspend fun serviceCategories(): List<ServiceCategory> {
-        val body = searchRaw(
+    suspend fun serviceCategories(): List<ServiceCategory> =
+        searchRaw(
             INDEX_MAIN,
             buildJsonObject {
                 put("q", "")
@@ -79,24 +81,23 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                 put("filter", "type = \"service\"")
                 putJsonArray("facets") { add("category.name") }
             },
-        )
-        val counts = body["facetDistribution"]?.jsonObject?.get("category.name")?.jsonObject.orEmpty()
-        return counts.map { (name, count) -> ServiceCategory(name, count.jsonPrimitive.int) }
-            .sortedBy { it.name }
-    }
+        ) { body ->
+            val counts = body["facetDistribution"]?.jsonObject?.get("category.name")?.jsonObject.orEmpty()
+            counts.map { (name, count) -> ServiceCategory(name, count.jsonPrimitive.int) }.sortedBy { it.name }
+        }
 
     suspend fun services(category: String, query: String = ""): List<SearchResult> =
         hits(
             INDEX_MAIN, query, 500, crop = false,
             filter = "type = \"service\" AND category.name = ${quote(category)}",
             sort = if (query.isEmpty()) "service:asc" else null,
-        ).mapNotNull(SearchHitMapper::map).distinctBy { it.id }
+        ) { list -> list.mapNotNull(SearchHitMapper::map).distinctBy { it.id } }
 
     data class FloodPage(val items: List<FloodProject>, val total: Int)
 
     /** Flood control projects matching [query] and [filters], as listed on the site. */
-    suspend fun floodSearch(query: String, filters: Flood.Filters, offset: Int = 0, limit: Int = 30): FloodPage {
-        val body = searchRaw(
+    suspend fun floodSearch(query: String, filters: Flood.Filters, offset: Int = 0, limit: Int = 30): FloodPage =
+        searchRaw(
             INDEX_FLOOD,
             buildJsonObject {
                 put("q", query)
@@ -104,16 +105,16 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                 put("offset", offset)
                 put("limit", limit)
             },
-        )
-        return FloodPage(
-            items = body.hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id },
-            total = body.totalHits(),
-        )
-    }
+        ) { body ->
+            FloodPage(
+                items = body.hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id },
+                total = body.totalHits(),
+            )
+        }
 
     /** Statistics for a filtered view: the site reads up to 10,000 hits for these, so this asks for only the fields it sums. */
-    suspend fun floodStats(query: String, filters: Flood.Filters): Flood.Stats {
-        val body = searchRaw(
+    suspend fun floodStats(query: String, filters: Flood.Filters): Flood.Stats =
+        searchRaw(
             INDEX_FLOOD,
             buildJsonObject {
                 put("q", query)
@@ -121,9 +122,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                 put("limit", 10_000)
                 putJsonArray("attributesToRetrieve") { Flood.statsAttributes.forEach { add(it) } }
             },
-        )
-        return Flood.aggregate(body.hitObjects(), body.totalHits())
-    }
+        ) { body -> Flood.aggregate(body.hitObjects(), body.totalHits()) }
 
     /** Every project of one contractor (the site reads up to 1,000). */
     suspend fun contractorProjects(name: String): List<FloodProject> =
@@ -134,7 +133,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                 put("filter", Flood.Filters().toFilter("Contractor = ${Flood.quote(name)}"))
                 put("limit", 1000)
             },
-        ).hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id }
+        ) { body -> body.hitObjects().mapNotNull(RecordMappers::floodProject).distinctBy { it.id } }
 
     /** The contractor's profile from the contractors index, when there is one. */
     suspend fun contractorProfile(name: String): JsonObject? =
@@ -145,7 +144,7 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                 put("filter", "slug = ${Flood.quote(Flood.slug(name))}")
                 put("limit", 1)
             },
-        ).hitObjects().firstOrNull()
+        ) { body -> body.hitObjects().firstOrNull() }
 
     private fun JsonObject.hitObjects(): List<JsonObject> = this["hits"]?.jsonArray.orEmpty().filterIsInstance<JsonObject>()
 
@@ -154,12 +153,11 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
 
     /** This app's latest GitHub release, for the update check. */
     suspend fun latestRelease(): Updates.Release =
-        Updates.parseRelease(
-            execute(
-                Request.Builder().url(Updates.LATEST_URL)
-                    .header("X-GitHub-Api-Version", "2022-11-28")
-                    .get().build(),
-            ),
+        execute(
+            Request.Builder().url(Updates.LATEST_URL)
+                .header("X-GitHub-Api-Version", "2022-11-28")
+                .get().build(),
+            Updates::parseRelease,
         )
 
     /** Streams [url] into [dest], reporting bytes so far and the total (-1 when unknown). */
@@ -199,21 +197,22 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
 
     /** One page of the e.gov.ph news feed that bettergov.ph/news shows. */
     suspend fun news(page: Int, categoryId: Int?): News.Page =
-        News.parseList(execute(Request.Builder().url(News.listUrl(page, categoryId)).get().build()))
+        execute(Request.Builder().url(News.listUrl(page, categoryId)).get().build(), News::parseList)
 
     suspend fun newsArticle(id: Int): News.Item =
-        News.parseDetail(execute(Request.Builder().url(News.articleUrl(id)).get().build()))
+        execute(Request.Builder().url(News.articleUrl(id)).get().build(), News::parseDetail)
             ?: throw ApiException(ApiError.Http(404))
 
-    private suspend fun hits(
+    private suspend fun <T> hits(
         index: String,
         query: String,
         limit: Int,
         crop: Boolean,
         filter: String? = null,
         sort: String? = null,
-    ): List<JsonObject> {
-        val body = searchRaw(
+        map: (List<JsonObject>) -> T,
+    ): T =
+        searchRaw(
             index,
             buildJsonObject {
                 put("q", query)
@@ -225,17 +224,19 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                     put("cropLength", 40)
                 }
             },
-        )
-        return body["hits"]?.jsonArray.orEmpty().mapNotNull { hit ->
-            val obj = hit as? JsonObject ?: return@mapNotNull null
-            // Prefer the cropped description Meilisearch returns in _formatted.
-            val cropped = (obj["_formatted"] as? JsonObject)?.get("description")
-            if (cropped != null) JsonObject(obj + ("description" to cropped)) else obj
+        ) { body ->
+            map(
+                body.hitObjects().map { obj ->
+                    // Prefer the cropped description Meilisearch returns in _formatted.
+                    val cropped = (obj["_formatted"] as? JsonObject)?.get("description")
+                    if (cropped != null) JsonObject(obj + ("description" to cropped)) else obj
+                },
+            )
         }
-    }
 
-    private suspend fun searchRaw(index: String, request: JsonObject): JsonObject =
-        json.parseToJsonElement(post("/api/search/indexes/$index/search", request.toString())).jsonObject
+    /** Posts a search and hands the parsed body to [map], all off the main thread. */
+    private suspend fun <T> searchRaw(index: String, request: JsonObject, map: (JsonObject) -> T): T =
+        post("/api/search/indexes/$index/search", request.toString()) { map(json.parseToJsonElement(it).jsonObject) }
 
     // Meilisearch filter strings: escape backslashes and quotes inside values.
     private fun quote(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -246,19 +247,23 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
         const val INDEX_CONTRACTORS = "contractors"
     }
 
-    private suspend fun get(path: String): String =
-        execute(Request.Builder().url(baseUrl + path).get().build())
+    private suspend fun <T> get(path: String, decode: (String) -> T): T =
+        execute(Request.Builder().url(baseUrl + path).get().build(), decode)
 
-    private suspend fun post(path: String, body: String): String =
-        execute(Request.Builder().url(baseUrl + path).post(body.toRequestBody(jsonType)).build())
+    private suspend fun <T> post(path: String, body: String, decode: (String) -> T): T =
+        execute(Request.Builder().url(baseUrl + path).post(body.toRequestBody(jsonType)).build(), decode)
 
-    private suspend fun execute(request: Request): String = withContext(Dispatchers.IO) {
+    /**
+     * Runs [request] and [decode]s the body on the IO dispatcher, so parsing
+     * and mapping large responses never runs on the main thread.
+     */
+    private suspend fun <T> execute(request: Request, decode: (String) -> T): T = withContext(Dispatchers.IO) {
         val response = try {
             client.newCall(request).execute()
         } catch (e: IOException) {
             throw ApiException(ApiError.Network, e)
         }
-        response.use {
+        val text = response.use {
             when {
                 it.code == 429 -> throw ApiException(ApiError.RateLimited)
                 !it.isSuccessful -> throw ApiException(ApiError.Http(it.code))
@@ -269,17 +274,27 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
                 }
             }
         }
+        decode(text)
     }
 }
 
-/** Runs [block], turning decode failures into [ApiError.Parse]. */
+/**
+ * Runs [block]. Every failure but cancellation comes back as an
+ * [ApiException]: decode failures as [ApiError.Parse], anything unexpected
+ * as [ApiError.Unknown], so a bad response never crashes a screen.
+ */
 suspend fun <T> apiCall(block: suspend () -> T): Result<T> = try {
     Result.success(block())
-} catch (e: ApiException) {
-    Result.failure(e)
 } catch (e: kotlinx.coroutines.CancellationException) {
     throw e
+} catch (e: ApiException) {
+    Result.failure(e)
 } catch (e: IllegalArgumentException) {
     // kotlinx.serialization throws SerializationException, a subclass of this.
     Result.failure(ApiException(ApiError.Parse, e))
+} catch (e: Exception) {
+    Result.failure(ApiException(ApiError.Unknown, e))
 }
+
+/** The [ApiError] behind a failure from [apiCall]. */
+val Throwable.apiError: ApiError get() = (this as? ApiException)?.error ?: ApiError.Unknown

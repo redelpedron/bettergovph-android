@@ -34,8 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Holiday
+import io.github.redelpedron.bettergovlite.data.HolidayFile
 import io.github.redelpedron.bettergovlite.data.Holidays
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
+import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.time.LocalDate
 import java.time.ZoneId
@@ -49,8 +51,12 @@ private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
 /** bettergov.ph/philippines/holidays, from the copy bundled in the app. */
 @Composable
 fun HolidaysScreen(modifier: Modifier = Modifier) {
+    OfflineContent({ holidays() }, modifier) { file -> HolidaysContent(file, modifier) }
+}
+
+@Composable
+private fun HolidaysContent(file: HolidayFile, modifier: Modifier) {
     val context = LocalContext.current
-    val file = remember { Holidays.load(context.applicationContext) }
     val today = remember { LocalDate.now(manila) }
     val years = file.years.map { it.year }
     var year by rememberSaveable { mutableIntStateOf(if (today.year in years) today.year else years.last()) }

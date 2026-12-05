@@ -2,7 +2,6 @@ package io.github.redelpedron.bettergovlite.ui.common
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.redelpedron.bettergovlite.data.ApiException
 import io.github.redelpedron.bettergovlite.data.apiCall
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,10 +66,7 @@ class QueryViewModel<F, T>(
                 return@collectLatest
             }
             _results.value = UiState.Loading
-            _results.value = apiCall { load(q, f) }.fold(
-                onSuccess = { UiState.Success(it) },
-                onFailure = { UiState.Failure((it as ApiException).error) },
-            )
+            _results.value = apiCall { load(q, f) }.toUiState()
         }
     }
 }
