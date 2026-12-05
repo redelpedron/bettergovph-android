@@ -32,7 +32,11 @@ The government directory is bundled the same way:
 `src/data/directory/*.json` and `lgu/*.json`, copied unchanged from the same
 commit.
 
-Refresh these only by copying the newer files unchanged.
+`app/src/main/assets/bettergov/holidays.json` is the data exported from
+BetterGov.ph's `src/data/holidays.ts` at the same commit (years, holidays, pay
+rules, type labels), with no change to its content.
+
+Refresh these only by copying (or re-exporting) the newer files unchanged.
 
 Exchange rates originate from Bangko Sentral ng Pilipinas and weather from
 OpenWeather, as credited in the app.

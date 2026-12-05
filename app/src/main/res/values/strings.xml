@@ -11,6 +11,7 @@
     <string name="tab_search">Search</string>
 
     <string name="menu_more">More</string>
+    <string name="menu_holidays">Holidays</string>
     <string name="menu_forex">Exchange rates</string>
     <string name="menu_weather">Weather</string>
     <string name="menu_about">About</string>
@@ -28,6 +29,14 @@
     <string name="government_hint">Search offices, officials, LGUs, embassies</string>
     <string name="government_all">All branches</string>
     <string name="government_offline_note">Works offline: a copy of the bettergov.ph/government directory is built into the app. Updates arrive with app updates.</string>
+
+    <string name="holidays_next">Next holiday</string>
+    <string name="holidays_today">today</string>
+    <string name="holidays_tomorrow">tomorrow</string>
+    <string name="holidays_in_days">in %1$d days</string>
+    <string name="holidays_pay">Holiday pay</string>
+    <string name="holidays_sources">Proclamations</string>
+    <string name="holidays_verified">Verified by BetterGov.ph on %1$s. Built into the app, works offline.</string>
 
     <string name="projects_hint">Search flood control projects, places, contractors</string>
     <string name="projects_contractor">Contractor: %1$s</string>
