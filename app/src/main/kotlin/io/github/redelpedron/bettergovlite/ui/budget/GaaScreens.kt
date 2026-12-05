@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
 import androidx.compose.material3.minimumInteractiveComponentSize
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -87,7 +88,7 @@ fun GaaScreen(
                         }
                     }
                 }
-                SearchField(query, search::onQueryChange, stringResource(R.string.gaa_search_hint))
+                SearchField(query, search::onQueryChange, stringResource(R.string.gaa_try), label = stringResource(R.string.gaa_search_hint))
                 val total = (snapshot as? UiState.Success)?.data?.total
                 if (total != null) {
                     val prev = (national as? UiState.Success)?.data?.firstOrNull { it.year == year - 1 }?.amount
@@ -256,7 +257,7 @@ private fun ProgramRow(p: Budget.GaaProgram, year: Int, showDepartment: Boolean,
     ) {
         Column(Modifier.weight(1f)) {
             if (showDepartment && p.department != null) {
-                Text(p.department.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(p.department.uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(p.name, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }

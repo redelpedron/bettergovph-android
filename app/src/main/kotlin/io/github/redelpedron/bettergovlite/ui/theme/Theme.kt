@@ -41,11 +41,14 @@ private fun EdPalette.scheme(): ColorScheme {
 }
 
 // Small radii keep the UI sharp, like the site's square-ish cards.
+// Square corners and hairline rules, as the bettergov.ph design guide asks:
+// cards, panels, fields, chips and photos are 2dp. Pills stay round (see
+// Pill), and dialogs and sheets keep a soft corner as Android controls.
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(3.dp),
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(10.dp),
+    extraSmall = RoundedCornerShape(2.dp),
+    small = RoundedCornerShape(2.dp),
+    medium = RoundedCornerShape(2.dp),
+    large = RoundedCornerShape(2.dp),
     extraLarge = RoundedCornerShape(14.dp),
 )
 

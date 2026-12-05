@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.projects
 
 import androidx.compose.material3.minimumInteractiveComponentSize
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -130,7 +131,7 @@ private fun ProjectList(vm: ProjectsViewModel, openContractor: (String) -> Unit,
         state = listState,
         hero = {
             tabs()
-            SearchField(query, vm::onQueryChange, stringResource(R.string.projects_hint))
+            SearchField(query, vm::onQueryChange, stringResource(R.string.projects_try), label = stringResource(R.string.projects_hint))
             PillRow {
                 Flood.Field.entries.forEach { f ->
                     val value = filters.values[f]
@@ -242,7 +243,7 @@ private fun Bars(title: String, data: List<Flood.Count>, onClick: ((String) -> U
     if (data.isEmpty()) return
     val max = data.maxOf { it.count }.coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        Text(title.uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.onPrimaryContainer)
         data.forEach { c ->
             Row(
                 Modifier.minimumInteractiveComponentSize().fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick(c.value) } else Modifier),

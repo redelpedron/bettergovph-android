@@ -156,6 +156,27 @@ follow the same rule as top-level ones.
   whole page, `loadingRow()` / `errorRow()` for a part under the band.
 - See "Back" below for how sub-pages go back.
 
+## Following the bettergov.ph design guide
+
+The guide is at bettergov.ph/design. Where the app follows it:
+
+- **One flat band.** The hero band is one navy (`EdPalette.band`, #0A44BD in
+  light), never a gradient, on the app and on the download site.
+- **Mono labels.** Eyebrows, flags, field labels and the blue section strips
+  use `Eyebrow`: JetBrains Mono, 11sp, capitals, 0.14em tracking.
+- **Example queries.** Search fields show "Try: passport renewal, SSS, 911"
+  style examples; the instruction ("Search hotlines") stays as the field's
+  TalkBack label (`SearchField(label = …)`).
+- **Square corners.** Cards, panels, fields, chips and photos are 2dp. Pills
+  stay round, and dialogs and sheets keep Android's soft corner.
+- **One name.** The app is "BetterGov.PH Lite" (LITE as the badge); the site
+  is "BetterGov.PH" in text. The logo keeps its own lettering.
+
+Where it differs on purpose, by the maintainer's choice: the band is on every
+page (the site keeps it for front doors), section titles are blue strips
+(the site uses plain headings), body text is a little smaller for a phone,
+and there is a dark theme.
+
 ## Back
 
 A page opened from another page is a sub-page: a department, a record, a

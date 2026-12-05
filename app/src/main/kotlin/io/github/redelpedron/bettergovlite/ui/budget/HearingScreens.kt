@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
 import androidx.compose.material3.minimumInteractiveComponentSize
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,7 +71,7 @@ fun HearingsScreen(vm: HearingsVm, open: (Budget.Hearing) -> Unit, modifier: Mod
     LazyColumn(modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 12.dp)) {
         item(key = "hero") {
             HeroBand(stringResource(R.string.hearings_title), stringResource(R.string.hearings_subtitle)) {
-                SearchField(query, vm::onQueryChange, stringResource(R.string.hearings_hint))
+                SearchField(query, vm::onQueryChange, stringResource(R.string.hearings_try), label = stringResource(R.string.hearings_hint))
             }
         }
         items(s.items, key = { it.videoId }) { h ->
@@ -80,7 +81,7 @@ fun HearingsScreen(vm: HearingsVm, open: (Budget.Hearing) -> Unit, modifier: Mod
             ) {
                 Text(
                     listOfNotNull(h.agency, Budget.shortDate(h.date), h.length).joinToString(" · ").uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = Eyebrow,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(h.title, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -180,7 +181,7 @@ private fun TopicCard(t: Budget.Topic, open: (String) -> Unit) {
 private fun Labeled(label: Int, text: String?) {
     if (text.isNullOrBlank()) return
     Column {
-        Text(stringResource(label).uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(label).uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text, style = MaterialTheme.typography.bodySmall)
     }
 }

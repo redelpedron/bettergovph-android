@@ -20,7 +20,7 @@ class ContrastTest {
     }
 
     private fun pairs(p: EdPalette): Map<String, Pair<Color, Color>> {
-        val glass = HeroGlass.compositeOver(p.bandTop)
+        val glass = HeroGlass.compositeOver(p.band)
         return mapOf(
             "ink on paper" to (p.ink to p.paper),
             "ink2 on paper" to (p.ink2 to p.paper),
@@ -34,13 +34,11 @@ class ContrastTest {
             "navyInk on navyTint (flags)" to (p.navyInk to p.navyTint),
             "white on section strips" to (Color.White to p.strip),
             "white on alert strips" to (Color.White to p.stripAlert),
-            "white on band top" to (Color.White to p.bandTop),
-            "white on band bottom" to (Color.White to p.bandBottom),
+            "white on band" to (Color.White to p.band),
             "white on glass cards" to (Color.White to glass),
-            "subtitle on band top" to (p.heroSubtitle to p.bandTop),
-            "subtitle on band bottom" to (p.heroSubtitle to p.bandBottom),
+            "subtitle on band" to (p.heroSubtitle to p.band),
             "subtitle on glass cards" to (p.heroSubtitle to glass),
-            "selected pill on band" to (p.bandTop to Color.White),
+            "selected pill on band" to (p.band to Color.White),
             "red on paper" to (p.red to p.paper),
             "white on icon circles" to (Color.White to p.heroIconCircle),
             // Status text (budget rises and cuts, visa badges on their 12% tint).
@@ -54,8 +52,8 @@ class ContrastTest {
             "error on its tint" to (p.red to p.red.copy(alpha = 0.12f).compositeOver(p.paper)),
             "past holidays (ink4) on paper" to (p.ink4 to p.paper),
             // Home's calendar panel sits on the band's top blue.
-            "white on calendar panel" to (Color.White to p.bandTop),
-            "subtitle on calendar panel" to (p.heroSubtitle to p.bandTop),
+            "white on calendar panel" to (Color.White to p.band),
+            "subtitle on calendar panel" to (p.heroSubtitle to p.band),
         )
     }
 

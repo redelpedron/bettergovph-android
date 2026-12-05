@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.home
 
 import androidx.compose.foundation.layout.fillMaxHeight
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
@@ -259,7 +260,7 @@ private fun HomeList(
                             Text(
                                 listOfNotNull(News.category(n.categoryId).label.uppercase(), n.date?.format(News.dateFormat))
                                     .joinToString(" · "),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = Eyebrow,
                                 color = MaterialTheme.colorScheme.primary,
                             )
                             Text(n.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -329,7 +330,7 @@ private val quickSearches = listOf(R.string.home_q_national_id, R.string.home_q_
 private fun Hero(nav: HomeNav) {
     // Search lives here on Home, so the header leaves out its search icon.
     HeroBand(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)) {
-        HeroSearchButton(stringResource(R.string.home_search), nav::search)
+        HeroSearchButton(stringResource(R.string.search_try), nav::search, label = stringResource(R.string.home_search))
         PillRow {
             quickSearches.forEach { id ->
                 val q = stringResource(id)

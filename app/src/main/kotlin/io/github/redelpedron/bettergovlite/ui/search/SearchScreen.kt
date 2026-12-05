@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.search
 
 import androidx.compose.foundation.layout.heightIn
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -111,7 +112,7 @@ fun SearchScreen(
         HeroList(
             modifier = modifier,
             hero = {
-                SearchField(query, viewModel::onQueryChange, stringResource(R.string.search_hint), onSearch = ::keep)
+                SearchField(query, viewModel::onQueryChange, stringResource(R.string.search_try), label = stringResource(R.string.search_hint), onSearch = ::keep)
                 if (query.isBlank() && recent.isNotEmpty()) {
                     PillRow {
                         recent.forEach { r -> Pill(r) { viewModel.onQueryChange(r) } }
@@ -257,7 +258,7 @@ private fun ResultRow(result: SearchResult, onClick: () -> Unit) {
             result.category?.let {
                 Text(
                     it.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = Eyebrow,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

@@ -1,13 +1,13 @@
 # BetterGov.PH Lite
 
 A lightweight, non-commercial Android app for the public data on
-[BetterGov.ph](https://bettergov.ph): browse government services by category,
+[BetterGov.PH](https://bettergov.ph): browse government services by category,
 look up departments, offices and officials with their contact details, search
 flood control projects, and search the whole site. Exchange rates, weather and
 About are in the top-right menu.
 
-A community app, not an official BetterGov.ph app. The BetterGov.ph name and
-logos belong to BetterGov.ph; see [NOTICE.md](NOTICE.md).
+A community app, not an official BetterGov.PH app. The BetterGov.PH name and
+logos belong to BetterGov.PH; see [NOTICE.md](NOTICE.md).
 
 ## Screenshots
 
@@ -38,13 +38,13 @@ People's Budget and Home in the dark theme. The President's portrait is the offi
 | UI | Jetpack Compose BOM 2026.11.01, Material 3 |
 | Network | OkHttp 5, kotlinx.serialization |
 
-## BetterGov.ph endpoints used
+## BetterGov.PH endpoints used
 
 | Screen | Request |
 | --- | --- |
 | Hotlines | none: bundled in the app (offline) |
 | Services | `POST /api/search/indexes/bettergov/search`, `type = "service"`, facets on `category.name` |
-| Government | none: BetterGov.ph's directory files are bundled in the app (offline) |
+| Government | none: BetterGov.PH's directory files are bundled in the app (offline) |
 | Projects | `POST /api/search/indexes/bettergov_flood_control/search` |
 | Search | `POST /api/search/indexes/bettergov/search` |
 | Exchange rates | `GET /api/forex` |
@@ -52,7 +52,7 @@ People's Budget and Home in the dark theme. The President's portrait is the offi
 
 All paths are on `https://bettergov.ph`.
 
-BetterGov.ph rate-limits these to 120 requests per minute per IP, so search is
+BetterGov.PH rate-limits these to 120 requests per minute per IP, so search is
 debounced and nothing polls in the background.
 
 ## Download
@@ -91,10 +91,10 @@ This app was built with help from AI: Claude, an AI model by Anthropic, wrote
 much of the code, documentation and design under the maintainer's direction.
 The maintainer decides what is built and reviews each change, and every change
 is built and tested by GitHub Actions before it ships. The government data in
-the app is not written by AI: it comes from BetterGov.ph and the sources it
+the app is not written by AI: it comes from BetterGov.PH and the sources it
 names, shown as published.
 
 ## License
 
 Code: MIT (see `LICENSE`). Third-party code, fonts and the rules for the
-BetterGov.ph data the app shows: see [NOTICE.md](NOTICE.md).
+BetterGov.PH data the app shows: see [NOTICE.md](NOTICE.md).

@@ -109,7 +109,7 @@ private fun HotlinesContent(all: List<Hotlines.Entry>, modifier: Modifier) {
                     }
                 }
             }
-            SearchField(query, { query = it }, stringResource(R.string.hotlines_hint))
+            SearchField(query, { query = it }, stringResource(R.string.hotlines_try), label = stringResource(R.string.hotlines_hint))
             PillRow {
                 Pill(stringResource(R.string.hotlines_all), group == null) { group = null }
                 Hotlines.Group.entries.forEach { g -> Pill(g.label, g == group) { group = g } }

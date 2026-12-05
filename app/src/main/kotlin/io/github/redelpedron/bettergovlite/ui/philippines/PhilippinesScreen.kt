@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.philippines
 
 import androidx.compose.foundation.layout.Arrangement
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -175,7 +176,7 @@ private fun LazyListScope.culture(data: Philippines.Data, open: (String) -> Unit
 @Composable
 private fun Hero(eyebrow: String?, title: String, description: String) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        eyebrow?.let { Text(it.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
+        eyebrow?.let { Text(it.uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.primary) }
         Text(title, style = MaterialTheme.typography.headlineSmall)
         Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

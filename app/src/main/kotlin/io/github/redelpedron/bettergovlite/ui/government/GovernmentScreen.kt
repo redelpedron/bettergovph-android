@@ -85,7 +85,7 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
                 if (section == null) stringResource(R.string.government_hero_subtitle) else null,
                 modifier,
                 hero = {
-                    SearchField(query, { query = it }, stringResource(R.string.government_hint))
+                    SearchField(query, { query = it }, stringResource(R.string.government_try), label = stringResource(R.string.government_hint))
                     // Branches as quick picks on the band; the full list is below.
                     if (section == null) PillRow { sections.forEach { s -> Pill(s.label) { sectionId = s.id } } }
                 },

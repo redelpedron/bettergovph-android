@@ -1,6 +1,8 @@
 package io.github.redelpedron.bettergovlite.ui.home
 
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.unit.em
+import io.github.redelpedron.bettergovlite.ui.theme.JetBrainsMono
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +42,6 @@ import io.github.redelpedron.bettergovlite.ui.theme.EdNavyTint
 import io.github.redelpedron.bettergovlite.ui.theme.EdPaper2
 import io.github.redelpedron.bettergovlite.ui.theme.EdRed
 import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
-import io.github.redelpedron.bettergovlite.ui.theme.Inter
 import io.github.redelpedron.bettergovlite.ui.theme.LocalEd
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -48,12 +49,12 @@ import java.util.Locale
 import io.github.redelpedron.bettergovlite.ui.common.LinkKind
 import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
 
-/** Small capitals for eyebrows and facts: the app's one eyebrow style (Inter, like labelSmall). */
+/** Small capitals for eyebrows and facts: JetBrains Mono, tracked, as the design guide sets labels (see Eyebrow). */
 private fun eyebrow(color: Color, size: Int = 11) = TextStyle(
-    fontFamily = Inter,
+    fontFamily = JetBrainsMono,
     fontWeight = FontWeight.Medium,
     fontSize = size.sp,
-    letterSpacing = 0.8.sp,
+    letterSpacing = 0.14.em,
     color = color,
 )
 
@@ -149,7 +150,7 @@ internal fun UpcomingHolidays(
         shape = MaterialTheme.shapes.medium,
         // The band's blue, not colorScheme.primary: in Dark, primary is a light
         // link blue that white text can't be read on.
-        color = LocalEd.current.bandTop,
+        color = LocalEd.current.band,
         contentColor = Color.White,
     ) {
         Column(Modifier.padding(16.dp)) {

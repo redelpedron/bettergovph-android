@@ -43,8 +43,8 @@ class EdPalette(
     val down: Color,
     /** Text for a caution (special visa conditions): amber that passes AA on paper in both themes. */
     val warn: Color,
-    val bandTop: Color,
-    val bandBottom: Color,
+    /** The hero band: one flat navy, never a gradient (bettergov.ph design guide, ed-navy-2). */
+    val band: Color,
     val heroSubtitle: Color,
     val heroIconCircle: Color,
     val noticeBg: Color,
@@ -75,8 +75,7 @@ val LightEd = EdPalette(
     up = Color(0xFF146C2E),
     down = Color(0xFFB3121F),
     warn = Color(0xFF8A5300),
-    bandTop = Color(0xFF0B4FD9),
-    bandBottom = Color(0xFF0A44BD),
+    band = Color(0xFF0A44BD),
     // Home hero, after bettergov.ph's: icon circles in primary-500. The subtitle is a
     // paler blue than the site's blue-200, so it passes AA on the glass cards too.
     heroSubtitle = Color(0xFFE3EEFF),
@@ -112,8 +111,7 @@ val DarkEd = EdPalette(
     up = Color(0xFF5FD08A),
     down = Color(0xFFFF8A94),
     warn = Color(0xFFF2B84B),
-    bandTop = Color(0xFF0B3FAE),
-    bandBottom = Color(0xFF082E80),
+    band = Color(0xFF0A3696),
     heroSubtitle = Color(0xFFBEDBFF),
     heroIconCircle = Color(0xFF2A6FE0),
     noticeBg = Color(0xFF2E2508),

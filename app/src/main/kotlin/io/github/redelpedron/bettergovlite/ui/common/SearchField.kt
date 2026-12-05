@@ -1,6 +1,9 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.background
@@ -40,13 +43,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
 
-/** A compact filled search field (at least 44dp, 48dp on the band): no outline, one line. */
+/**
+ * A compact filled search field (at least 44dp, 48dp on the band): no outline, one line.
+ * [placeholder] shows example queries ("Try: passport renewal, SSS"), as the
+ * bettergov.ph design guide asks; [label] says what the field searches and is
+ * what TalkBack reads.
+ */
 @Composable
 fun SearchField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    label: String? = null,
     onSearch: ((String) -> Unit)? = null,
 ) {
     val focus = LocalFocusManager.current
@@ -68,7 +77,8 @@ fun SearchField(
     val text = state.text
     BasicTextField(
         state = state,
-        modifier = modifier.fillMaxWidth().then(if (onHero) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 8.dp)),
+        modifier = modifier.fillMaxWidth().then(if (onHero) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
         lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
@@ -144,7 +154,7 @@ fun TypeFlag(label: String) {
         Text(
             label.uppercase(),
             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-            style = MaterialTheme.typography.labelSmall,
+            style = Eyebrow,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }

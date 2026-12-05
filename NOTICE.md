@@ -17,34 +17,34 @@ includes or depends on the following, each under its own terms.
 ## Data shown in the app
 
 Search results, exchange rates and weather are fetched at run time from
-BetterGov.ph. BetterGov.ph content is licensed
+BetterGov.PH. BetterGov.PH content is licensed
 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). The app
 therefore:
 
-- credits BetterGov.ph on every screen that shows its data,
+- credits BetterGov.PH on every screen that shows its data,
 - shows the content unchanged (search descriptions may be shortened with an
   ellipsis by the search service itself),
 - must stay **non-commercial**: no ads, no paid version, no in-app purchases.
 
 The hotlines list is bundled in the app so it works offline:
-`app/src/main/assets/bettergov/philippines_hotlines.json` is BetterGov.ph's
+`app/src/main/assets/bettergov/philippines_hotlines.json` is BetterGov.PH's
 `src/data/philippines_hotlines.json`, copied unchanged from
 bettergovph/bettergov at commit 6e32b76 (2026-12-01), CC BY-NC-ND 4.0.
 The government directory is bundled the same way:
-`app/src/main/assets/bettergov/directory/` holds BetterGov.ph's
+`app/src/main/assets/bettergov/directory/` holds BetterGov.PH's
 `src/data/directory/*.json` and `lgu/*.json`, copied unchanged from the same
 commit.
 
 `app/src/main/assets/bettergov/holidays.json` is the data exported from
-BetterGov.ph's `src/data/holidays.ts` at the same commit (years, holidays, pay
+BetterGov.PH's `src/data/holidays.ts` at the same commit (years, holidays, pay
 rules, type labels), with no change to its content.
 
-`app/src/main/assets/bettergov/guides/` holds BetterGov.ph's guide manifest and
+`app/src/main/assets/bettergov/guides/` holds BetterGov.PH's guide manifest and
 articles (`src/data/guides`), copied unchanged from the same commit and
 rendered as written.
 
 `app/src/main/assets/bettergov/home/trending.json` is the "Most requested this
-week" list from BetterGov.ph's home page (`src/components/v2/home/data.ts` and
+week" list from BetterGov.PH's home page (`src/components/v2/home/data.ts` and
 `public/locales/en/home.json`, commit 6e32b76, 1 December 2026), its text
 copied unchanged. `app/src/main/res/drawable-nodpi/bettergov_passport_guide.webp`
 is the site's `public/assets/guides/passport-guide.webp`, unchanged. The list is
@@ -52,7 +52,7 @@ the site's editorial pick, not live search counts, and the app says so.
 
 `app/src/main/res/drawable-nodpi/official_*.jpg` are the official portraits of
 the President and the Vice President and their head-and-shoulders thumbnails
-from BetterGov.ph's `public/images/officials/`, unchanged. Both are public
+from BetterGov.PH's `public/images/officials/`, unchanged. Both are public
 domain official portraits, via Wikimedia Commons (credits and source links in
 `ui/common/Portrait.kt` and shown in the app).
 
@@ -60,19 +60,19 @@ Photos of other officials are fetched at run time from Wikimedia Commons, as
 found through Wikidata. They are not bundled; each is shown with its author,
 license and a link to its Commons file page, as its license requires.
 
-`app/src/main/assets/bettergov/visa/` holds BetterGov.ph's
+`app/src/main/assets/bettergov/visa/` holds BetterGov.PH's
 `src/data/visa/philippines_visa_policy.json` and `philippines_visa_types.json`,
 copied unchanged from the same commit. The list of visa-required nationals and
-the India/China durations follow BetterGov.ph's travel page code (MIT).
+the India/China durations follow BetterGov.PH's travel page code (MIT).
 
 `app/src/main/assets/bettergov/philippines/about-philippines.json` is
-BetterGov.ph's English text for its Philippines pages
+BetterGov.PH's English text for its Philippines pages
 (`public/locales/en/about-philippines.json`), copied unchanged.
 `philippines.json` next to it holds the regions table, culture lists and
 source links from the same pages' code, exported with no change to their
 content.
 
-`app/src/main/assets/bettergov/flood_control/` holds BetterGov.ph's flood
+`app/src/main/assets/bettergov/flood_control/` holds BetterGov.PH's flood
 control lookup files (`src/data/flood_control/lookups`: filter values with
 counts and the overall totals), copied unchanged from the same commit.
 
@@ -85,9 +85,9 @@ their publishers and are credited as such in the app.
 Exchange rates originate from Bangko Sentral ng Pilipinas and weather from
 OpenWeather, as credited in the app.
 
-## BetterGov.ph name and logos
+## BetterGov.PH name and logos
 
-The app is named "BetterGov.PH Lite" and uses the BetterGov.ph emblem (launcher
+The app is named "BetterGov.PH Lite" and uses the BetterGov.PH emblem (launcher
 icon, About screen) and wordmark (top bar), taken unchanged from
 `public/logos/` in [bettergovph/bettergov](https://github.com/bettergovph/bettergov):
 
@@ -97,11 +97,11 @@ icon, About screen) and wordmark (top bar), taken unchanged from
 | Wordmark (primary, from `public/logos/png/bettergov-primary.png`) | `res/drawable-nodpi/bettergov_wordmark.png` |
 | Wordmark (white, from `public/logos/png/bettergov-inverse.png`), dark theme | `res/drawable-nodpi/bettergov_wordmark_inverse.png` |
 
-BetterGov.ph states that neither its MIT nor its CC BY-NC-ND license covers
-its name and logos. They remain BetterGov.ph's, and are used here to identify
+BetterGov.PH states that neither its MIT nor its CC BY-NC-ND license covers
+its name and logos. They remain BetterGov.PH's, and are used here to identify
 the source of the data, by decision of this app's maintainer. Written
-permission from BetterGov.ph is recommended. The app says on its About screen
-that it is a community app, not an official BetterGov.ph app.
+permission from BetterGov.PH is recommended. The app says on its About screen
+that it is a community app, not an official BetterGov.PH app.
 
 The download site in `site/` (GitHub Pages) uses the same emblem
 (`site/assets/bettergov-emblem.svg`, the SVG itself) and wordmark, and the
@@ -125,4 +125,4 @@ change the amounts.
   at commit 644c360, unchanged (`tools/budgetstages2json.mjs`). The app also
   reads that file from GitHub at run time so the tracker follows the site.
 - Campaign art: `app/src/main/res/drawable-nodpi/budget_campaign_fist.webp` is
-  the site's `public/campaign/fist.webp`, unchanged, credited to BetterGov.ph.
+  the site's `public/campaign/fist.webp`, unchanged, credited to BetterGov.PH.

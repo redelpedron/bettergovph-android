@@ -146,7 +146,7 @@ private fun ServiceList(
         category,
         modifier = modifier,
         hero = {
-            SearchField(query, viewModel::onQueryChange, stringResource(R.string.services_filter_hint))
+            SearchField(query, viewModel::onQueryChange, stringResource(R.string.services_try), label = stringResource(R.string.services_filter_hint))
         },
     ) {
         queryResults(state, query, viewModel::retry, idlePrompt = null) { context.openUrl(it.url) }

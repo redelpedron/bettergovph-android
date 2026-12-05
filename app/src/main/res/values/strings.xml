@@ -54,6 +54,13 @@
     <string name="projects_open_site">Maps, contractors and full table on BetterGov.PH</string>
     <string name="projects_source">Source: DPWH flood control project data, via BetterGov.PH</string>
 
+    <string name="search_try">Try: passport renewal, SSS, 911</string>
+    <string name="hotlines_try">Try: police, fire, Red Cross</string>
+    <string name="government_try">Try: DepEd, senator, Cebu City, embassy</string>
+    <string name="projects_try">Try: Bulacan, seawall, a contractor</string>
+    <string name="services_try">Try: passport, TIN, PhilHealth</string>
+    <string name="gaa_try">Try: school feeding, 4Ps, flood control</string>
+    <string name="hearings_try">Try: DPWH, DepEd, briefing</string>
     <string name="search_hint">Search hotlines, offices, guides and services</string>
     <string name="search_clear">Clear search</string>
     <string name="search_empty_prompt">Find hotlines, offices, guides, holidays and services.</string>

@@ -1,10 +1,15 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
 import androidx.annotation.DrawableRes
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -40,7 +45,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -89,7 +93,7 @@ fun HeroBand(
 ) {
     CompositionLocalProvider(LocalOnHero provides true) {
         Column(
-            modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(LocalEd.current.bandTop, LocalEd.current.bandBottom))).padding(contentPadding),
+            modifier.fillMaxWidth().background(LocalEd.current.band).padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (title != null) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Color.White)
@@ -160,14 +164,15 @@ fun HeroPending(
     }
 }
 
-/** A white search box on the band that opens search elsewhere when tapped. */
+/** A white search box on the band that opens search elsewhere when tapped: [text] shows examples, [label] is read by TalkBack. */
 @Composable
-fun HeroSearchButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun HeroSearchButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, label: String = text) {
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.small,
         color = HeroFieldColor,
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).heroFieldEdge(MaterialTheme.shapes.small),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).heroFieldEdge(MaterialTheme.shapes.small)
+            .clearAndSetSemantics { contentDescription = label; role = androidx.compose.ui.semantics.Role.Button },
     ) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -198,7 +203,7 @@ fun Pill(text: String, selected: Boolean = false, @DrawableRes icon: Int? = null
     }
     val content = when {
         // The band's own blue: dark enough on white in both themes.
-        onHero && selected -> LocalEd.current.bandTop
+        onHero && selected -> LocalEd.current.band
         onHero -> Color.White
         selected -> MaterialTheme.colorScheme.onPrimary
         else -> MaterialTheme.colorScheme.onSurface
@@ -209,7 +214,7 @@ fun Pill(text: String, selected: Boolean = false, @DrawableRes icon: Int? = null
         else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     }
     // A selectable Surface tells TalkBack which filter is on; it also keeps the 48dp touch target.
-    Surface(selected = selected, onClick = onClick, shape = MaterialTheme.shapes.large, color = container, contentColor = content, border = border) {
+    Surface(selected = selected, onClick = onClick, shape = RoundedCornerShape(percent = 50), color = container, contentColor = content, border = border) {
         Row(
             Modifier.padding(start = if (icon != null) 10.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -263,7 +268,7 @@ fun SectionHeader(
         Text(
             text.uppercase(),
             Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium,
+            style = Eyebrow,
             color = Color.White,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

@@ -33,7 +33,7 @@ import androidx.compose.foundation.layout.size
 @Composable
 fun MoreScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val toolbar = LocalEd.current.bandTop
+    val toolbar = LocalEd.current.band
     val open = stringResource(R.string.more_open)
     // The header already names the page, so the band has no title (docs/DESIGN.md).
     HeroList(

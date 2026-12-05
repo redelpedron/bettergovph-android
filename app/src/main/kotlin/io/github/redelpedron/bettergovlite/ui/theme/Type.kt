@@ -4,7 +4,9 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.redelpedron.bettergovlite.R
 
@@ -58,4 +60,17 @@ val AppTypography = Typography(
     labelMedium = base.labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
     // 11sp at the smallest: notes and eyebrows stay readable without zoom.
     labelSmall = base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.5.sp),
+)
+
+/**
+ * Labels, eyebrows, flags and section strips: JetBrains Mono at 11sp in
+ * capitals with 0.14em tracking, as the bettergov.ph design guide sets them.
+ * Callers upper-case the text themselves.
+ */
+val Eyebrow = TextStyle(
+    fontFamily = JetBrainsMono,
+    fontWeight = FontWeight.Medium,
+    fontSize = 11.sp,
+    lineHeight = 15.sp,
+    letterSpacing = 0.14.em,
 )

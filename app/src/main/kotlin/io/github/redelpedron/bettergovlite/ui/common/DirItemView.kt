@@ -1,6 +1,7 @@
 package io.github.redelpedron.bettergovlite.ui.common
 
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.theme.Eyebrow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.clickable
@@ -99,7 +100,7 @@ private fun FieldView(f: DirField) {
         DirField.Kind.Bullets -> {
             val lines = f.value.split('\n')
             Column {
-                Text(f.label.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(f.label.uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 // Long lists (like 157 countries) read better as one paragraph.
                 if (lines.size > 12) {
                     Text(lines.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
@@ -114,7 +115,7 @@ private fun FieldView(f: DirField) {
 @Composable
 private fun LabeledText(f: DirField) {
     Column {
-        Text(f.label.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(f.label.uppercase(), style = Eyebrow, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(f.value, style = MaterialTheme.typography.bodyMedium)
     }
 }
