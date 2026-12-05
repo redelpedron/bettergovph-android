@@ -138,6 +138,77 @@ object News {
         }
     }
 
+    /** One block of an article, to be laid out with its own spacing and style. */
+    data class Block(val kind: Kind, val html: String, val number: Int = 0) {
+        enum class Kind { Paragraph, Heading, Quote, Bullet, Numbered, Rule }
+    }
+
+    private val blockTag = Regex(
+        "<(/?)(p|h[1-6]|li|blockquote|div|ul|ol|br|hr|figure|figcaption|table|tr|section|article)\\b[^>]*?/?>",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * Splits cleaned article HTML into blocks: paragraphs, headings, quotes, list
+     * items and rules. Compose's HTML reader keeps only line breaks between
+     * paragraphs, so the article screen lays blocks out itself, each with the
+     * inline formatting (bold, italics, links) of its own HTML.
+     */
+    fun blocks(html: String): List<Block> {
+        val out = mutableListOf<Block>()
+        val buf = StringBuilder()
+        var kind = Block.Kind.Paragraph
+        var quoteDepth = 0
+        // Ordered list counters, innermost last; null marks a bullet list.
+        val lists = ArrayDeque<IntArray?>()
+        var number = 0
+        fun flush() {
+            val text = buf.toString().trim()
+            buf.clear()
+            val plain = plainText(text).replace('\u00A0', ' ').trim()
+            if (plain.isNotEmpty()) {
+                val k = if (quoteDepth > 0 && kind == Block.Kind.Paragraph) Block.Kind.Quote else kind
+                // Trailing breaks would leave empty lines inside the block.
+                out += Block(k, text.replace(Regex("(\\s*<br\\s*/?>\\s*)+$", RegexOption.IGNORE_CASE), ""), number)
+            }
+            kind = Block.Kind.Paragraph
+            number = 0
+        }
+        var pos = 0
+        for (m in blockTag.findAll(html)) {
+            buf.append(html, pos, m.range.first)
+            pos = m.range.last + 1
+            val closing = m.groupValues[1] == "/"
+            when (val tag = m.groupValues[2].lowercase()) {
+                "br" -> {
+                    // Two breaks in a row end a paragraph; one stays a line break.
+                    val t = buf.trimEnd()
+                    if (t.endsWith("<br>")) { buf.setLength(t.length - 4); flush() } else buf.append("<br>")
+                }
+                "hr" -> { flush(); out += Block(Block.Kind.Rule, "") }
+                "blockquote" -> { flush(); quoteDepth = (quoteDepth + if (closing) -1 else 1).coerceAtLeast(0) }
+                "ul", "ol" -> {
+                    flush()
+                    if (closing) lists.removeLastOrNull() else lists.addLast(if (tag == "ol") intArrayOf(0) else null)
+                }
+                "li" -> {
+                    flush()
+                    if (!closing) {
+                        val counter = lists.lastOrNull()
+                        if (counter != null) { counter[0]++; kind = Block.Kind.Numbered; number = counter[0] } else kind = Block.Kind.Bullet
+                    }
+                }
+                else -> {
+                    flush()
+                    if (!closing && tag.length == 2 && tag[0] == 'h') kind = Block.Kind.Heading
+                }
+            }
+        }
+        buf.append(html, pos, html.length)
+        flush()
+        return out
+    }
+
     /** Plain text of [html], for previews and reading time. */
     fun plainText(html: String): String =
         html.replace(Regex("<[^>]+>"), " ").replace("&nbsp;", " ").replace("&amp;", "&")

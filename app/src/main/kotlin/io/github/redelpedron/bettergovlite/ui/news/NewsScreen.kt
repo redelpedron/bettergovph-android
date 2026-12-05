@@ -2,6 +2,15 @@ package io.github.redelpedron.bettergovlite.ui.news
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -146,22 +155,27 @@ private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
             val article = s.data.item
             val minutes = s.data.minutes
             val linkColor = MaterialTheme.colorScheme.primary
-            val body = remember(s.data, linkColor) {
-                AnnotatedString.fromHtml(
-                    s.data.html,
-                    linkStyles = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)),
-                    // Links in the article go through the same checks as every other link.
-                    linkInteractionListener = { link -> (link as? LinkAnnotation.Url)?.let { context.openUrl(it.url) } },
-                )
+            // Each block keeps its own inline HTML (bold, italics, links); the
+            // screen gives blocks their spacing, which Compose's HTML reader drops.
+            val blocks = remember(s.data, linkColor) {
+                News.blocks(s.data.html).map { block ->
+                    block to AnnotatedString.fromHtml(
+                        block.html,
+                        linkStyles = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)),
+                        // Links in the article go through the same checks as every other link.
+                        linkInteractionListener = { link -> (link as? LinkAnnotation.Url)?.let { context.openUrl(it.url) } },
+                    )
+                }
             }
             HeroList(
                 article.title,
                 meta(article) + if (minutes > 0) "  ·  " + stringResource(R.string.news_minutes, minutes) else "",
                 modifier,
             ) {
+                item { Spacer(Modifier.height(10.dp)) }
+                itemsIndexed(blocks) { i, (block, text) -> ArticleBlock(block, text, lede = i == 0) }
                 item {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(body, style = MaterialTheme.typography.bodyLarge)
                         listOfNotNull(article.videoUrl, article.redirectUrl).distinct().forEach { url ->
                             TextButton(onClick = { context.openUrl(url) }) {
                                 Text(url.removePrefix("https://").removePrefix("http://"), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -172,6 +186,44 @@ private fun NewsArticle(id: Int, vm: NewsViewModel, modifier: Modifier) {
                 }
             }
         }
+    }
+}
+
+/** One block of an article: paragraph, heading, quote, list item or rule. */
+@Composable
+private fun ArticleBlock(block: News.Block, text: AnnotatedString, lede: Boolean) {
+    val reading = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp)
+    when (block.kind) {
+        News.Block.Kind.Paragraph -> Text(
+            text,
+            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            // The first paragraph is the lede, set a little stronger, as news sites do.
+            style = if (lede) reading.copy(fontSize = 18.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium) else reading,
+        )
+        News.Block.Kind.Heading -> Text(
+            text,
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        )
+        News.Block.Kind.Quote -> Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).height(IntrinsicSize.Min)) {
+            Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+            Text(
+                text,
+                Modifier.padding(start = 12.dp),
+                style = reading.copy(fontStyle = FontStyle.Italic),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        News.Block.Kind.Bullet, News.Block.Kind.Numbered -> Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 3.dp, bottom = 3.dp)) {
+            Text(
+                if (block.kind == News.Block.Kind.Bullet) "•" else "${block.number}.",
+                Modifier.width(24.dp),
+                style = reading,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(text, style = reading)
+        }
+        News.Block.Kind.Rule -> HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

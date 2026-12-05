@@ -12,6 +12,7 @@ the section as the GitHub release notes, and the app shows it once as
 - **About**: "Check for updates" is now a pill on the blue band beside the app's name, and shows the check's progress.
 - Section strips right under the blue band now touch it on every page, with no white gap.
 - The app is now called **BetterGov.PH Lite**, with the dot, after the site its data comes from.
+- **News articles read better**: proper paragraphs with space between them, a stronger first paragraph, headings, quotes with a blue rule, and bulleted and numbered lists.
 
 ## 1.2.0
 
