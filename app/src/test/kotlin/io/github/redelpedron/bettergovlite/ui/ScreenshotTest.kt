@@ -10,7 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -70,8 +70,12 @@ class ScreenshotTest {
 
     /** Waits up to [ms] for [text] (live data); captures either way. */
     private fun settle(text: String? = null, ms: Long = 20_000) {
-        if (text != null) runCatching {
-            rule.waitUntil(ms) { rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        if (text != null) {
+            try {
+                rule.waitUntil(ms) { rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            } catch (_: Throwable) {
+                // Not there in time: capture what the screen shows.
+            }
         }
         // Let images and the last results draw.
         Thread.sleep(1_500)
@@ -104,11 +108,13 @@ class ScreenshotTest {
         // The Office of the President, with the official portrait, as in the gallery.
         tab(R.string.tab_government)
         settle("Executive")
-        runCatching {
+        try {
             rule.onAllNodes(hasText("Executive")).onFirst().performClick()
             settle("Office of the President")
             rule.onAllNodes(hasText("Office of the President", ignoreCase = true)).onFirst().performClick()
             settle("President")
+        } catch (_: Throwable) {
+            // The directory changed: capture the Government tab instead.
         }
         capture("government")
 
