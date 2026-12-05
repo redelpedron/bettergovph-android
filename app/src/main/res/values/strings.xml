@@ -311,4 +311,10 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_done">Done</string>
+    <string name="update_pill_check">Check for updates</string>
+    <string name="update_pill_checking">Checking…</string>
+    <string name="update_pill_downloading">Downloading…</string>
+    <string name="update_pill_latest">Up to date</string>
+    <string name="update_pill_retry">Retry update check</string>
+    <string name="portrait_source">Source</string>
 </resources>

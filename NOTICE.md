@@ -50,6 +50,12 @@ copied unchanged. `app/src/main/res/drawable-nodpi/bettergov_passport_guide.webp
 is the site's `public/assets/guides/passport-guide.webp`, unchanged. The list is
 the site's editorial pick, not live search counts, and the app says so.
 
+`app/src/main/res/drawable-nodpi/official_*.jpg` are the official portraits of
+the President and the Vice President and their head-and-shoulders thumbnails
+from BetterGov.ph's `public/images/officials/`, unchanged. Both are public
+domain official portraits, via Wikimedia Commons (credits and source links in
+`ui/common/Portrait.kt` and shown in the app).
+
 `app/src/main/assets/bettergov/visa/` holds BetterGov.ph's
 `src/data/visa/philippines_visa_policy.json` and `philippines_visa_types.json`,
 copied unchanged from the same commit. The list of visa-required nationals and

@@ -3,7 +3,10 @@ package io.github.redelpedron.bettergovlite.ui.about
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.graphics.Color
+import io.github.redelpedron.bettergovlite.ui.common.Pill
+import io.github.redelpedron.bettergovlite.ui.theme.HeroSubtitle
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -90,10 +93,23 @@ private val credits = listOf(
 fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     HeroList(
-        stringResource(R.string.app_name),
-        stringResource(R.string.unofficial_tagline) + " · v" + BuildConfig.VERSION_NAME,
-        modifier,
+        modifier = modifier,
         hero = {
+            // Title with the update check beside it, so it is part of the band, not a loose row.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.app_name),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                )
+                UpdatePill(updates)
+            }
+            Text(
+                stringResource(R.string.unofficial_tagline) + " · v" + BuildConfig.VERSION_NAME,
+                style = MaterialTheme.typography.bodyMedium,
+                color = HeroSubtitle,
+            )
             GlassCard(Modifier.fillMaxWidth()) {
                 Image(
                     painter = painterResource(R.drawable.bettergov_emblem),
@@ -103,7 +119,6 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
             }
         },
     ) {
-        item { Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { UpdateRow(updates) } }
         item(key = "__section__") { SectionHeader(stringResource(R.string.about_credits)) }
         items(credits) { credit ->
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -117,23 +132,20 @@ fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
     }
 }
 
+/** The update check as one pill on the band; its label shows where the check is. */
 @Composable
-private fun UpdateRow(vm: UpdateViewModel) {
+private fun UpdatePill(vm: UpdateViewModel) {
     val check by vm.check.collectAsStateWithLifecycle()
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        when (val c = check) {
-            UpdateViewModel.Check.Checking -> Text(stringResource(R.string.update_checking), style = MaterialTheme.typography.bodySmall)
-            UpdateViewModel.Check.UpToDate -> Text(stringResource(R.string.update_up_to_date), style = MaterialTheme.typography.bodySmall)
-            is UpdateViewModel.Check.Failed -> if (c.release == null) {
-                Text(stringResource(R.string.update_check_failed), style = MaterialTheme.typography.bodySmall)
-            }
-            else -> Unit
+    when (val c = check) {
+        UpdateViewModel.Check.Checking -> Pill(stringResource(R.string.update_pill_checking)) {}
+        is UpdateViewModel.Check.Downloading -> Pill(stringResource(R.string.update_pill_downloading)) {}
+        is UpdateViewModel.Check.Available -> Pill(stringResource(R.string.update_get, c.release.version), selected = true, onClick = vm::install)
+        UpdateViewModel.Check.UpToDate -> Pill(stringResource(R.string.update_pill_latest) + "  ✓") { vm.checkForUpdate() }
+        is UpdateViewModel.Check.Failed -> {
+            val release = c.release
+            if (release != null) Pill(stringResource(R.string.update_get, release.version), selected = true, onClick = vm::install)
+            else Pill(stringResource(R.string.update_pill_retry)) { vm.checkForUpdate() }
         }
-        val available = check as? UpdateViewModel.Check.Available
-        if (available != null) {
-            TextButton(onClick = vm::install) { Text(stringResource(R.string.update_get, available.release.version)) }
-        } else if (check !is UpdateViewModel.Check.Checking && check !is UpdateViewModel.Check.Downloading) {
-            TextButton(onClick = { vm.checkForUpdate() }) { Text(stringResource(R.string.update_check)) }
-        }
+        else -> Pill(stringResource(R.string.update_pill_check)) { vm.checkForUpdate() }
     }
 }

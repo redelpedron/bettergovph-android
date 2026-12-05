@@ -63,6 +63,14 @@ which follow the theme; never a fixed white or ink. The campaign page keeps
 its own poster colors in both. The choice (Same as phone, Light, Dark; Light
 by default) is kept in SharedPreferences by `ThemePrefs`.
 
+### Portraits
+
+People in the directory get a 4:5 frame beside their name (`PersonAvatar`):
+a portrait only where bettergov.ph publishes one and both role and surname
+match, shown whole (`ContentScale.Fit`, the site's own head-and-shoulders
+thumbnail), the full photo and its credit on tap; otherwise initials. The app
+never crops a photo itself, so full-body shots are not cut badly.
+
 ### Home's copied lists
 
 "Most requested this week" is an editorial list kept in bettergov.ph's code,

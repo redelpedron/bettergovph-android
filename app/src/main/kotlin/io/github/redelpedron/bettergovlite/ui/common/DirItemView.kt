@@ -3,6 +3,7 @@ package io.github.redelpedron.bettergovlite.ui.common
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,12 +37,18 @@ fun DirItemBody(item: DirItem, depth: Int = 0) {
             )
             if (open) {
                 g.items.forEach { child ->
-                    Column(
+                    // People (items with a role) get their portrait or initials beside them.
+                    val role = child.fields.firstOrNull { it.kind == DirField.Kind.Role }?.value
+                    val name = child.title
+                    Row(
                         Modifier.padding(start = if (depth == 0) 0.dp else 8.dp, bottom = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        child.title?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
-                        if (depth < 3) DirItemBody(child, depth + 1)
+                        if (role != null && name != null) PersonAvatar(name, role)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            name?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+                            if (depth < 3) DirItemBody(child, depth + 1)
+                        }
                     }
                 }
             }

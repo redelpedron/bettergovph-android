@@ -10,6 +10,9 @@ the section as the GitHub release notes, and the app shows it once as
 
 - **Dark theme**: choose Same as phone, Light or Dark from the menu (Theme). Dark keeps the blue band and blue section headers on a deep navy page, with the site's white logo in the header. Light stays the default.
 
+- **Faces in the directory**: the President and Vice President show their official portraits (from bettergov.ph, public domain), never cropped: tap for the full photo and its credit. Everyone else gets their initials.
+- **About**: "Check for updates" is now a pill on the blue band beside the app's name, and shows the check's progress.
+
 ## 1.2.0
 
 - **People's Budget**: a new screen (menu, Home and Transparency) for budget.bettergov.ph, with where the 2027 budget is now, and **We are not ignorant**: every inserted and adjusted project in the 2027 House budget bill in one list you can search and filter by kind and program. The list is kept for offline reading.
