@@ -77,6 +77,8 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all { test ->
+            // ScreenshotTest runs only with -Pscreenshots=<dir> (see screenshots.yml).
+            test.systemProperty("screenshots", project.findProperty("screenshots")?.toString().orEmpty())
             // Print why a test failed in the CI log, not only in the HTML report.
             test.testLogging {
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

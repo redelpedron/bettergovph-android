@@ -1,0 +1,79 @@
+name: Screenshots
+
+# Renders the README and download page screenshots from the real app
+# (ScreenshotTest, with live bettergov.ph data) and uploads them for review.
+# Run it from the Actions tab; tick "publish" to also replace the gallery
+# on main and redeploy the download page.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Replace the screenshots on main"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # publish commits the screenshots
+  actions: write # and starts the Pages workflow
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/wrapper-validation@v6
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"
+
+      - name: Render
+        run: ./gradlew --stacktrace testDebugUnitTest --tests '*ScreenshotTest*' -Pscreenshots="$RUNNER_TEMP/shots"
+
+      # 540 px wide WebP, the size the gallery shows, as the committed ones.
+      - name: Convert to WebP
+        run: |
+          pip install --quiet pillow
+          python3 - "$RUNNER_TEMP/shots" site/assets/screenshots <<'PY'
+          import sys, pathlib
+          from PIL import Image
+          src, dst = map(pathlib.Path, sys.argv[1:])
+          dst.mkdir(parents=True, exist_ok=True)
+          shots = sorted(src.glob("*.png"))
+          if not shots:
+              sys.exit("No screenshots were rendered")
+          for png in shots:
+              im = Image.open(png).convert("RGB")
+              im = im.resize((540, round(im.height * 540 / im.width)), Image.LANCZOS)
+              im.save(dst / (png.stem + ".webp"), "WEBP", quality=82, method=6)
+              print(png.stem, im.size)
+          PY
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: site/assets/screenshots/*.webp
+
+      - name: Publish
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add site/assets/screenshots
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          # Credited to whoever ran the workflow, with GitHub's private address.
+          git -c user.name="${{ github.actor }}" -c user.email="${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com" \
+            commit -m "Update screenshots from the app"
+          git push origin HEAD:main
+          # Pushes made with this token start no workflows, so redeploy the page here.
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
