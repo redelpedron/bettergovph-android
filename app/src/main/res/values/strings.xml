@@ -70,6 +70,7 @@
 
     <string name="retry">Retry</string>
     <string name="offline_tag">Works offline</string>
+    <string name="kept_updated">Updated %1$s</string>
     <string name="error_network">Can\'t reach BetterGov.PH. Check your connection.</string>
     <string name="error_rate_limited">Too many requests. Try again in a minute.</string>
     <string name="error_unavailable">BetterGov.PH couldn\'t answer right now (%1$d).</string>

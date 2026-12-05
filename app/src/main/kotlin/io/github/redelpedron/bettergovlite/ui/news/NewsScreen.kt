@@ -66,6 +66,8 @@ import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import io.github.redelpedron.bettergovlite.ui.common.loadingRow
 import io.github.redelpedron.bettergovlite.ui.common.errorRow
+import io.github.redelpedron.bettergovlite.ui.common.Refreshable
+import io.github.redelpedron.bettergovlite.ui.common.SpecialStatusNote
 
 /** bettergov.ph/news: the e.gov.ph feed, by category, with articles read in the app. */
 @Composable
@@ -96,9 +98,9 @@ private fun NewsList(vm: NewsViewModel, modifier: Modifier, open: (Int) -> Unit)
     LaunchedEffect(nearEnd, state.canLoadMore) { if (nearEnd && state.canLoadMore) vm.loadMore() }
 
     val error = state.error
+    Refreshable(state.refreshing, vm::refresh, modifier) {
     HeroList(
         subtitle = stringResource(R.string.news_hero_subtitle),
-        modifier = modifier,
         state = listState,
         hero = {
             PillRow {
@@ -114,6 +116,7 @@ private fun NewsList(vm: NewsViewModel, modifier: Modifier, open: (Int) -> Unit)
                 item(key = "__section__") {
                     SectionHeader(state.categoryId?.let { News.category(it).label } ?: stringResource(R.string.news_latest))
                 }
+                state.kept?.let { k -> item(key = "__kept__") { SpecialStatusNote(k.status, k.fetchedAt) } }
                 items(state.items, key = { it.id }) { item ->
                     NewsRow(item) { open(item.id) }
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
@@ -129,6 +132,7 @@ private fun NewsList(vm: NewsViewModel, modifier: Modifier, open: (Int) -> Unit)
                 }
             }
         }
+    }
     }
 }
 

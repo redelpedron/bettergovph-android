@@ -59,12 +59,21 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
         }
         .build()
 
-    suspend fun forex(): ForexResponse = get("/api/forex") { json.decodeFromString<ForexResponse>(it) }
+    /**
+     * Exchange rates, with the last copy kept on disk: offline, the kept copy
+     * is shown and says when it is from. A copy under 15 minutes old is used
+     * as is unless [force] (pull to refresh).
+     */
+    suspend fun forex(force: Boolean = false): Special.Snapshot<ForexResponse> =
+        special(baseUrl + "/api/forex", File(cacheDir, "kept/forex.json"), if (force) 0 else 15 * MINUTE) {
+            json.decodeFromString<ForexResponse>(it)
+        }
 
-    /** Cities come back keyed by lowercase name; keep the server's order. */
-    suspend fun weather(): List<CityWeather> = get("/api/weather") { text ->
-        json.parseToJsonElement(text).jsonObject.values.map { json.decodeFromJsonElement(CityWeather.serializer(), it) }
-    }
+    /** Weather in major cities, kept like [forex]. Cities come back keyed by lowercase name; keep the server's order. */
+    suspend fun weather(force: Boolean = false): Special.Snapshot<List<CityWeather>> =
+        special(baseUrl + "/api/weather", File(cacheDir, "kept/weather.json"), if (force) 0 else 15 * MINUTE) { text ->
+            json.parseToJsonElement(text).jsonObject.values.map { json.decodeFromJsonElement(CityWeather.serializer(), it) }
+        }
 
     /** Site-wide search, as on bettergov.ph/search. */
     suspend fun search(query: String, limit: Int = 30): List<SearchResult> =
@@ -227,9 +236,18 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
         }
     }
 
-    /** One page of the e.gov.ph news feed that bettergov.ph/news shows. */
-    suspend fun news(page: Int, categoryId: Int?): News.Page =
-        execute(Request.Builder().url(News.listUrl(page, categoryId)).get().build(), News::parseList)
+    /**
+     * One page of the e.gov.ph news feed that bettergov.ph/news shows. The
+     * first page of each category is kept on disk, so News opens offline
+     * with the last copy (and says when it is from); [force] skips a copy
+     * under 10 minutes old.
+     */
+    suspend fun news(page: Int, categoryId: Int?, force: Boolean = false): Special.Snapshot<News.Page> =
+        if (page == 1) {
+            special(News.listUrl(1, categoryId), File(cacheDir, "kept/news-${categoryId ?: "all"}.json"), if (force) 0 else 10 * MINUTE, News::parseList)
+        } else {
+            Special.Snapshot(execute(Request.Builder().url(News.listUrl(page, categoryId)).get().build(), News::parseList), System.currentTimeMillis(), Special.Status.Live)
+        }
 
     suspend fun newsArticle(id: Int): News.Item =
         execute(Request.Builder().url(News.articleUrl(id)).get().build(), News::parseDetail)
@@ -273,7 +291,8 @@ class BetterGovApi(private val cacheDir: File, private val baseUrl: String = Sea
     companion object {
         /** Sent with every request; the People's Budget API asks clients to say who they are. */
         val USER_AGENT = "BetterGovPHLite-Android/${BuildConfig.VERSION_NAME} (+https://github.com/redelpedron/bettergovph-android)"
-        private const val HOUR = 60L * 60 * 1000
+        private const val MINUTE = 60L * 1000
+        private const val HOUR = 60 * MINUTE
 
         const val INDEX_MAIN = "bettergov"
         const val INDEX_FLOOD = "bettergov_flood_control"

@@ -29,14 +29,19 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.errorRow
 import io.github.redelpedron.bettergovlite.ui.common.loadingRow
 import io.github.redelpedron.bettergovlite.ui.common.HeroStat
+import io.github.redelpedron.bettergovlite.data.Special
+import io.github.redelpedron.bettergovlite.ui.common.Refreshable
+import io.github.redelpedron.bettergovlite.ui.common.FreshnessNote
 
 @Composable
-fun ForexScreen(viewModel: LoaderViewModel<ForexResponse>, modifier: Modifier = Modifier) {
+fun ForexScreen(viewModel: LoaderViewModel<Special.Snapshot<ForexResponse>>, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val data = (state as? UiState.Success)?.data
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val snapshot = (state as? UiState.Success)?.data
+    val data = snapshot?.value
+    Refreshable(refreshing, viewModel::pullRefresh, modifier) {
     HeroList(
         subtitle = data?.let { stringResource(R.string.forex_hero_subtitle, it.metadata.source) },
-        modifier = modifier,
         hero = {
             // The most-asked rates as figures on the band.
             val top = listOf("USD", "EUR", "JPY").mapNotNull { s -> data?.rates?.firstOrNull { it.symbol == s && it.phpEquivalent != null } }
@@ -52,13 +57,15 @@ fun ForexScreen(viewModel: LoaderViewModel<ForexResponse>, modifier: Modifier = 
             is UiState.Failure -> errorRow(s.error, viewModel::refresh)
             is UiState.Success -> {
                 item(key = "__section__") { SectionHeader(stringResource(R.string.forex_all_rates)) }
-                items(s.data.rates) { rate ->
+                item(key = "__fresh__") { FreshnessNote(s.data.status, s.data.fetchedAt) }
+                items(s.data.value.rates) { rate ->
                     RateRow(rate)
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 }
-                item { Attribution(stringResource(R.string.forex_source, s.data.metadata.source)) }
+                item { Attribution(stringResource(R.string.forex_source, s.data.value.metadata.source)) }
             }
         }
+    }
     }
 }
 

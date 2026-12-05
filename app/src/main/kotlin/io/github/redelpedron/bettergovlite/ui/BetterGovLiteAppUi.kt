@@ -79,6 +79,7 @@ import io.github.redelpedron.bettergovlite.ui.budget.BudgetViewModel
 import io.github.redelpedron.bettergovlite.ui.weather.WeatherScreen
 import io.github.redelpedron.bettergovlite.update.UpdateDialogs
 import io.github.redelpedron.bettergovlite.update.UpdateViewModel
+import io.github.redelpedron.bettergovlite.data.Special
 
 /** The main sections, as on bettergov.ph. */
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -240,11 +241,11 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
         pages.SaveableStateProvider(shownExtra?.let { "extra-" + it.name } ?: ("tab-" + shownTab.name)) {
         when (shownExtra) {
             Extra.Forex -> ForexScreen(
-                viewModel(key = "forex") { LoaderViewModel<ForexResponse> { api.forex() } },
+                viewModel(key = "forex") { LoaderViewModel<Special.Snapshot<ForexResponse>>({ api.forex(force = true) }) { api.forex() } },
                 modifier,
             )
             Extra.Weather -> WeatherScreen(
-                viewModel(key = "weather") { LoaderViewModel<List<CityWeather>> { api.weather() } },
+                viewModel(key = "weather") { LoaderViewModel<Special.Snapshot<List<CityWeather>>>({ api.weather(force = true) }) { api.weather() } },
                 modifier,
             )
             Extra.News -> NewsScreen(newsVm, modifier, startArticle = newsArticle, onExit = ::close)

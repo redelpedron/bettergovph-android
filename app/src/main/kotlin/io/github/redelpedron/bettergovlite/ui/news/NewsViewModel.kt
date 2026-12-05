@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.redelpedron.bettergovlite.data.ApiError
 import io.github.redelpedron.bettergovlite.data.News
+import io.github.redelpedron.bettergovlite.data.Special
 import io.github.redelpedron.bettergovlite.data.apiCall
 import io.github.redelpedron.bettergovlite.data.apiError
 import io.github.redelpedron.bettergovlite.ui.common.UiState
@@ -18,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 /** The news list (one category at a time, more pages on demand) and the open article. */
 class NewsViewModel(
-    private val load: suspend (page: Int, categoryId: Int?) -> News.Page,
+    private val load: suspend (page: Int, categoryId: Int?, force: Boolean) -> Special.Snapshot<News.Page>,
     private val loadArticle: suspend (id: Int) -> News.Item,
 ) : ViewModel() {
 
@@ -29,6 +30,9 @@ class NewsViewModel(
         val totalPages: Int = 1,
         val loading: Boolean = false,
         val error: ApiError? = null,
+        /** When the first page is a kept copy rather than live: its status and date. */
+        val kept: Special.Snapshot<Unit>? = null,
+        val refreshing: Boolean = false,
     ) {
         val canLoadMore: Boolean get() = !loading && error == null && page < totalPages
     }
@@ -87,19 +91,49 @@ class NewsViewModel(
         loadMore()
     }
 
+    /**
+     * Pull to refresh: page one again, live. The list shown stays until it
+     * arrives, and stays if it fails.
+     */
+    fun refresh() {
+        val s = _state.value
+        if (s.items.isEmpty()) {
+            retry()
+            return
+        }
+        job?.cancel()
+        _state.value = s.copy(refreshing = true, loading = false)
+        job = viewModelScope.launch {
+            apiCall { load(1, s.categoryId, true) }.fold(
+                onSuccess = { snap ->
+                    _state.value = State(
+                        categoryId = s.categoryId,
+                        items = snap.value.items,
+                        page = snap.value.page,
+                        totalPages = snap.value.totalPages,
+                        kept = snap.takeIf { it.status != Special.Status.Live }?.let { Special.Snapshot(Unit, it.fetchedAt, it.status) },
+                    )
+                },
+                onFailure = { _state.value = _state.value.copy(refreshing = false) },
+            )
+        }
+    }
+
     fun loadMore() {
         val s = _state.value
         if (s.loading || s.error != null || (s.page > 0 && s.page >= s.totalPages)) return
         _state.value = s.copy(loading = true)
         job = viewModelScope.launch {
-            apiCall { load(s.page + 1, s.categoryId) }.fold(
-                onSuccess = { p ->
+            apiCall { load(s.page + 1, s.categoryId, false) }.fold(
+                onSuccess = { snap ->
+                    val p = snap.value
                     val now = _state.value
                     _state.value = now.copy(
                         items = (now.items + p.items).distinctBy { it.id },
                         page = p.page,
                         totalPages = p.totalPages,
                         loading = false,
+                        kept = if (s.page == 0 && snap.status != Special.Status.Live) Special.Snapshot(Unit, snap.fetchedAt, snap.status) else now.kept,
                     )
                 },
                 onFailure = { _state.value = _state.value.copy(loading = false, error = it.apiError) },

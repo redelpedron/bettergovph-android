@@ -31,20 +31,27 @@ import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.errorRow
 import io.github.redelpedron.bettergovlite.ui.common.loadingRow
 import io.github.redelpedron.bettergovlite.ui.common.ListCard
+import io.github.redelpedron.bettergovlite.data.Special
+import io.github.redelpedron.bettergovlite.ui.common.Refreshable
+import io.github.redelpedron.bettergovlite.ui.common.FreshnessNote
 
 @Composable
-fun WeatherScreen(viewModel: LoaderViewModel<List<CityWeather>>, modifier: Modifier = Modifier) {
+fun WeatherScreen(viewModel: LoaderViewModel<Special.Snapshot<List<CityWeather>>>, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HeroList(subtitle = stringResource(R.string.weather_hero_subtitle), modifier = modifier) {
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    Refreshable(refreshing, viewModel::pullRefresh, modifier) {
+    HeroList(subtitle = stringResource(R.string.weather_hero_subtitle)) {
         when (val s = state) {
             UiState.Idle, UiState.Loading -> loadingRow()
             is UiState.Failure -> errorRow(s.error, viewModel::refresh)
             is UiState.Success -> {
                 item(key = "__section__") { SectionHeader(stringResource(R.string.weather_cities)) }
-                items(s.data, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { CityCard(it) } }
+                item(key = "__fresh__") { FreshnessNote(s.data.status, s.data.fetchedAt) }
+                items(s.data.value, key = { it.city }) { Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { CityCard(it) } }
                 item { Attribution(stringResource(R.string.weather_source)) }
             }
         }
+    }
     }
 }
 
