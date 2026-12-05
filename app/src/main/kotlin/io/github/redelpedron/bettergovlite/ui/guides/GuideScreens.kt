@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.common.SavePill
+import io.github.redelpedron.bettergovlite.data.SavedItem
 import io.github.redelpedron.bettergovlite.data.Guide
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
@@ -55,6 +57,7 @@ fun GuideDetail(g: Guide, modifier: Modifier = Modifier) {
         listOf(g.agency, g.time, if (g.steps > 0) stringResource(R.string.guides_steps, g.steps) else "")
             .filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null },
         modifier,
+        hero = { SavePill(SavedItem.guide(g)) },
     ) {
         item {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

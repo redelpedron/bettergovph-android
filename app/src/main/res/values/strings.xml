@@ -57,6 +57,11 @@
     <string name="search_hint">Search hotlines, offices, guides and services</string>
     <string name="search_clear">Clear search</string>
     <string name="search_empty_prompt">Hotlines, offices, guides and holidays show at once, even offline. Services on BetterGov.PH follow when you are online.</string>
+    <string name="saved_add">Save %1$s</string>
+    <string name="saved_remove">Remove %1$s from saved</string>
+    <string name="saved_on">Saved</string>
+    <string name="saved_off">Save</string>
+    <string name="home_saved">Saved</string>
     <string name="search_recent_clear">Clear recent</string>
     <string name="search_online">On BetterGov.PH</string>
     <string name="search_kind_hotlines">Hotlines</string>

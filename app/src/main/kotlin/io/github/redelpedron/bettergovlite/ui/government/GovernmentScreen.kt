@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.common.SavePill
+import io.github.redelpedron.bettergovlite.data.SavedItem
 import io.github.redelpedron.bettergovlite.data.OfflineDirectory
 import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
@@ -159,6 +161,7 @@ internal val PERSON_SECTIONS = setOf("house", "partylist")
 internal fun RecordDetail(r: OfflineDirectory.Record, person: Boolean, modifier: Modifier) {
     HeroList(r.title, r.subtitle, modifier, hero = {
         if (person) PersonAvatar(r.title, role = null, width = LeadPortrait)
+        SavePill(SavedItem.office(r))
     }) {
         item {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { DirItemBody(r.item) }

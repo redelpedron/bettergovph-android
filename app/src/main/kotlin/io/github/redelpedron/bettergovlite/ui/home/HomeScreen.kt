@@ -36,6 +36,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.data.SavedItem
+import io.github.redelpedron.bettergovlite.ui.common.LocalSaved
+import io.github.redelpedron.bettergovlite.ui.government.PERSON_SECTIONS
+import io.github.redelpedron.bettergovlite.ui.government.RecordDetail
 import io.github.redelpedron.bettergovlite.ui.common.GlassCard
 import io.github.redelpedron.bettergovlite.ui.common.HeroBand
 import io.github.redelpedron.bettergovlite.ui.common.HeroGlass
@@ -131,18 +135,27 @@ fun HomeScreen(
         )
     }.let { (it as? UiState.Success)?.data }
     // The directory is the largest file, so its count fills in on its own.
-    val officeCount = (rememberOffline { directory().sumOf { it.records.size } } as? UiState.Success)?.data
+    val directory = (rememberOffline { directory() } as? UiState.Success)?.data
+    val officeCount = directory?.sumOf { it.records.size }
 
-    // A trending item with a bundled guide opens it right here.
+    // A trending or saved guide, or a saved office, opens right here.
     var guideId by rememberSaveable { mutableStateOf<String?>(null) }
+    var recordId by rememberSaveable { mutableStateOf<String?>(null) }
     val guide = bundled?.guides?.firstOrNull { it.id == guideId }
+    val record = recordId?.let { id -> directory?.firstNotNullOfOrNull { s -> s.records.firstOrNull { it.id == id } } }
     val pages = rememberSaveableStateHolder()
+    if (record != null) {
+        SubPageBack { recordId = null }
+        val person = directory.orEmpty().any { s -> s.id in PERSON_SECTIONS && s.records.any { it.id == record.id } }
+        pages.SaveableStateProvider("record-" + record.id) { RecordDetail(record, person, modifier) }
+        return
+    }
     if (guide != null) {
         SubPageBack { guideId = null }
         pages.SaveableStateProvider("guide-" + guide.id) { GuideDetail(guide, modifier = modifier) }
         return
     }
-    pages.SaveableStateProvider("home") { HomeList(bundled, officeCount, news, categories, budget, nav, modifier, openGuide = { guideId = it }) }
+    pages.SaveableStateProvider("home") { HomeList(bundled, officeCount, news, categories, budget, nav, modifier, openGuide = { guideId = it }, openRecord = { recordId = it }) }
 }
 
 @Composable
@@ -155,6 +168,7 @@ private fun HomeList(
     nav: HomeNav,
     modifier: Modifier,
     openGuide: (String) -> Unit,
+    openRecord: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val newsState by news.state.collectAsStateWithLifecycle()
@@ -198,6 +212,19 @@ private fun HomeList(
                     }
                 }
             }
+        }
+
+        // The person's own starred items, right under the emergency numbers.
+        item(key = "saved") {
+            SavedCard(
+                open = { item ->
+                    when (item.kind) {
+                        SavedItem.Kind.Hotline -> item.uri?.let(context::openUrl)
+                        SavedItem.Kind.Office -> openRecord(item.id)
+                        SavedItem.Kind.Guide -> openGuide(item.id)
+                    }
+                },
+            )
         }
 
         if (bundled != null) item(key = "trending") {
@@ -334,5 +361,53 @@ private fun Explore(nav: HomeNav) {
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         links.forEach { l -> Pill(stringResource(l.label), icon = l.icon, onClick = l.go) }
+    }
+}
+
+/** Starred hotlines, offices and guides; hotlines call in one tap. Nothing shows until something is starred. */
+@Composable
+private fun SavedCard(open: (SavedItem) -> Unit) {
+    val store = LocalSaved.current ?: return
+    val items by store.items.collectAsStateWithLifecycle()
+    if (items.isEmpty()) return
+    SectionCard(stringResource(R.string.home_saved)) {
+        items.forEach { item ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clickable(enabled = item.kind != SavedItem.Kind.Hotline || item.uri != null) { open(item) }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(item.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    item.subtitle?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (item.kind == SavedItem.Kind.Hotline) {
+                    if (item.uri != null) {
+                        Icon(
+                            painterResource(if (item.uri.startsWith("sms:")) R.drawable.ic_sms else R.drawable.ic_call),
+                            contentDescription = stringResource(R.string.home_call, item.title),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                } else {
+                    Icon(
+                        painterResource(R.drawable.ic_chevron_right),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+        }
     }
 }

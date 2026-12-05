@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.ui.BetterGovLiteAppUi
 import io.github.redelpedron.bettergovlite.ui.common.LocalCommonsPhotos
 import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
+import io.github.redelpedron.bettergovlite.ui.common.LocalSaved
 import io.github.redelpedron.bettergovlite.ui.theme.BetterGovLiteTheme
 import io.github.redelpedron.bettergovlite.ui.theme.LocalThemePrefs
 import io.github.redelpedron.bettergovlite.ui.theme.ThemeMode
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
             BetterGovLiteTheme(mode) {
-                CompositionLocalProvider(LocalOfflineData provides app.offline, LocalThemePrefs provides app.themePrefs, LocalCommonsPhotos provides app.photos) {
+                CompositionLocalProvider(LocalOfflineData provides app.offline, LocalThemePrefs provides app.themePrefs, LocalCommonsPhotos provides app.photos, LocalSaved provides app.saved) {
                     BetterGovLiteAppUi(app.api)
                 }
             }

@@ -32,6 +32,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.ui.common.SaveButton
+import io.github.redelpedron.bettergovlite.data.SavedItem
 import io.github.redelpedron.bettergovlite.data.Hotlines
 import io.github.redelpedron.bettergovlite.ui.common.SectionHeader
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
@@ -140,7 +142,10 @@ internal fun HotlineRow(entry: Hotlines.Entry, onOpen: (String) -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(h.name, style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(h.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            SaveButton(SavedItem.hotline(h))
+        }
         h.description?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
