@@ -4,6 +4,14 @@ Each release's notes are its section below. The release workflow publishes
 the section as the GitHub release notes, and the app shows it once as
 "What's new" after updating.
 
+## 1.1.2
+
+- **Smoother and steadier**: large project searches and the built-in bettergov.ph data now load in the background, so screens no longer stall while they open, and an unexpected error shows a retry instead of closing the app.
+- Opening many contractors or news articles no longer builds up memory.
+- Links open only when they are web pages, calls, texts or e-mail.
+- Updates: Android's install prompt now appears even if you switched apps during the download, and downloaded update files are cleaned up.
+- **Projects**: when a filter matches more projects than the totals were counted from, the card says so, and a page of projects that fails to load can be retried.
+
 ## 1.1.1
 
 - **Lighter look**: the app now follows bettergov.ph's own light colors, with a white header and the full-color BetterGov.PH wordmark. It no longer switches to a dark theme.
