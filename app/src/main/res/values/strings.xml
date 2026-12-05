@@ -384,6 +384,14 @@
     <string name="salary_schedule">Monthly salary schedule · SG 1–33 · 8 steps</string>
     <string name="salary_average">Average %1$s</string>
     <string name="salary_step">Step %1$d</string>
+    <string name="websites_title">Government websites</string>
+    <string name="websites_sub">Official sites and emails of agencies, bureaus, SUCs and posts</string>
+    <string name="websites_lede">Official online presence of Philippine government agencies, bureaus, SUCs, and diplomatic posts.</string>
+    <string name="websites_try">Try: PAGASA, DepEd, embassy</string>
+    <string name="websites_hint">Search agencies or websites</string>
+    <string name="websites_all">All agencies · %1$d</string>
+    <string name="websites_count">%1$d of %2$d agencies</string>
+    <string name="websites_none">No website or email listed.</string>
     <string name="government_learn">Learn</string>
     <string name="menu_charts">Charts</string>
     <string name="charts_title">Charts</string>

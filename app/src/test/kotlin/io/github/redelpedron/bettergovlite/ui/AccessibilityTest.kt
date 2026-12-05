@@ -38,6 +38,8 @@ import io.github.redelpedron.bettergovlite.ui.more.MoreScreen
 import io.github.redelpedron.bettergovlite.ui.about.TermsScreen
 import io.github.redelpedron.bettergovlite.ui.government.GlanceScreen
 import io.github.redelpedron.bettergovlite.ui.government.SalaryScreen
+import io.github.redelpedron.bettergovlite.ui.government.WebsitesScreen
+import io.github.redelpedron.bettergovlite.data.Websites
 import io.github.redelpedron.bettergovlite.data.GovGuide
 import io.github.redelpedron.bettergovlite.ui.charts.ChartsContent
 import io.github.redelpedron.bettergovlite.ui.common.UiState
@@ -167,4 +169,8 @@ class AccessibilityTest {
 
     @Test fun glance() = check(ThemeMode.Dark) { Page("Government at a glance") { GlanceScreen(govGuide.overview, {}) } }
     @Test fun salary() = check(ThemeMode.Light) { Page("Salary grades") { SalaryScreen(govGuide) } }
+
+    @Test fun websites() = check(ThemeMode.Dark) {
+        Page("Government websites") { WebsitesScreen(Websites.parse(java.io.File("src/main/assets/${Websites.ASSET}").readText())) }
+    }
 }

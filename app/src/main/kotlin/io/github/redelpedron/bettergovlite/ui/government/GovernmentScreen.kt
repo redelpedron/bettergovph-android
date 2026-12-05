@@ -48,6 +48,7 @@ import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.produceState
 import io.github.redelpedron.bettergovlite.data.GovGuide
+import io.github.redelpedron.bettergovlite.data.Websites
 import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
 import io.github.redelpedron.bettergovlite.ui.common.LinkKind
 import io.github.redelpedron.bettergovlite.ui.common.TextWithIcon
@@ -75,6 +76,13 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
     // on Government at a glance opens over it, so Back returns to the page.
     var page by rememberSaveable { mutableStateOf<String?>(null) }
     val offline = LocalOfflineData.current
+    val websites by produceState<List<Websites.Site>?>(null) {
+        value = try {
+            offline.websites()
+        } catch (_: Exception) {
+            null
+        }
+    }
     val guide by produceState<GovGuide.Data?>(null) {
         value = try {
             offline.govGuide()
@@ -94,7 +102,11 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
             val person = sections.any { sec -> sec.id in PERSON_SECTIONS && sec.records.any { it.id == record.id } }
             pages.SaveableStateProvider("record-" + record.id) { RecordDetail(record, person, modifier = modifier) }
         }
-        section == null && page != null && guide != null -> {
+        section == null && page == PAGE_WEBSITES && websites != null -> {
+            SubPageBack { page = null }
+            pages.SaveableStateProvider("page-websites") { WebsitesScreen(websites!!, modifier) }
+        }
+        section == null && page != null && page != PAGE_WEBSITES && guide != null -> {
             SubPageBack { page = null }
             val g = guide!!
             pages.SaveableStateProvider("page-" + page) {
@@ -137,6 +149,7 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
 
 private const val PAGE_GLANCE = "glance"
 private const val PAGE_SALARY = "salary"
+private const val PAGE_WEBSITES = "websites"
 
 /** The reading pages, above the directory's branches. */
 private fun LazyListScope.learnList(onPick: (String) -> Unit) {
@@ -145,6 +158,7 @@ private fun LazyListScope.learnList(onPick: (String) -> Unit) {
         listOf(
             Triple(PAGE_GLANCE, R.string.glance_title, R.string.glance_sub),
             Triple(PAGE_SALARY, R.string.salary_title, R.string.salary_sub),
+            Triple(PAGE_WEBSITES, R.string.websites_title, R.string.websites_sub),
         ).forEach { (id, title, sub) ->
             Column(
                 Modifier.fillMaxWidth().clickable { onPick(id) }.padding(horizontal = 16.dp, vertical = 11.dp),

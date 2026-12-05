@@ -10,6 +10,7 @@ the section as the GitHub release notes, and the app shows it once as
 - More from BetterGov lists the dynasty tracker first, above the longer visualizations list.
 - **About** is about this app: "Report a bug" opens a bug report on the app's GitHub with your app and Android versions filled in, Contact goes to its issues page, About BetterGov.PH links the project's mission, and a new **Terms and privacy** page says in plain words that the app collects no personal data, where its data comes from and under which licenses, and that it comes without warranty.
 - **Government at a glance** and **Salary grades** in the Government tab, as on bettergov.ph: how the three branches, the constitutional commissions and local government fit together, with links into the directory; and the DBM salary schedule, each grade with example positions and its eight steps. Both work offline.
+- **Government websites**: the official sites and emails of over 700 agencies, bureaus, state universities and posts abroad, searchable and filtered by type, offline.
 - **Closer to the BetterGov.PH design guide**: the blue band is one flat navy, labels and section strips are set in the guide's mono capitals, cards and fields have square corners, and search boxes show example searches like "Try: passport renewal, SSS, 911".
 
 ## 1.4.0
