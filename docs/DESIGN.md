@@ -107,7 +107,25 @@ follow the same rule as top-level ones.
   `HeroBand` in its first `item` instead; never put it above the list.
 - While a page loads or fails, it still shows its band: `HeroPending` for a
   whole page, `loadingRow()` / `errorRow()` for a part under the band.
-- Back on a sub-page is a "‹ Back" pill on the band, not a separate row.
+- See "Back" below for how sub-pages go back.
+
+## Back
+
+A page opened from another page is a sub-page: a department, a record, a
+guide, a contractor, an article, a budget page, or a menu screen opened over
+the tabs. Back always goes up one level, whether it is the phone's gesture or
+the header's arrow.
+
+- The header shows its back arrow on every sub-page. Screens mark a sub-page
+  with `SubPageBack` (`ui/common/Navigation.kt`), which registers the Back
+  step and shows the arrow; the arrow runs the same Back chain as the gesture.
+  The band carries no back pill.
+- Menu screens opened from each other stack up: Transparency, then People's
+  Budget, then Back shows Transparency again. A news article opened from Home
+  goes back to Home.
+- A page keeps its scroll and inputs while a sub-page covers it, and each tab
+  keeps its own while another tab is showing (`rememberSaveableStateHolder`
+  around each tab, menu screen and sub-page).
 
 ## Other BetterGov sites are links, not copies
 

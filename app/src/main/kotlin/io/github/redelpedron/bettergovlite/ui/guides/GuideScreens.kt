@@ -20,7 +20,6 @@ import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.data.Guide
 import io.github.redelpedron.bettergovlite.ui.common.Attribution
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
-import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.rememberOffline
 
@@ -49,14 +48,13 @@ fun GuideRow(g: Guide, onClick: () -> Unit) {
 
 /** A full guide, read from the bundled article. */
 @Composable
-fun GuideDetail(g: Guide, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun GuideDetail(g: Guide, modifier: Modifier = Modifier) {
     val blocks = (rememberOffline(key = g.id) { guide(g.id) } as? UiState.Success)?.data.orEmpty()
     HeroList(
         g.title,
         listOf(g.agency, g.time, if (g.steps > 0) stringResource(R.string.guides_steps, g.steps) else "")
             .filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { null },
         modifier,
-        hero = { Pill("‹ " + stringResource(R.string.back), onClick = onBack) },
     ) {
         item {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

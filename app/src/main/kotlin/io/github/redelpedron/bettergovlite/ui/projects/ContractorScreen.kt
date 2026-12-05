@@ -47,7 +47,7 @@ import io.github.redelpedron.bettergovlite.ui.common.openUrl
 private enum class Sort(val label: Int) { Cost(R.string.projects_sort_cost), Year(R.string.projects_sort_year), Name(R.string.projects_sort_name) }
 
 @Composable
-fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ContractorScreen(name: String, vm: ContractorViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     LaunchedEffect(name) { vm.open(name) }
     val shown by vm.state.collectAsStateWithLifecycle()
@@ -69,7 +69,6 @@ fun ContractorScreen(name: String, vm: ContractorViewModel, onBack: () -> Unit, 
         name,
         modifier = modifier,
         hero = {
-            Pill("‹ " + stringResource(R.string.projects_tab_contractors), onClick = onBack)
             if (loaded != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HeroStat(loaded.projects.size.toString(), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))

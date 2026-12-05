@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.budget
 
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +63,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import io.github.redelpedron.bettergovlite.ui.common.HeroBand
+import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 /**
  * The People's Budget hub. The stage tracker starts from the copy bundled in
@@ -119,7 +120,7 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
     // Within the House bill: "districts", or a program key with an optional "|group".
     var houseView by rememberSaveable { mutableStateOf<String?>(null) }
     var hearingId by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(enabled = page != BudgetPage.Hub) {
+    SubPageBack(enabled = page != BudgetPage.Hub) {
         when {
             page == BudgetPage.Gaa && gaaDept != null -> gaaDept = null
             page == BudgetPage.Nep && nepDept != null -> nepDept = null
@@ -128,6 +129,9 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
             else -> page = BudgetPage.Hub
         }
     }
+    // Each page keeps its scroll while a page opened from it is showing.
+    val pages = rememberSaveableStateHolder()
+    pages.SaveableStateProvider(listOf(page.name, gaaDept, nepDept, houseView, hearingId).joinToString("/")) {
     when (page) {
         BudgetPage.Hub -> Hub(
             vm,
@@ -218,6 +222,7 @@ fun BudgetScreen(vm: BudgetViewModel, api: BetterGovApi, modifier: Modifier = Mo
             }
         }
     }
+}
 }
 
 private data class Link(val title: String, val blurb: String, val path: String)

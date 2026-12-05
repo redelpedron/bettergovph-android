@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.news
 
 import androidx.compose.foundation.layout.heightIn
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
@@ -63,17 +62,26 @@ import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import io.github.redelpedron.bettergovlite.ui.common.HeroList
 import io.github.redelpedron.bettergovlite.ui.common.Pill
 import io.github.redelpedron.bettergovlite.ui.common.PillRow
+import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 /** bettergov.ph/news: the e.gov.ph feed, by category, with articles read in the app. */
 @Composable
-fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: Int? = null) {
+fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: Int? = null, onExit: () -> Unit = {}) {
     var openId by rememberSaveable { mutableStateOf(startArticle) }
     val id = openId
+    val pages = rememberSaveableStateHolder()
     if (id != null) {
-        BackHandler { openId = null }
-        NewsArticle(id, vm, modifier)
+        // An article opened straight from Home goes back to Home, not to the list.
+        SubPageBack { if (id == startArticle) onExit() else openId = null }
+        pages.SaveableStateProvider("article-$id") { NewsArticle(id, vm, modifier) }
         return
     }
+    pages.SaveableStateProvider("list") { NewsList(vm, modifier) { openId = it } }
+}
+
+@Composable
+private fun NewsList(vm: NewsViewModel, modifier: Modifier, open: (Int) -> Unit) {
 
     val state by vm.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
@@ -105,7 +113,7 @@ fun NewsScreen(vm: NewsViewModel, modifier: Modifier = Modifier, startArticle: I
                     SectionHeader(state.categoryId?.let { News.category(it).label } ?: stringResource(R.string.news_latest))
                 }
                 items(state.items, key = { it.id }) { item ->
-                    NewsRow(item) { openId = item.id }
+                    NewsRow(item) { open(item.id) }
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 item {

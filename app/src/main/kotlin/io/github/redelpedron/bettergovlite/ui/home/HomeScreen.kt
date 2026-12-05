@@ -48,7 +48,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -74,6 +73,8 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 /** Where Home's previews lead. */
 interface HomeNav {
@@ -117,7 +118,6 @@ fun HomeScreen(
     nav: HomeNav,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val today = remember { LocalDate.now(ZoneId.of("Asia/Manila")) }
     // Bundled sections appear once read; the rest of Home doesn't wait for them.
     val bundled = rememberOffline {
@@ -130,19 +130,35 @@ fun HomeScreen(
     }.let { (it as? UiState.Success)?.data }
     // The directory is the largest file, so its count fills in on its own.
     val officeCount = (rememberOffline { directory().sumOf { it.records.size } } as? UiState.Success)?.data
-    val newsState by news.state.collectAsStateWithLifecycle()
-    val categoryState by categories.state.collectAsStateWithLifecycle()
-    val budgetState by budget.state.collectAsStateWithLifecycle()
-    val servicesCount = (categoryState as? UiState.Success)?.data?.sumOf { it.count }?.takeIf { it > 0 }
 
     // A trending item with a bundled guide opens it right here.
     var guideId by rememberSaveable { mutableStateOf<String?>(null) }
     val guide = bundled?.guides?.firstOrNull { it.id == guideId }
+    val pages = rememberSaveableStateHolder()
     if (guide != null) {
-        BackHandler { guideId = null }
-        GuideDetail(guide, onBack = { guideId = null }, modifier = modifier)
+        SubPageBack { guideId = null }
+        pages.SaveableStateProvider("guide-" + guide.id) { GuideDetail(guide, modifier = modifier) }
         return
     }
+    pages.SaveableStateProvider("home") { HomeList(bundled, officeCount, news, categories, budget, nav, modifier, openGuide = { guideId = it }) }
+}
+
+@Composable
+private fun HomeList(
+    bundled: Bundled?,
+    officeCount: Int?,
+    news: NewsViewModel,
+    categories: LoaderViewModel<List<ServiceCategory>>,
+    budget: LoaderViewModel<List<Budget.GaaYearTotal>>,
+    nav: HomeNav,
+    modifier: Modifier,
+    openGuide: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val newsState by news.state.collectAsStateWithLifecycle()
+    val categoryState by categories.state.collectAsStateWithLifecycle()
+    val budgetState by budget.state.collectAsStateWithLifecycle()
+    val servicesCount = (categoryState as? UiState.Success)?.data?.sumOf { it.count }?.takeIf { it > 0 }
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -152,7 +168,7 @@ fun HomeScreen(
         item { Hero(nav) }
 
         if (bundled != null) item(key = "trending") {
-            MostRequested(bundled.trending, servicesCount, openGuide = { guideId = it }, openServices = { nav.services(null) })
+            MostRequested(bundled.trending, servicesCount, openGuide = openGuide, openServices = { nav.services(null) })
         }
 
         if (bundled != null) item {

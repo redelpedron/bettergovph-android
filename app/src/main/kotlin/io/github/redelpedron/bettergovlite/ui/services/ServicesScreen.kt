@@ -1,6 +1,5 @@
 package io.github.redelpedron.bettergovlite.ui.services
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,6 +43,8 @@ import io.github.redelpedron.bettergovlite.ui.guides.GuideDetail
 import io.github.redelpedron.bettergovlite.ui.guides.GuideRow
 import io.github.redelpedron.bettergovlite.ui.search.queryResults
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 /**
  * Services directory: categories first, then the services in one category,
@@ -61,14 +62,17 @@ fun ServicesScreen(
     val guides = (rememberOffline { this.guides() } as? UiState.Success)?.data.orEmpty()
     var guideId by rememberSaveable { mutableStateOf<String?>(null) }
     val guide = guides.firstOrNull { it.id == guideId }
+    val pages = rememberSaveableStateHolder()
     if (guide != null) {
-        BackHandler { guideId = null }
-        GuideDetail(guide, onBack = { guideId = null }, modifier = modifier)
+        SubPageBack { guideId = null }
+        pages.SaveableStateProvider("guide-" + guide.id) { GuideDetail(guide, modifier = modifier) }
     } else if (current == null) {
-        CategoryList(categories, guides, onGuide = { guideId = it }, onPick = services::onFilterChange, modifier = modifier)
+        pages.SaveableStateProvider("categories") {
+            CategoryList(categories, guides, onGuide = { guideId = it }, onPick = services::onFilterChange, modifier = modifier)
+        }
     } else {
-        BackHandler { services.onFilterChange(null) }
-        ServiceList(current, services, onBack = { services.onFilterChange(null) }, modifier = modifier)
+        SubPageBack { services.onFilterChange(null) }
+        pages.SaveableStateProvider("category-$current") { ServiceList(current, services, modifier = modifier) }
     }
 }
 
@@ -131,7 +135,6 @@ private fun SectionLabel(text: String) = SectionHeader(text)
 private fun ServiceList(
     category: String,
     viewModel: QueryViewModel<String?, SearchResult>,
-    onBack: () -> Unit,
     modifier: Modifier,
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -141,7 +144,6 @@ private fun ServiceList(
         category,
         modifier = modifier,
         hero = {
-            Pill("‹ " + stringResource(R.string.services_all), onClick = onBack)
             SearchField(query, viewModel::onQueryChange, stringResource(R.string.services_filter_hint))
         },
     ) {

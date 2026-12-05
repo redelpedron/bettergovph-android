@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.government
 
 import io.github.redelpedron.bettergovlite.ui.common.LeadPortrait
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +42,8 @@ import io.github.redelpedron.bettergovlite.ui.common.PillRow
 import io.github.redelpedron.bettergovlite.ui.common.SearchField
 import io.github.redelpedron.bettergovlite.ui.common.HeroPending
 import io.github.redelpedron.bettergovlite.ui.common.UiState
+import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 /**
  * bettergov.ph/government from the copy bundled in the APK: branches, then
@@ -63,25 +64,25 @@ private fun Browser(sections: List<OfflineDirectory.Section>, modifier: Modifier
     var recordId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
 
+    val pages = rememberSaveableStateHolder()
     val section = sections.firstOrNull { it.id == sectionId }
     val record = recordId?.let { id -> sections.firstNotNullOfOrNull { s -> s.records.firstOrNull { it.id == id } } }
 
     when {
         record != null -> {
-            BackHandler { recordId = null }
+            SubPageBack { recordId = null }
             // House and party-list records are people: their photo goes on the band.
             val person = sections.any { sec -> sec.id in PERSON_SECTIONS && sec.records.any { it.id == record.id } }
-            RecordDetail(record, person, onBack = { recordId = null }, modifier = modifier)
+            pages.SaveableStateProvider("record-" + record.id) { RecordDetail(record, person, modifier = modifier) }
         }
-        else -> {
-            if (section != null) BackHandler { sectionId = null; query = "" }
+        else -> pages.SaveableStateProvider("list-" + (sectionId ?: "")) {
+            SubPageBack(enabled = section != null) { sectionId = null; query = "" }
             val q = query.trim().lowercase()
             HeroList(
                 section?.label ?: stringResource(R.string.tab_government),
                 if (section == null) stringResource(R.string.government_hero_subtitle) else null,
                 modifier,
                 hero = {
-                    if (section != null) Pill("‹ " + stringResource(R.string.government_all)) { sectionId = null; query = "" }
                     SearchField(query, { query = it }, stringResource(R.string.government_hint))
                     // Branches as quick picks on the band; the full list is below.
                     if (section == null) PillRow { sections.forEach { s -> Pill(s.label) { sectionId = s.id } } }
@@ -147,9 +148,8 @@ private fun RecordRow(r: OfflineDirectory.Record, sectionLabel: String?, onClick
 private val PERSON_SECTIONS = setOf("house", "partylist")
 
 @Composable
-private fun RecordDetail(r: OfflineDirectory.Record, person: Boolean, onBack: () -> Unit, modifier: Modifier) {
+private fun RecordDetail(r: OfflineDirectory.Record, person: Boolean, modifier: Modifier) {
     HeroList(r.title, r.subtitle, modifier, hero = {
-        Pill("‹ " + stringResource(R.string.back), onClick = onBack)
         if (person) PersonAvatar(r.title, role = null, width = LeadPortrait)
     }) {
         item {

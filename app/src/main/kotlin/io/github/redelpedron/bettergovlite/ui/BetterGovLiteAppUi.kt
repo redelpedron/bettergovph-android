@@ -2,6 +2,14 @@ package io.github.redelpedron.bettergovlite.ui
 
 import android.app.Application
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -41,6 +49,8 @@ import io.github.redelpedron.bettergovlite.ui.common.AppBottomBar
 import io.github.redelpedron.bettergovlite.ui.common.AppHeader
 import io.github.redelpedron.bettergovlite.ui.common.BottomItem
 import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
+import io.github.redelpedron.bettergovlite.ui.common.LocalSubPages
+import io.github.redelpedron.bettergovlite.ui.common.SubPages
 import io.github.redelpedron.bettergovlite.ui.common.LocalOfflineData
 import io.github.redelpedron.bettergovlite.ui.common.OfflineContent
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
@@ -97,7 +107,30 @@ private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int, 
 fun BetterGovLiteAppUi(api: BetterGovApi) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     var newsArticle by rememberSaveable { mutableStateOf<Int?>(null) }
-    var extra by rememberSaveable { mutableStateOf<Extra?>(null) }
+    // Screens opened over the tabs, newest last: Back closes the top one and
+    // shows the one it was opened from (docs/DESIGN.md, "Back").
+    val stack: SnapshotStateList<Extra> = rememberSaveable(
+        saver = listSaver({ list -> list.map { it.name } }, { names -> names.map { Extra.valueOf(it) }.toMutableStateList() }),
+    ) { mutableStateListOf() }
+    // Each tab and each open screen keeps its scroll and inputs while it is
+    // covered, and gets them back when shown again.
+    val pages = rememberSaveableStateHolder()
+    val subPages = remember { SubPages() }
+    fun drop(e: Extra) {
+        stack.remove(e)
+        pages.removeState("extra-" + e.name)
+    }
+    fun open(e: Extra) {
+        if (stack.lastOrNull() == e) return
+        drop(e)
+        stack.add(e)
+    }
+    fun close() {
+        stack.lastOrNull()?.let(::drop)
+    }
+    fun closeAll() {
+        stack.toList().forEach(::drop)
+    }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var themeDialog by rememberSaveable { mutableStateOf(false) }
     val themePrefs = LocalThemePrefs.current
@@ -130,20 +163,23 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
     val updateVm = viewModel(key = "updates") { UpdateViewModel(context as Application, api) }
     UpdateDialogs(updateVm)
 
-    val current = extra
-    if (current != null) BackHandler { extra = null }
+    val current = stack.lastOrNull()
+    if (current != null) BackHandler { close() }
     // Back from another tab returns Home before leaving the app.
     BackHandler(enabled = current == null && tab != Tab.Home) { tab = Tab.Home }
 
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    CompositionLocalProvider(LocalSubPages provides subPages) {
     Scaffold(
         topBar = {
             AppHeader(
                 title = current?.let { stringResource(it.label) },
-                onBack = if (current != null) ({ extra = null }) else null,
+                // The arrow does what the phone's Back does: up one level.
+                onBack = if (current != null || subPages.any) ({ backDispatcher?.onBackPressed() }) else null,
             ) {
                 // Home has its own search box in the hero; elsewhere the header carries search.
                 if (current != Extra.Search && !(current == null && tab == Tab.Home)) {
-                    IconButton(onClick = { extra = Extra.Search }) {
+                    IconButton(onClick = { open(Extra.Search) }) {
                         Icon(painterResource(R.drawable.ic_search), stringResource(R.string.tab_search))
                     }
                 }
@@ -161,7 +197,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                                 onClick = {
                                     menuOpen = false
                                     newsArticle = null
-                                    extra = e
+                                    open(e)
                                 },
                             )
                         }
@@ -191,6 +227,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
         },
     ) { padding ->
         val modifier = Modifier.fillMaxSize().padding(padding)
+        pages.SaveableStateProvider(current?.let { "extra-" + it.name } ?: ("tab-" + tab.name)) {
         when (current) {
             Extra.Forex -> ForexScreen(
                 viewModel(key = "forex") { LoaderViewModel<ForexResponse> { api.forex() } },
@@ -200,18 +237,18 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 viewModel(key = "weather") { LoaderViewModel<List<CityWeather>> { api.weather() } },
                 modifier,
             )
-            Extra.News -> NewsScreen(newsVm, modifier, startArticle = newsArticle)
+            Extra.News -> NewsScreen(newsVm, modifier, startArticle = newsArticle, onExit = ::close)
             Extra.Search -> SearchScreen(searchVm, modifier)
             Extra.Holidays -> HolidaysScreen(modifier)
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
             Extra.Budget -> BudgetScreen(viewModel(key = "budget") { BudgetViewModel(api, offline) }, api, modifier)
-            Extra.Transparency -> TransparencyScreen(modifier, onPeoplesBudget = { extra = Extra.Budget }, onMore = { extra = Extra.More })
+            Extra.Transparency -> TransparencyScreen(modifier, onPeoplesBudget = { open(Extra.Budget) }, onMore = { open(Extra.More) })
             Extra.Charts -> ChartsScreen(
                 api,
                 gaaTotalsVm,
-                onProjects = { extra = null; tab = Tab.Projects },
-                onMore = { extra = Extra.More },
+                onProjects = { closeAll(); tab = Tab.Projects },
+                onMore = { open(Extra.More) },
                 modifier = modifier,
             )
             Extra.More -> MoreScreen(modifier)
@@ -233,16 +270,16 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                     categoriesVm,
                     gaaTotalsVm,
                     object : HomeNav {
-                        override fun search() { extra = Extra.Search }
+                        override fun search() { open(Extra.Search) }
                         override fun searchFor(query: String) {
                             searchVm.onQueryChange(query)
-                            extra = Extra.Search
+                            open(Extra.Search)
                         }
                         override fun hotlines() { tab = Tab.Hotlines }
-                        override fun holidays() { extra = Extra.Holidays }
+                        override fun holidays() { open(Extra.Holidays) }
                         override fun news(articleId: Int?) {
                             newsArticle = articleId
-                            extra = Extra.News
+                            open(Extra.News)
                         }
                         override fun services(category: String?) {
                             servicesVm.onFilterChange(category)
@@ -250,16 +287,18 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                         }
                         override fun projects() { tab = Tab.Projects }
                         override fun government() { tab = Tab.Government }
-                        override fun philippines() { extra = Extra.Philippines }
-                        override fun travel() { extra = Extra.Travel }
-                        override fun transparency() { extra = Extra.Transparency }
-                        override fun budget() { extra = Extra.Budget }
-                        override fun more() { extra = Extra.More }
-                        override fun charts() { extra = Extra.Charts }
+                        override fun philippines() { open(Extra.Philippines) }
+                        override fun travel() { open(Extra.Travel) }
+                        override fun transparency() { open(Extra.Transparency) }
+                        override fun budget() { open(Extra.Budget) }
+                        override fun more() { open(Extra.More) }
+                        override fun charts() { open(Extra.Charts) }
                     },
                     modifier,
                 )
             }
         }
+    }
+    }
     }
 }

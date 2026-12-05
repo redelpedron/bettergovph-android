@@ -1,7 +1,6 @@
 package io.github.redelpedron.bettergovlite.ui.projects
 
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,6 +61,8 @@ import io.github.redelpedron.bettergovlite.ui.common.UiState
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 import java.text.NumberFormat
 import java.util.Locale
+import io.github.redelpedron.bettergovlite.ui.common.SubPageBack
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 private val whole: NumberFormat = NumberFormat.getNumberInstance(Locale.US).apply { maximumFractionDigits = 0 }
 
@@ -349,16 +350,20 @@ internal fun ProjectCard(p: FloodProject, openContractor: ((String) -> Unit)? = 
     }
 }
 
-/** Keeps the system back gesture inside the Projects tab while a contractor is open. */
+/**
+ * The Projects tab: the lists, or one contractor over them. Back from a
+ * contractor returns to the list where it was left, scroll and all.
+ */
 @Composable
 fun ProjectsTab(vm: ProjectsViewModel, contractorVm: ContractorViewModel, modifier: Modifier = Modifier) {
     var contractor by rememberSaveable { mutableStateOf<String?>(null) }
     val open = contractor
+    val pages = rememberSaveableStateHolder()
     if (open != null) {
-        BackHandler { contractor = null }
-        ContractorScreen(open, contractorVm, onBack = { contractor = null }, modifier)
+        SubPageBack { contractor = null }
+        pages.SaveableStateProvider("contractor-$open") { ContractorScreen(open, contractorVm, modifier) }
     } else {
-        ProjectsScreen(vm, { contractor = it }, modifier)
+        pages.SaveableStateProvider("lists") { ProjectsScreen(vm, { contractor = it }, modifier) }
     }
 }
 
