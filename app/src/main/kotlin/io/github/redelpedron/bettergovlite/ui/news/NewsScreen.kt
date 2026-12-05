@@ -54,8 +54,8 @@ import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
 /** bettergov.ph/news: the e.gov.ph feed, by category, with articles read in the app. */
 @Composable
-fun NewsScreen(vm: NewsViewModel, api: BetterGovApi, modifier: Modifier = Modifier) {
-    var openId by rememberSaveable { mutableStateOf<Int?>(null) }
+fun NewsScreen(vm: NewsViewModel, api: BetterGovApi, modifier: Modifier = Modifier, startArticle: Int? = null) {
+    var openId by rememberSaveable { mutableStateOf(startArticle) }
     val id = openId
     if (id != null) {
         BackHandler { openId = null }

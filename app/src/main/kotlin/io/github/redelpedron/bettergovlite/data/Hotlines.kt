@@ -36,6 +36,12 @@ object Hotlines {
         return Group.entries.flatMap { g -> file[g.key].orEmpty().map { Entry(g, it) } }
     }
 
+    /** A short list for Home: the national emergency number, then police and fire, then disaster response. */
+    fun essentials(all: List<Entry>): List<Entry> =
+        all.filter { it.group == Group.Emergency } +
+            all.filter { it.group == Group.Security }.take(2) +
+            all.filter { it.group == Group.Disaster }.take(2)
+
     /** What tapping a listed number does: open the dialer, or a text message. */
     data class Action(val uri: String, val isText: Boolean)
 

@@ -41,6 +41,8 @@ import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.government.GovernmentScreen
 import io.github.redelpedron.bettergovlite.ui.holidays.HolidaysScreen
+import io.github.redelpedron.bettergovlite.ui.home.HomeNav
+import io.github.redelpedron.bettergovlite.ui.home.HomeScreen
 import io.github.redelpedron.bettergovlite.update.UpdateDialogs
 import io.github.redelpedron.bettergovlite.update.UpdateViewModel
 import android.app.Application
@@ -62,15 +64,16 @@ import kotlinx.coroutines.withContext
 
 /** The main sections, as on bettergov.ph. */
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
+    Home(R.string.tab_home, R.drawable.ic_home),
     Services(R.string.tab_services, R.drawable.ic_services),
     Hotlines(R.string.tab_hotlines, R.drawable.ic_hotlines),
     Government(R.string.tab_government, R.drawable.ic_government),
     Projects(R.string.tab_projects, R.drawable.ic_projects),
-    Search(R.string.tab_search, R.drawable.ic_search),
 }
 
-/** Minor screens, reached from the overflow menu. */
-private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int) {
+/** Screens over the tabs: search (header icon) and the overflow menu's minor screens. */
+private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int, val inMenu: Boolean = true) {
+    Search(R.string.tab_search, R.drawable.ic_search, inMenu = false),
     News(R.string.menu_news, R.drawable.ic_news),
     Holidays(R.string.menu_holidays, R.drawable.ic_event),
     Philippines(R.string.menu_philippines, R.drawable.ic_flag),
@@ -83,7 +86,8 @@ private enum class Extra(@StringRes val label: Int, @DrawableRes val icon: Int) 
 
 @Composable
 fun BetterGovLiteAppUi(api: BetterGovApi) {
-    var tab by rememberSaveable { mutableStateOf(Tab.Services) }
+    var tab by rememberSaveable { mutableStateOf(Tab.Home) }
+    var newsArticle by rememberSaveable { mutableStateOf<Int?>(null) }
     var extra by rememberSaveable { mutableStateOf<Extra?>(null) }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -105,11 +109,16 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
         QueryViewModel<Unit, SearchResult>(Unit, 2) { q, _ -> api.search(q) }
     }
 
+    // Shared by Home's preview and the News screen, so the list loads once.
+    val newsVm = viewModel(key = "news") { NewsViewModel { page, category -> api.news(page, category) } }
+
     val updateVm = viewModel(key = "updates") { UpdateViewModel(context as Application, api) }
     UpdateDialogs(updateVm)
 
     val current = extra
     if (current != null) BackHandler { extra = null }
+    // Back from another tab returns Home before leaving the app.
+    BackHandler(enabled = current == null && tab != Tab.Home) { tab = Tab.Home }
 
     Scaffold(
         topBar = {
@@ -117,12 +126,17 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 title = current?.let { stringResource(it.label) },
                 onBack = if (current != null) ({ extra = null }) else null,
             ) {
+                if (current != Extra.Search) {
+                    IconButton(onClick = { extra = Extra.Search }) {
+                        Icon(painterResource(R.drawable.ic_search), stringResource(R.string.tab_search))
+                    }
+                }
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.menu_more))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        Extra.entries.forEach { e ->
+                        Extra.entries.filter { it.inMenu }.forEach { e ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(e.label), style = MaterialTheme.typography.bodyLarge) },
                                 leadingIcon = {
@@ -130,6 +144,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                                 },
                                 onClick = {
                                     menuOpen = false
+                                    newsArticle = null
                                     extra = e
                                 },
                             )
@@ -158,11 +173,8 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                 viewModel(key = "weather") { LoaderViewModel<List<CityWeather>> { api.weather() } },
                 modifier,
             )
-            Extra.News -> NewsScreen(
-                viewModel(key = "news") { NewsViewModel { page, category -> api.news(page, category) } },
-                api,
-                modifier,
-            )
+            Extra.News -> NewsScreen(newsVm, api, modifier, startArticle = newsArticle)
+            Extra.Search -> SearchScreen(searchVm, modifier)
             Extra.Holidays -> HolidaysScreen(modifier)
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
@@ -178,7 +190,29 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
                     { name -> viewModel(key = "contractor-$name") { ContractorViewModel(api, name) } },
                     modifier,
                 )
-                Tab.Search -> SearchScreen(searchVm, modifier)
+                Tab.Home -> HomeScreen(
+                    newsVm,
+                    categoriesVm,
+                    object : HomeNav {
+                        override fun search() { extra = Extra.Search }
+                        override fun hotlines() { tab = Tab.Hotlines }
+                        override fun holidays() { extra = Extra.Holidays }
+                        override fun news(articleId: Int?) {
+                            newsArticle = articleId
+                            extra = Extra.News
+                        }
+                        override fun services(category: String?) {
+                            servicesVm.onFilterChange(category)
+                            tab = Tab.Services
+                        }
+                        override fun projects() { tab = Tab.Projects }
+                        override fun government() { tab = Tab.Government }
+                        override fun philippines() { extra = Extra.Philippines }
+                        override fun travel() { extra = Extra.Travel }
+                        override fun transparency() { extra = Extra.Transparency }
+                    },
+                    modifier,
+                )
             }
         }
     }

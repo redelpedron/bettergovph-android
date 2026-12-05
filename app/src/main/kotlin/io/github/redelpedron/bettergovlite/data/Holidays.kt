@@ -22,6 +22,13 @@ object Holidays {
 
     /** Days off only, as the site lists them; "special working" days are not. */
     fun isDayOff(h: Holiday) = h.type != "special-working"
+
+    /** The next day off on or after [today], with its date. */
+    fun next(file: HolidayFile, today: java.time.LocalDate): Pair<Holiday, java.time.LocalDate>? =
+        file.years.flatMap { it.holidays }.filter(::isDayOff)
+            .map { it to java.time.LocalDate.parse(it.date) }
+            .filter { !it.second.isBefore(today) }
+            .minByOrNull { it.second }
 }
 
 @Serializable

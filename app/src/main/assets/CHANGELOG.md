@@ -8,10 +8,11 @@ the section as the GitHub release notes, and the app shows it once as
 
 First release of BetterGovPH lite.
 
+- **Home**: emergency hotlines, the next holiday, latest news, popular services and flood control totals at a glance, each leading to its full section.
 - **Services**: government services by category, with step-by-step guides that work offline.
 - **Hotlines**: emergency and government hotlines, built in and available offline.
 - **Government**: the full directory (executive, departments, Senate, House, courts, constitutional bodies, embassies, local governments), offline.
 - **Projects**: flood control projects with the six bettergov.ph filters, totals, charts and a contractors view.
-- **Search** across bettergov.ph.
+- **Search** across bettergov.ph, from the search icon on top.
 - In the menu: News, Holidays, The Philippines (about, history, regions, culture), Travel and visa, Transparency, exchange rates and weather.
 - Updates: the app tells you when a new version is out and installs it.

@@ -1,0 +1,284 @@
+package io.github.redelpedron.bettergovlite.ui.home
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.redelpedron.bettergovlite.R
+import io.github.redelpedron.bettergovlite.data.Flood
+import io.github.redelpedron.bettergovlite.data.Holidays
+import io.github.redelpedron.bettergovlite.data.Hotlines
+import io.github.redelpedron.bettergovlite.data.News
+import io.github.redelpedron.bettergovlite.data.ServiceCategory
+import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
+import io.github.redelpedron.bettergovlite.ui.common.UiState
+import io.github.redelpedron.bettergovlite.ui.common.openUrl
+import io.github.redelpedron.bettergovlite.ui.news.NewsViewModel
+import io.github.redelpedron.bettergovlite.ui.projects.pesosShort
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+/** Where Home's previews lead. */
+interface HomeNav {
+    fun search()
+    fun hotlines()
+    fun holidays()
+    fun news(articleId: Int?)
+    fun services(category: String?)
+    fun projects()
+    fun government()
+    fun philippines()
+    fun travel()
+    fun transparency()
+}
+
+private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
+
+/**
+ * The start screen: a few items from each section, each leading to the
+ * full section. Hotlines, the next holiday and project totals are bundled,
+ * so Home is useful offline; news and services fill in when online.
+ */
+@Composable
+fun HomeScreen(
+    news: NewsViewModel,
+    categories: LoaderViewModel<List<ServiceCategory>>,
+    nav: HomeNav,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current.applicationContext
+    val emergency = remember { Hotlines.essentials(Hotlines.load(context)) }
+    val today = remember { LocalDate.now(ZoneId.of("Asia/Manila")) }
+    val holiday = remember { Holidays.next(Holidays.load(context), today) }
+    val summary = remember { Flood.loadSummary(context) }
+    val newsState by news.state.collectAsStateWithLifecycle()
+    val categoryState by categories.state.collectAsStateWithLifecycle()
+
+    LazyColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { SearchPrompt(nav::search) }
+
+        item {
+            Section(stringResource(R.string.home_emergency), stringResource(R.string.home_all_hotlines), nav::hotlines) {
+                emergency.forEach { e ->
+                    val number = e.hotline.numbers.firstOrNull()
+                    val action = number?.let(Hotlines::action)
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clickable(enabled = action != null) { action?.let { context.openUrl(it.uri) } }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(e.hotline.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            number?.let {
+                                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        if (action != null) {
+                            Icon(
+                                painterResource(if (action.isText) R.drawable.ic_sms else R.drawable.ic_call),
+                                contentDescription = stringResource(R.string.home_call, e.hotline.name),
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        holiday?.let { (h, date) ->
+            item {
+                val days = ChronoUnit.DAYS.between(today, date)
+                Section(stringResource(R.string.holidays_next), stringResource(R.string.home_all_holidays), nav::holidays) {
+                    Text(h.name, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        date.format(dayFormat) + " · " + when (days) {
+                            0L -> stringResource(R.string.holidays_today)
+                            1L -> stringResource(R.string.holidays_tomorrow)
+                            else -> stringResource(R.string.holidays_in_days, days.toInt())
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        item {
+            Section(stringResource(R.string.home_news), stringResource(R.string.home_all_news), { nav.news(null) }) {
+                val items = newsState.items.take(3)
+                when {
+                    items.isNotEmpty() -> items.forEachIndexed { i, n ->
+                        if (i > 0) HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        Column(Modifier.fillMaxWidth().clickable { nav.news(n.id) }.padding(vertical = 6.dp)) {
+                            Text(
+                                listOfNotNull(News.category(n.categoryId).label.uppercase(), n.date?.format(News.dateFormat))
+                                    .joinToString("  ·  "),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(n.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    newsState.error != null -> Quiet(stringResource(R.string.home_offline))
+                    else -> Quiet(stringResource(R.string.home_loading))
+                }
+            }
+        }
+
+        item {
+            Section(stringResource(R.string.home_services), stringResource(R.string.home_all_services), { nav.services(null) }) {
+                when (val s = categoryState) {
+                    is UiState.Success -> CategoryChips(s.data.sortedByDescending { it.count }.take(8)) { nav.services(it) }
+                    is UiState.Failure -> Quiet(stringResource(R.string.home_services_offline))
+                    else -> Quiet(stringResource(R.string.home_loading))
+                }
+            }
+        }
+
+        item {
+            Section(stringResource(R.string.home_projects), stringResource(R.string.home_all_projects), nav::projects) {
+                val whole = NumberFormat.getIntegerInstance(Locale.US)
+                Row(Modifier.fillMaxWidth()) {
+                    Stat(whole.format(summary.totalProjects), stringResource(R.string.projects_stat_projects), Modifier.weight(1f))
+                    Stat(pesosShort(summary.totalCost), stringResource(R.string.projects_stat_cost), Modifier.weight(1f))
+                    Stat(whole.format(summary.uniqueContractors), stringResource(R.string.projects_stat_contractors), Modifier.weight(1f))
+                }
+            }
+        }
+
+        item {
+            Section(stringResource(R.string.home_explore), null, null) {
+                Explore(nav)
+            }
+        }
+        item { Spacer(Modifier.height(4.dp)) }
+    }
+}
+
+@Composable
+private fun SearchPrompt(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().height(40.dp),
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_search), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.home_search), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A titled card with an optional "see all" link in its header. */
+@Composable
+private fun Section(title: String, seeAll: String?, onSeeAll: (() -> Unit)?, content: @Composable () -> Unit) {
+    OutlinedCard(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title.uppercase(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                if (seeAll != null && onSeeAll != null) {
+                    Text(
+                        "$seeAll ›",
+                        Modifier.clickable(onClick = onSeeAll).padding(vertical = 4.dp, horizontal = 2.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun Quiet(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun Stat(value: String, label: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.titleMedium)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryChips(categories: List<ServiceCategory>, onPick: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        categories.forEach { c -> AssistChip(onClick = { onPick(c.name) }, label = { Text(c.name) }) }
+    }
+}
+
+private class Link(val label: Int, @param:DrawableRes val icon: Int, val go: () -> Unit)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Explore(nav: HomeNav) {
+    val links = listOf(
+        Link(R.string.tab_government, R.drawable.ic_government, nav::government),
+        Link(R.string.menu_philippines, R.drawable.ic_flag, nav::philippines),
+        Link(R.string.menu_travel, R.drawable.ic_flight, nav::travel),
+        Link(R.string.menu_holidays, R.drawable.ic_event, nav::holidays),
+        Link(R.string.menu_transparency, R.drawable.ic_visibility, nav::transparency),
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        links.forEach { l ->
+            AssistChip(
+                onClick = l.go,
+                label = { Text(stringResource(l.label)) },
+                leadingIcon = { Icon(painterResource(l.icon), null, Modifier.size(18.dp)) },
+            )
+        }
+    }
+}

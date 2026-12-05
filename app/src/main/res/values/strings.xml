@@ -4,6 +4,7 @@
     <string name="unofficial_tagline">A lightweight community app for BetterGov.ph public data. Not an official BetterGov.ph app.</string>
     <string name="lite_suffix">lite</string>
 
+    <string name="tab_home">Home</string>
     <string name="tab_services">Services</string>
     <string name="tab_hotlines">Hotlines</string>
     <string name="tab_government">Government</string>
@@ -142,4 +143,19 @@
     <string name="update_up_to_date">You have the latest version.</string>
     <string name="update_check_failed">Couldn\'t check for updates.</string>
     <string name="update_get">Update to %1$s</string>
+    <string name="home_search">Search services, offices, projects</string>
+    <string name="home_emergency">Emergency and key hotlines</string>
+    <string name="home_all_hotlines">All hotlines</string>
+    <string name="home_call">Call %1$s</string>
+    <string name="home_all_holidays">Calendar</string>
+    <string name="home_news">Latest news</string>
+    <string name="home_all_news">All news</string>
+    <string name="home_services">Popular services</string>
+    <string name="home_all_services">All services</string>
+    <string name="home_services_offline">Services need a connection. Step-by-step guides work offline.</string>
+    <string name="home_projects">Flood control projects</string>
+    <string name="home_all_projects">Explore</string>
+    <string name="home_explore">More</string>
+    <string name="home_offline">News needs a connection.</string>
+    <string name="home_loading">Loading…</string>
 </resources>

@@ -111,6 +111,11 @@ object Flood {
         )
     }
 
+    /** Just the overall totals, for the Home tab, without reading the large lists. */
+    fun loadSummary(context: Context): Summary = json.decodeFromString(
+        context.assets.open("$DIR/Projects_Cost_UniqueContractors_Summary.json").bufferedReader().use { it.readText() },
+    )
+
     fun loadLookups(context: Context): Lookups =
         parseLookups { name -> context.assets.open("$DIR/$name").bufferedReader().use { it.readText() } }
 
