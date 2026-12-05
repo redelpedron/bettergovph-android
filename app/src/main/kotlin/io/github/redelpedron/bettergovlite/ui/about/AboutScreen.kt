@@ -19,6 +19,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.redelpedron.bettergovlite.BuildConfig
+import io.github.redelpedron.bettergovlite.update.UpdateViewModel
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.redelpedron.bettergovlite.R
 import io.github.redelpedron.bettergovlite.ui.common.openUrl
 
@@ -68,7 +71,7 @@ private val credits = listOf(
 )
 
 @Composable
-fun AboutScreen(modifier: Modifier = Modifier) {
+fun AboutScreen(updates: UpdateViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -85,6 +88,7 @@ fun AboutScreen(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        UpdateRow(updates)
         credits.forEach { credit ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(credit.title, style = MaterialTheme.typography.titleSmall)
@@ -93,6 +97,27 @@ fun AboutScreen(modifier: Modifier = Modifier) {
                     Text(credit.url.removePrefix("https://"))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun UpdateRow(vm: UpdateViewModel) {
+    val check by vm.check.collectAsStateWithLifecycle()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        when (val c = check) {
+            UpdateViewModel.Check.Checking -> Text(stringResource(R.string.update_checking), style = MaterialTheme.typography.bodySmall)
+            UpdateViewModel.Check.UpToDate -> Text(stringResource(R.string.update_up_to_date), style = MaterialTheme.typography.bodySmall)
+            is UpdateViewModel.Check.Failed -> if (c.release == null) {
+                Text(stringResource(R.string.update_check_failed), style = MaterialTheme.typography.bodySmall)
+            }
+            else -> Unit
+        }
+        val available = check as? UpdateViewModel.Check.Available
+        if (available != null) {
+            TextButton(onClick = vm::install) { Text(stringResource(R.string.update_get, available.release.version)) }
+        } else if (check !is UpdateViewModel.Check.Checking && check !is UpdateViewModel.Check.Downloading) {
+            TextButton(onClick = { vm.checkForUpdate() }) { Text(stringResource(R.string.update_check)) }
         }
     }
 }

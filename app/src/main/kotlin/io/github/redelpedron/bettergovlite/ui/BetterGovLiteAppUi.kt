@@ -41,6 +41,9 @@ import io.github.redelpedron.bettergovlite.ui.common.LoaderViewModel
 import io.github.redelpedron.bettergovlite.ui.common.QueryViewModel
 import io.github.redelpedron.bettergovlite.ui.government.GovernmentScreen
 import io.github.redelpedron.bettergovlite.ui.holidays.HolidaysScreen
+import io.github.redelpedron.bettergovlite.update.UpdateDialogs
+import io.github.redelpedron.bettergovlite.update.UpdateViewModel
+import android.app.Application
 import io.github.redelpedron.bettergovlite.ui.transparency.TransparencyScreen
 import io.github.redelpedron.bettergovlite.ui.philippines.PhilippinesScreen
 import io.github.redelpedron.bettergovlite.ui.news.NewsScreen
@@ -102,6 +105,9 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
         QueryViewModel<Unit, SearchResult>(Unit, 2) { q, _ -> api.search(q) }
     }
 
+    val updateVm = viewModel(key = "updates") { UpdateViewModel(context as Application, api) }
+    UpdateDialogs(updateVm)
+
     val current = extra
     if (current != null) BackHandler { extra = null }
 
@@ -161,7 +167,7 @@ fun BetterGovLiteAppUi(api: BetterGovApi) {
             Extra.Philippines -> PhilippinesScreen(modifier)
             Extra.Travel -> TravelScreen(modifier)
             Extra.Transparency -> TransparencyScreen(modifier)
-            Extra.About -> AboutScreen(modifier)
+            Extra.About -> AboutScreen(updateVm, modifier)
             null -> when (tab) {
                 Tab.Services -> ServicesScreen(categoriesVm, servicesVm, modifier)
                 Tab.Hotlines -> HotlinesScreen(modifier)

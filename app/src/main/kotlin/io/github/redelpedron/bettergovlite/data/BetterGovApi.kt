@@ -152,6 +152,51 @@ class BetterGovApi(cacheDir: File, private val baseUrl: String = SearchHitMapper
     private fun JsonObject.totalHits(): Int =
         ((this["estimatedTotalHits"] ?: this["totalHits"]) as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0
 
+    /** This app's latest GitHub release, for the update check. */
+    suspend fun latestRelease(): Updates.Release =
+        Updates.parseRelease(
+            execute(
+                Request.Builder().url(Updates.LATEST_URL)
+                    .header("X-GitHub-Api-Version", "2022-11-28")
+                    .get().build(),
+            ),
+        )
+
+    /** Streams [url] into [dest], reporting bytes so far and the total (-1 when unknown). */
+    suspend fun download(url: String, dest: File, progress: (Long, Long) -> Unit) = withContext(Dispatchers.IO) {
+        // No HTTP cache: an APK is bigger than the whole cache.
+        val call = client.newBuilder().cache(null).readTimeout(60, TimeUnit.SECONDS).build()
+            .newCall(Request.Builder().url(url).get().build())
+        val response = try {
+            call.execute()
+        } catch (e: IOException) {
+            throw ApiException(ApiError.Network, e)
+        }
+        response.use {
+            if (!it.isSuccessful) throw ApiException(ApiError.Http(it.code))
+            val total = it.body.contentLength()
+            try {
+                dest.parentFile?.mkdirs()
+                it.body.byteStream().use { input ->
+                    dest.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        var done = 0L
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            progress(done, total)
+                        }
+                    }
+                }
+            } catch (e: IOException) {
+                dest.delete()
+                throw ApiException(ApiError.Network, e)
+            }
+        }
+    }
+
     /** One page of the e.gov.ph news feed that bettergov.ph/news shows. */
     suspend fun news(page: Int, categoryId: Int?): News.Page =
         News.parseList(execute(Request.Builder().url(News.listUrl(page, categoryId)).get().build()))

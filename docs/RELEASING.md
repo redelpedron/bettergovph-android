@@ -1,0 +1,28 @@
+# Releasing
+
+1. Add a section for the new version at the top of
+   `app/src/main/assets/CHANGELOG.md`, headed `## 1.2.3`. Write it for people
+   using the app: it becomes the GitHub release notes and the in-app
+   "What's new".
+2. Commit that to `main`.
+3. Tag the commit and push the tag:
+
+       git tag v1.2.3
+       git push origin v1.2.3
+
+The workflow builds the signed APK with versionName `1.2.3` and versionCode
+`10203` (major × 10000 + minor × 100 + patch), then publishes a GitHub Release
+with two copies of the APK: `BetterGovPH-lite-1.2.3.apk` and
+`BetterGovPH-lite.apk`. The second name never changes, so
+`https://github.com/redelpedron/bettergovph-android/releases/latest/download/BetterGovPH-lite.apk`
+always downloads the newest release. The release fails if the tag isn't
+`vX.Y.Z` or the changelog has no section for it.
+
+Builds that aren't releases (pushes to `main`, manual runs) are named after
+the last release and the commit, such as `1.2.3-4-gabc1234`, and use the run
+number as versionCode. They never prompt to "update" to the release they were
+built after.
+
+Installed apps check the latest release at launch (at most every 12 hours) and
+from About, download the APK and hand it to Android's installer, which only
+accepts it when it is signed with the same key.

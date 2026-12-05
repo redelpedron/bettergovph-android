@@ -42,8 +42,9 @@ debounced and nothing polls in the background.
 
 Every push to `main` and every `v*` tag builds a **signed release APK** in
 GitHub Actions (`.github/workflows/android.yml`). Download it from the run's
-**Artifacts** section. Pushing a tag such as `v0.1.0` also publishes a GitHub
-Release with the APK attached.
+**Artifacts** section. Pushing a tag such as `v1.0.0` also publishes a GitHub
+Release with the APK attached, which installed apps offer as an update. See
+[docs/RELEASING.md](docs/RELEASING.md).
 
 Before the first release build, add the signing secrets: see
 [docs/SIGNING.md](docs/SIGNING.md).

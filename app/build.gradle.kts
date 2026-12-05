@@ -26,7 +26,7 @@ android {
         targetSdk = 37
         // CI passes the run number so every APK it builds can update the last one.
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("VERSION_NAME") ?: "0.1.0"
+        versionName = System.getenv("VERSION_NAME") ?: "0.0.0-dev"
     }
 
     signingConfigs {
